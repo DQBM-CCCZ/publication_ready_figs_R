@@ -1,0 +1,300 @@
+---
+title: "patchwork Cheat Sheet"
+format: html
+---
+
+# patchwork Quick Reference
+
+> **Combine ggplots**: `+`, `/`, `|`, `plot_layout()`, `plot_annotation()`, `guides()`
+
+---
+
+## Installation & Setup
+
+```r
+install.packages("patchwork")
+library(patchwork)
+library(ggplot2)
+
+# Example plots
+p1 <- ggplot(mtcars, aes(mpg, hp)) + geom_point() + labs(title = "A")
+p2 <- ggplot(mtcars, aes(wt, hp)) + geom_point() + labs(title = "B")
+p3 <- ggplot(mtcars, aes(qsec, hp)) + geom_point() + labs(title = "C")
+p4 <- ggplot(mtcars, aes(gear, hp)) + geom_boxplot() + labs(title = "D")
+```
+
+---
+
+## Basic Operators
+
+| Operator | Effect | Example |
+|----------|--------|---------|
+| `+` | Side by side (horizontal) | `p1 + p2` |
+| `/` | Stack vertically | `p1 / p2` |
+| `|` | Place side by side (alias for `+`) | `p1 \| p2` |
+| `()` | Grouping for precedence | `(p1 + p2) / p3` |
+
+```r
+# Horizontal row
+p1 + p2 + p3
+
+# Vertical column
+p1 / p2 / p3
+
+# 2×2 grid
+(p1 + p2) / (p3 + p4)
+
+# Complex: p1 top, p2/p3 bottom row
+p1 / (p2 + p3)
+```
+
+---
+
+## `plot_layout()` — Control Layout
+
+```r
+p1 + p2 + p3 + p4 +
+  plot_layout(
+    ncol = 2,              # Number of columns
+    nrow = 2,              # Number of rows (alternative to ncol)
+    widths = c(2, 1),      # Relative column widths
+    heights = c(1, 2),     # Relative row heights
+    byrow = TRUE,          # Fill by row (default) vs column
+    guides = "collect",    # Collect shared legends
+    axis_titles = "collect", # Collect shared axis titles
+    axes = "collect"       # Collect shared axes (ggplot2 ≥ 3.5)
+  )
+```
+
+### Layout Examples
+
+```r
+# Fixed 2 columns, auto rows
+p1 + p2 + p3 + p4 + plot_layout(ncol = 2)
+
+# Custom widths: first plot 2× wider
+p1 + p2 + plot_layout(widths = c(2, 1))
+
+# Custom heights: top row 2× taller
+(p1 + p2) / (p3 + p4) + plot_layout(heights = c(2, 1))
+
+# Fill by column instead of row
+p1 + p2 + p3 + p4 + plot_layout(ncol = 2, byrow = FALSE)
+```
+
+---
+
+## `plot_annotation()` — Titles, Tags, Captions
+
+```r
+p1 + p2 + p3 +
+  plot_annotation(
+    title = "Main Title",
+    subtitle = "Subtitle describing the figure",
+    caption = "Source: Data from ...",
+    tag_levels = "A",           # Auto-tag: A, B, C...
+    tag_prefix = "(",           # Prefix: (A), (B)...
+    tag_suffix = ")",           # Suffix
+    tag_sep = ".",              # Separator for nested: A.1, A.2
+    theme = theme(              # Style for annotation elements
+      plot.title = element_text(size = 16, face = "bold"),
+      plot.tag = element_text(size = 14, face = "bold")
+    )
+  )
+```
+
+### Tag Levels
+
+| `tag_levels` | Output |
+|--------------|--------|
+| `"A"` | A, B, C... (uppercase letters) |
+| `"a"` | a, b, c... (lowercase letters) |
+| `"1"` | 1, 2, 3... (numbers) |
+| `"i"` | i, ii, iii... (roman numerals) |
+| `"I"` | I, II, III... (uppercase roman) |
+| `c("A", "1")` | Nested: A.1, A.2, B.1, B.2 |
+
+```r
+# Nested tagging for complex layouts
+(p1 + p2) / (p3 + p4) +
+  plot_annotation(tag_levels = c("A", "1"))
+# Produces: A.1, A.2 / B.1, B.2
+```
+
+---
+
+## `guides()` & `guide_area()` — Legend Control
+
+```r
+# Collect all legends into one (bottom by default)
+p1 + p2 + p3 + plot_layout(guides = "collect") &
+  theme(legend.position = "bottom")
+
+# Place collected legend in specific spot
+p1 + p2 + p3 + plot_layout(guides = "collect") +
+  guide_area() +                # Reserve space for legend
+  plot_layout(design = "
+    123
+    444
+  ")                           # Legend in row 2, spanning all
+```
+
+### Custom Legend Layout with `design`
+
+```r
+# Design string: each char = plot area, same char = same plot
+design <- "
+  AB
+  CC
+  DE
+"
+p1 + p2 + p3 + p4 + p5 +
+  plot_layout(design = design, guides = "collect")
+```
+
+---
+
+## Axis Alignment & Collection
+
+```r
+# Align axes across plots (requires same scale)
+p1 + p2 + p3 + plot_layout(axes = "collect")
+
+# Collect axis titles only
+p1 + p2 + p3 + plot_layout(axis_titles = "collect")
+
+# Combine: shared axes + shared legends
+p1 + p2 + p3 + plot_layout(
+  axes = "collect",
+  axis_titles = "collect",
+  guides = "collect"
+)
+```
+
+---
+
+## Nested Layouts with `wrap_plots()`
+
+```r
+# From a list of plots
+plots <- list(p1, p2, p3, p4, p5)
+wrap_plots(plots, ncol = 2, guides = "collect")
+
+# With design
+wrap_plots(plots, design = "
+  AAB
+  CCD
+")
+```
+
+---
+
+## `inset_element()` — Inset Plots
+
+```r
+library(patchwork)
+
+# Small plot inside larger plot
+p_main + inset_element(
+  p_inset,
+  left = 0.6, right = 0.95,   # x position (0–1, relative)
+  bottom = 0.6, top = 0.95,   # y position (0–1, relative)
+  align_to = "plot"           # "plot" (panel) or "full" (entire)
+)
+```
+
+---
+
+## `wrap_elements()` — Non-ggplot Objects
+
+```r
+# Wrap base R plots, tables, images, grobs
+library(grid)
+library(gridExtra)
+
+table_grob <- tableGrob(head(mtcars))
+p1 + wrap_elements(table_grob) + plot_layout(widths = c(3, 1))
+
+# Or with patchwork's wrap_elements()
+p1 + wrap_elements(full = my_grob)  # full = scale to fill
+```
+
+---
+
+## Publication-Ready Presets
+
+```r
+# Standard figure: 2-col, shared legend bottom, tagged
+theme_fig <- function() {
+  theme(
+    plot.tag = element_text(face = "bold", size = 12),
+    plot.title = element_text(size = 13, face = "bold"),
+    legend.position = "bottom",
+    legend.key.size = unit(0.6, "lines")
+  )
+}
+
+# One-liner for common case
+pub_layout <- function(..., ncol = 2, tags = "A") {
+  wrap_plots(..., ncol = ncol, guides = "collect") +
+    plot_annotation(tag_levels = tags) &
+    theme_fig()
+}
+
+# Usage
+pub_layout(p1, p2, p3, p4)  # 2×2, tagged A–D, shared legend
+```
+
+---
+
+## Saving Multi-Panel Figures
+
+```r
+# Save combined plot
+final_plot <- p1 + p2 + p3 + p4 + plot_layout(guides = "collect")
+
+ggsave(
+  "figure.pdf",
+  plot = final_plot,
+  width = 180, height = 160,  # mm — fits 2-col journal page
+  units = "mm",
+  dpi = 300,
+  device = cairo_pdf,
+  bg = "white"
+)
+```
+
+> **Tip**: Set `width`/`height` to match journal column width (e.g., 85 mm single, 180 mm double).
+
+---
+
+## Common Patterns
+
+```r
+# Shared legend, different x scales
+p1 + p2 + p3 + plot_layout(guides = "collect", axes = "collect_x")
+
+# Remove individual legends, keep collected
+p1 + p2 + p3 + plot_layout(guides = "collect") &
+  theme(legend.position = "none")  # On individual plots
+
+# Force same y-axis range
+p1 + p2 + p3 + plot_layout(axes = "collect_y")
+
+# Empty spacer plot
+spacer <- ggplot() + theme_void()
+p1 + spacer + p2 + plot_layout(widths = c(1, 0.1, 1))
+```
+
+---
+
+## Debugging Tips
+
+| Problem | Fix |
+|---------|-----|
+| Legends duplicated | Use `plot_layout(guides = "collect")` + `& theme(legend.position = "bottom")` |
+| Axes not aligned | Ensure same scale limits; use `axes = "collect"` |
+| Tags not showing | Add `plot_annotation(tag_levels = "A")` |
+| Layout wrong | Check `design` string: spaces/newlines matter; use monospace font |
+| Inset wrong position | `left`/`right`/`bottom`/`top` are 0–1 relative to *parent* panel |
+| `cairo_pdf` not found | Windows: `install.packages("ragg")`, use `device = ragg::agg_pdf` |

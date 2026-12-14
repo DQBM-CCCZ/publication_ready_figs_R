@@ -1,9 +1,11 @@
-/* Git & GitHub course styles */
+/* Publication-Ready Figure Generation in R — course styles */
 
 :root {
-  --git-orange: #F05032;   /* Git brand color */
-  --github-dark: #24292F;  /* GitHub dark */
-  --sib-blue: #0072B2;
+  /* Brand colors — ggplot2 / tidyverse palette */
+  --ggplot2-blue: #2C3E50;       /* ggplot2 primary dark blue */
+  --tidyverse-orange: #E69F00;   /* tidyverse accent (Okabe-Ito orange) */
+  --rstats-blue: #276DC0;        /* RStats community blue */
+  --ggplot2-gray: #555555;       /* Neutral gray */
 
   /* Okabe-Ito colorblind-safe palette, used for code syntax highlighting */
   --cvd-orange: #E69F00;
@@ -18,12 +20,12 @@
 
 /* Navbar */
 .navbar {
-  background-color: var(--git-orange);
+  background-color: var(--ggplot2-blue);
 }
 
 .navbar-container,
 .navbar-brand-container {
-  background-color: var(--git-orange);
+  background-color: var(--ggplot2-blue);
 }
 
 .navbar-nav .nav-link, .navbar-brand {
@@ -46,7 +48,7 @@
 
 /* Links */
 a {
-  color: var(--git-orange);
+  color: var(--tidyverse-orange);
 }
 
 /* Code blocks — give them a terminal feel.
@@ -55,7 +57,7 @@ a {
    Do not override token colors here or they go dark-on-dark in light mode. */
 div.sourceCode {
   background-color: #272822 !important;
-  border-left: 4px solid var(--git-orange);
+  border-left: 4px solid var(--tidyverse-orange);
   border-radius: 4px;
 }
 
@@ -105,14 +107,14 @@ code:not(.sourceCode) {
   font-weight: 500;
 }
 
-/* Callout note — override to use git orange */
+/* Callout note — override to use tidyverse orange */
 .callout-note {
-  border-left-color: var(--git-orange) !important;
+  border-left-color: var(--tidyverse-orange) !important;
 }
 
 /* Exercise step numbers */
 .step {
-  background-color: var(--git-orange);
+  background-color: var(--tidyverse-orange);
   color: white;
   border-radius: 50%;
   width: 1.6em;

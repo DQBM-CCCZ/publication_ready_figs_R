@@ -1,0 +1,181 @@
+---
+title: "Final Project Rubric"
+format: html
+---
+
+# Final Project Assessment Rubric
+
+> **Course**: Publication-Ready Figure Generation in R
+> **Format**: 2 half-day workshop (8 hours total)
+> **Assessment**: Capstone figure(s) created on Day 2 (Module 7 + Final Project session)
+
+---
+
+## Overview
+
+Participants create **one or more publication-ready figures** from provided dataset(s) during the final 45-minute session. Figures are assessed against the criteria below.
+
+**Total Score**: 100 points
+**Passing threshold**: 70/100 (for ECTS/certificate if applicable)
+
+---
+
+## Rubric
+
+| Criterion | Weight | Excellent (90–100%) | Good (70–89%) | Adequate (50–69%) | Needs Work (<50%) |
+|-----------|:------:|---------------------|---------------|-------------------|-------------------|
+| **1. Data & Variable Mapping** | 20% | Variables correctly transformed; mappings (x, y, color, fill, shape, size) are appropriate for data types; no misleading encodings | Minor issues: one mapping could be improved (e.g., continuous → discrete color) | Several mappings suboptimal; data not properly prepared (missing factors, wrong scale) | Fundamental mapping errors; variables mismatched to aesthetics |
+| **2. Visualization Choice** | 20% | Geom(s) perfectly match data structure and question; layered effectively (points + smooth, boxplot + jitter) | Appropriate geom choice but missing useful layer (e.g., no trend line) | Geom works but suboptimal (e.g., bar chart for continuous data) | Wrong geom for data type; obscures pattern |
+| **3. Styling & Theme** | 20% | Publication-ready theme; colorblind-safe palette; readable fonts (≥7 pt); clean grid/axes; no chartjunk | Good theme but minor issues: font slightly small, legend cluttered, grid too heavy | Basic theme; default colors; readable but not polished | Default ggplot2 theme; poor contrast; unreadable text; chartjunk present |
+| **4. Annotations & Statistics** | 15% | Meaningful annotations: regression line + CI, correlation/p-value, key observations highlighted; labels don't overlap | Annotations present but incomplete (e.g., trend line without CI) | Minimal annotations; only axis labels | No statistical annotations; missing axis labels |
+| **5. Multi-Panel Layout** | 15% | Logical panel arrangement; shared legends/axes collected; consistent sizing; clear tagging (A, B, C...); patchwork used correctly | Good layout but legends not collected or tags missing | Panels combined but misaligned; inconsistent scales; no shared legend | Single panel only (when multi-panel warranted); or layout broken |
+| **6. Export Quality** | 10% | Vector PDF (or high-res TIFF ≥300 DPI); correct dimensions (mm); fonts embedded; white background; file < 10 MB | Correct format but dimensions slightly off or fonts not embedded | Raster format used when vector possible; wrong dimensions | Low DPI (<150); JPEG; transparent background; huge file |
+
+---
+
+## Detailed Scoring Guide
+
+### 1. Data & Variable Mapping (20 pts)
+
+| Item | Points |
+|------|--------|
+| Categorical variables as factors (ordered if ordinal) | 4 |
+| Continuous variables on appropriate scales (log, sqrt if needed) | 4 |
+| Aesthetic mappings match variable type (discrete ↔ color/fill/shape; continuous ↔ size/alpha) | 6 |
+| No misleading encodings (e.g., area for 1D data, hue for ordered) | 3 |
+| Data transformations shown/mentioned (mutate, summarize) | 3 |
+
+### 2. Visualization Choice (20 pts)
+
+| Item | Points |
+|------|--------|
+| Primary geom matches research question | 8 |
+| Effective layering (raw data + summary + model) | 6 |
+| Handles overplotting appropriately (jitter, alpha, hexbin) | 3 |
+| Faceting used correctly for comparisons | 3 |
+
+### 3. Styling & Theme (20 pts)
+
+| Item | Points |
+|------|--------|
+| Colorblind-safe palette (viridis, colorbrewer, Okabe-Ito) | 5 |
+| Theme: minimal/bw/classic + customizations (no grey background) | 4 |
+| Font sizes: axis text ≥ 8 pt, axis titles ≥ 9 pt, legend ≥ 8 pt | 4 |
+| Grid lines: major only, light grey; axis lines present | 3 |
+| Legend: clean, titled, positioned sensibly (bottom/right) | 2 |
+| No chartjunk (3D, shadows, unnecessary decorations) | 2 |
+
+### 4. Annotations & Statistics (15 pts)
+
+| Item | Points |
+|------|--------|
+| Descriptive title + informative subtitle | 3 |
+| Axis labels with units | 3 |
+| Statistical summary: trend line (lm/loess) + confidence band | 4 |
+| Key statistics displayed (r, p-value, n) via `stat_cor` or manual | 3 |
+| Direct labels on points/lines where helpful (not legend-only) | 2 |
+
+### 5. Multi-Panel Layout (15 pts)
+
+| Item | Points |
+|------|--------|
+| Panels arranged logically (e.g., overview → detail) | 4 |
+| `plot_layout(guides = "collect")` + shared legend | 3 |
+| `plot_layout(axes = "collect")` for aligned axes | 2 |
+| `plot_annotation(tag_levels = "A")` for figure tags | 2 |
+| Consistent theme across all panels (`& theme(...)`) | 2 |
+| Dimensions appropriate for journal (single/double column) | 2 |
+
+### 6. Export Quality (10 pts)
+
+| Item | Points |
+|------|--------|
+| Vector format (PDF/SVG) preferred; TIFF only if required | 3 |
+| `device = cairo_pdf` or `ragg::agg_pdf` (fonts embedded) | 2 |
+| Dimensions in mm matching journal specs | 2 |
+| `dpi ≥ 300` for any raster format | 2 |
+| `bg = "white"` (not transparent) | 1 |
+
+---
+
+## Submission Requirements
+
+Participants submit **via GitHub** (fork → branch → PR) or **email**:
+
+1. **R script** (`.R` or `.qmd`) — reproducible, commented, runs top-to-bottom
+2. **Figure file(s)** — PDF (primary) + PNG (backup)
+3. **Brief methods note** (max 200 words) — data source, key decisions, software versions
+
+### Repository Structure (if using GitHub)
+
+```
+final_project/
+├── analysis.R          # or analysis.qmd
+├── figure.pdf          # Primary submission
+├── figure.png          # Backup raster
+├── methods.md          # Brief methods note
+└── data/               # If using custom data
+```
+
+---
+
+## Grading Workflow (Instructor)
+
+1. **Clone PR** → open `.Rproj` → `renv::restore()`
+2. **Run script** → verify figure regenerates exactly
+3. **Open PDF** → check dimensions, fonts, visual quality
+4. **Score each criterion** using rubric above
+5. **Return feedback** via PR review comments
+
+---
+
+## Example Feedback Template
+
+```markdown
+## Final Project Assessment
+
+**Score: 84/100** ✅ Pass
+
+### Breakdown
+| Criterion | Score | Notes |
+|-----------|-------|-------|
+| Data & Mapping | 18/20 | Excellent factor handling; log scale appropriate |
+| Viz Choice | 16/20 | Good geom + smooth layer; consider adding raw points with alpha |
+| Styling | 17/20 | Viridis palette, clean theme; axis text 7.5 pt (min 8 pt) |
+| Annotations | 12/15 | Trend line + CI present; add correlation coefficient |
+| Multi-panel | 12/15 | Good layout; guides not collected (legend duplicated) |
+| Export | 9/10 | cairo_pdf, correct dims; fonts embedded |
+
+### Strengths
+- Reproducible script with renv
+- Appropriate visualization for data structure
+- Publication-ready aesthetic
+
+### Improvements
+- Increase axis text to ≥8 pt
+- Use `plot_layout(guides = "collect")` for shared legend
+- Add `stat_cor()` for correlation display
+```
+
+---
+
+## Learning Objectives Mapping
+
+| Rubric Criterion | Course Learning Objective |
+|------------------|---------------------------|
+| Data & Mapping | *Analyze principles of effective data visualization* |
+| Visualization Choice | *Construct advanced visualizations using ggplot2* |
+| Styling & Theme | *Adapt figures for specific publication requirements* |
+| Annotations | *Integrate statistical annotations and summaries* |
+| Multi-panel Layout | *Assemble multi-panel figures* |
+| Export Quality | *Generate high-quality figures* |
+
+---
+
+## Resources for Students
+
+- **Cheat Sheets**: [ggplot2](ggplot2_cheatsheet.qmd) · [patchwork](patchwork_cheatsheet.qmd) · [Export](export_cheatsheet.qmd)
+- **Colorblind palettes**: `scale_color_viridis_d()`, `colorblindr::palette_check()`
+- **Journal specs**: Check *Instructions for Authors* for target journal
+- **Font check**: `pdffonts figure.pdf` (install poppler-utils)
+- **Pre-submission**: Run `check_figure()` function from export cheatsheet

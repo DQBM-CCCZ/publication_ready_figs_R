@@ -1,0 +1,314 @@
+---
+title: "Figure Export Cheat Sheet"
+format: html
+---
+
+# Figure Export Quick Reference
+
+> **Golden rule**: *Vector for print, raster for web — always check journal specs.*
+
+---
+
+## `ggsave()` — The Workhorse
+
+```r
+ggsave(
+  filename = "figure.pdf",     # Extension determines format
+  plot = last_plot(),          # Or assign: p <- ggplot(...); ggsave("fig.pdf", p)
+  width = 180,                 # Width in units
+  height = 120,                # Height in units
+  units = "mm",                # "mm", "cm", "in", "px"
+  dpi = 300,                   # Dots per inch (raster formats only)
+  device = NULL,               # Auto-detect from extension, or specify
+  bg = "white",                # Background (not transparent)
+  scale = 1,                   # Multiply width/height
+  limitsize = TRUE,            # Prevent absurd sizes
+  ...
+)
+```
+
+---
+
+## Format Decision Matrix
+
+| Format | Type | Use When | Device |
+|--------|------|----------|--------|
+| **PDF** | Vector | Print journals, theses, posters | `cairo_pdf` (best), `pdf` |
+| **EPS** | Vector | Legacy LaTeX journals | `cairo_ps` |
+| **SVG** | Vector | Web, further editing (Illustrator) | `svg` |
+| **PNG** | Raster | Web, presentations, quick sharing | `png`, `ragg::agg_png` |
+| **TIFF** | Raster | Print journals requiring raster | `tiff`, `ragg::agg_tiff` |
+| **JPEG** | Raster | Photos only (lossy) — avoid for plots | `jpeg` |
+
+> **Avoid JPEG** for scientific figures — compression artifacts ruin lines/text.
+
+---
+
+## Device Comparison
+
+| Device | Font Embedding | Transparency | Speed | Best For |
+|--------|----------------|--------------|-------|----------|
+| `cairo_pdf` | ✅ Excellent | ✅ | Fast | **Default for PDF** (Linux/macOS) |
+| `grDevices::cairo_pdf` | ✅ | ✅ | Fast | Windows explicit |
+| `pdf()` | ❌ Basic | ❌ | Fast | Fallback only |
+| `ragg::agg_pdf` | ✅ | ✅ | Fast | Cross-platform modern |
+| `cairo_ps` | ✅ | ✅ | Fast | EPS output |
+| `svg` | ✅ (as paths) | ✅ | Fast | Web, Illustrator editing |
+| `ragg::agg_png` | ✅ | ✅ | Very fast | **Best PNG** (all platforms) |
+| `png(type = "cairo")` | ✅ | ✅ | Fast | PNG fallback |
+| `tiff()` | ❌ | ❌ | Slow | Legacy TIFF |
+| `ragg::agg_tiff` | ✅ | ✅ | Fast | **Best TIFF** |
+
+---
+
+## Journal Presets
+
+### Standard 2-Column Journal (e.g., Nature, Science, Cell)
+
+```r
+# Single column: ~85 mm wide
+# Double column: ~174–180 mm wide
+
+ggsave("figure.pdf",
+  width = 85, height = 60, units = "mm",  # Single column
+  dpi = 300, device = cairo_pdf, bg = "white"
+)
+
+ggsave("figure.pdf",
+  width = 180, height = 120, units = "mm", # Double column
+  dpi = 300, device = cairo_pdf, bg = "white"
+)
+```
+
+### PLOS ONE / PLOS Biology
+
+```r
+# Max width: 180 mm (7 in), min 300 DPI for raster
+ggsave("figure.tiff",
+  width = 180, height = 180, units = "mm",
+  dpi = 300, device = ragg::agg_tiff, compression = "lzw", bg = "white"
+)
+```
+
+### IEEE / ACM
+
+```r
+# Column: 88 mm (3.5 in), Page: 180 mm (7.1 in)
+# Vector preferred (PDF/EPS), 300+ DPI for raster
+ggsave("figure.pdf",
+  width = 88, height = 60, units = "mm",
+  device = cairo_pdf
+)
+```
+
+### Elsevier (most journals)
+
+```r
+# Single: 90 mm, Double: 190 mm
+# PDF/EPS preferred, TIFF 300 DPI accepted
+ggsave("figure.pdf",
+  width = 90, height = 70, units = "mm",
+  device = cairo_pdf
+)
+```
+
+### BioRxiv / MedRxiv / Preprints
+
+```r
+# Flexible — use publication-ready defaults
+ggsave("figure.pdf",
+  width = 180, height = 140, units = "mm",
+  dpi = 300, device = cairo_pdf
+)
+```
+
+---
+
+## Font Handling (Critical for Publication)
+
+### Problem: Fonts not embedded / substitute in PDF
+
+```r
+# ❌ Default pdf() — fonts often missing
+ggsave("fig.pdf", device = pdf)
+
+# ✅ cairo_pdf — embeds fonts (Linux/macOS)
+ggsave("fig.pdf", device = cairo_pdf)
+
+# ✅ Windows: explicit namespace
+ggsave("fig.pdf", device = grDevices::cairo_pdf)
+
+# ✅ ragg — modern, cross-platform, embeds fonts
+ggsave("fig.pdf", device = ragg::agg_pdf)
+```
+
+### Specify Font Family in Theme
+
+```r
+theme_pub <- function(base_size = 11, base_family = "Arial") {
+  theme_minimal(base_size, base_family) %+replace%
+    theme(...)
+}
+
+# Use in plot
+p + theme_pub(base_family = "Arial")
+
+# Or set globally
+theme_set(theme_pub(base_family = "Arial"))
+```
+
+> **Safe fonts**: Arial, Helvetica, Times New Roman, Courier (universally available).
+> **Avoid**: Calibri, Roboto, custom fonts — may not embed/render on publisher systems.
+
+---
+
+## Dimension Guidelines
+
+| Output | Width | Height | Notes |
+|--------|-------|--------|-------|
+| Single column | 80–90 mm | 50–80 mm | Most journals |
+| Double column | 170–190 mm | 80–150 mm | Full page width |
+| Full page | 170–190 mm | 230–270 mm | Including caption |
+| Poster (A0) | 841 mm | 1189 mm | Scale up from mm |
+| Slide (16:9) | 25.4 cm | 14.3 cm | 10 × 5.6 in @ 300 DPI |
+
+> **Always check** `Instructions for Authors` — specs vary.
+
+---
+
+## Multi-Panel Figures (patchwork)
+
+```r
+library(patchwork)
+
+final <- (p1 + p2) / (p3 + p4) +
+  plot_layout(guides = "collect") +
+  plot_annotation(tag_levels = "A") &
+  theme(legend.position = "bottom")
+
+ggsave("figure.pdf",
+  plot = final,
+  width = 180, height = 160, units = "mm",
+  dpi = 300, device = cairo_pdf, bg = "white"
+)
+```
+
+---
+
+## Batch Export (Multiple Formats)
+
+```r
+formats <- list(
+  pdf  = list(device = cairo_pdf, dpi = 300),
+  png  = list(device = ragg::agg_png, dpi = 600),
+  tiff = list(device = ragg::agg_tiff, dpi = 300, compression = "lzw"),
+  svg  = list(device = svg, dpi = 300)
+)
+
+for (fmt in names(formats)) {
+  args <- formats[[fmt]]
+  do.call(ggsave, c(
+    list(filename = paste0("figure.", fmt), width = 180, height = 120, units = "mm"),
+    args
+  ))
+}
+```
+
+---
+
+## Resolution Rules
+
+| DPI | Use Case |
+|-----|----------|
+| 72 | Screen only (web, slides) |
+| 150 | Draft print, internal review |
+| **300** | **Standard journal minimum** |
+| 600 | High-detail raster (micrographs, dense scatter) |
+| 1200 | Line art only (if vector impossible) |
+
+> **Vector (PDF/SVG) has no DPI** — it's resolution-independent.
+> DPI only applies when rasterizing (PNG/TIFF/JPEG).
+
+---
+
+## Color Space
+
+```r
+# Most journals want RGB (not CMYK) — they convert
+# But check: some print journals request CMYK TIFF
+
+# Convert to CMYK if required (requires ImageMagick)
+system("convert figure.pdf -colorspace CMYK figure_cmyk.tiff")
+
+# Or in R with magick
+library(magick)
+img <- image_read_pdf("figure.pdf", density = 300)
+image_write(image_convert(img, colorspace = "CMYK"), "figure_cmyk.tiff")
+```
+
+---
+
+## Pre-Submission Checklist
+
+```r
+check_figure <- function(file) {
+  cat("=== Figure Check ===\n")
+  cat("File:", file, "\n")
+  cat("Size:", file.size(file) / 1024, "KB\n")
+
+  if (grepl("\\.pdf$", file)) {
+    # Check fonts embedded (requires pdffonts from poppler)
+    system(paste("pdffonts", file))
+  }
+}
+
+# Run
+check_figure("figure.pdf")
+```
+
+| ✅ Check | How to Verify |
+|----------|---------------|
+| Correct dimensions | Open in PDF viewer → Properties |
+| ≥300 DPI (raster) | `identify -verbose figure.png \| grep Resolution` |
+| Fonts embedded | `pdffonts figure.pdf` — all "yes" in emb column |
+| No transparency | PDF viewer → check background white |
+| Colors correct | View on multiple screens; print test |
+| Text readable | Print at 100% size, check axis labels ≥ 7 pt |
+| Legends clear | Not overlapping data; adequate contrast |
+| File size reasonable | < 10 MB for vector; < 50 MB for raster |
+
+---
+
+## Common Errors & Fixes
+
+| Error | Cause | Fix |
+|-------|-------|-----|
+| "Font family not found" | Font not installed | Use `base_family = "Arial"` or install font |
+| "Cannot embed font" | Using `pdf()` device | Switch to `cairo_pdf` or `ragg::agg_pdf` |
+| Figure too large | Width/height in inches not mm | Set `units = "mm"` |
+| Blurry text in PNG | DPI too low | Set `dpi = 300` or `600` |
+| White border in PDF | `bg = "transparent"` | Use `bg = "white"` |
+| Colors shifted | RGB vs CMYK mismatch | Confirm journal wants RGB; don't pre-convert |
+| Legend cutoff | Plot margin too small | `theme(plot.margin = margin(10, 10, 10, 10))` |
+| Multi-panel misaligned | Different axis ranges | `plot_layout(axes = "collect")` |
+
+---
+
+## Quick Reference Card
+
+```r
+# ── Publication-ready one-liners ──
+
+# Vector PDF (default choice)
+ggsave("fig.pdf", w = 180, h = 120, units = "mm", device = cairo_pdf)
+
+# High-res PNG (for web/slides)
+ggsave("fig.png", w = 180, h = 120, units = "mm", dpi = 600, device = ragg::agg_png)
+
+# TIFF for journal (if vector rejected)
+ggsave("fig.tiff", w = 180, h = 120, units = "mm", dpi = 300,
+       device = ragg::agg_tiff, compression = "lzw")
+
+# SVG (for Illustrator editing)
+ggsave("fig.svg", w = 180, h = 120, units = "mm", device = svg)
+```

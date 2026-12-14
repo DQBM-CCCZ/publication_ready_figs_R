@@ -1,0 +1,227 @@
+---
+title: "ggplot2 Cheat Sheet"
+format: html
+---
+
+# ggplot2 Quick Reference
+
+> **Grammar of Graphics**: `ggplot(data, aes(...)) + geom_...() + scale_...() + theme_...()`
+
+---
+
+## Core Structure
+
+```r
+ggplot(data = df, mapping = aes(x = var1, y = var2, color = group)) +
+  geom_point() +                    # Layer: geom
+  scale_color_viridis_d() +         # Scale: aesthetic mapping
+  labs(title = "Title", x = "X", y = "Y") +  # Labels
+  theme_minimal()                   # Theme: appearance
+```
+
+---
+
+## Essential Geoms (One-Variable)
+
+| Geom | Function | Use For |
+|------|----------|---------|
+| Histogram | `geom_histogram(binwidth = 1)` | Continuous distribution |
+| Density | `geom_density()` | Smoothed distribution |
+| Bar chart | `geom_bar()` | Count of categories |
+| Frequency poly | `geom_freqpoly()` | Compare distributions |
+
+---
+
+## Essential Geoms (Two-Variable)
+
+| Geom | Function | Use For |
+|------|----------|---------|
+| Scatter | `geom_point()` | Two continuous vars |
+| Line | `geom_line()` | Ordered x (time series) |
+| Smooth | `geom_smooth(method = "lm")` | Trend line + CI |
+| Boxplot | `geom_boxplot()` | Continuous by category |
+| Violin | `geom_violin()` | Density + boxplot |
+| Jitter | `geom_jitter(width = 0.2)` | Avoid overplotting |
+| Text/Label | `geom_text(aes(label = name))` | Annotate points |
+
+---
+
+## Aesthetic Mappings (inside `aes()`)
+
+```r
+aes(
+  x = var,           # x position
+  y = var,           # y position
+  color = factor,    # Outline color (discrete/continuous)
+  fill = factor,     # Fill color (bars, polygons)
+  shape = factor,    # Point shape (0–25)
+  size = var,        # Point/line size
+  alpha = var,       # Transparency (0–1)
+  linetype = factor, # Line type
+  group = factor     # Grouping for lines/boxplots
+)
+```
+
+> **Key rule**: Map *variables* inside `aes()`; set *constants* outside:
+> `geom_point(color = "red")` ✓  vs  `aes(color = "red")` ✗
+
+---
+
+## Common Scales
+
+| Scale | Function | Example |
+|-------|----------|---------|
+| Color (discrete) | `scale_color_viridis_d()` | Colorblind-safe categorical |
+| Color (continuous) | `scale_color_viridis_c()` | Colorblind-safe gradient |
+| Fill (discrete) | `scale_fill_brewer(palette = "Set2")` | RColorBrewer palettes |
+| Fill (continuous) | `scale_fill_gradient(low, high)` | Custom gradient |
+| X/Y continuous | `scale_x_continuous(limits, breaks, labels)` | Axis control |
+| X/Y discrete | `scale_x_discrete(limits, labels)` | Category order |
+| Size | `scale_size(range = c(1, 5))` | Point size range |
+| Alpha | `scale_alpha(range = c(0.3, 1))` | Transparency range |
+
+---
+
+## Faceting (Small Multiples)
+
+```r
+# Single variable — rows
+facet_wrap(~ category, ncol = 3)
+
+# Two variables — grid
+facet_grid(rows ~ cols)
+
+# Free scales per panel
+facet_wrap(~ category, scales = "free_y")
+
+# Labeller for facet strips
+facet_wrap(~ category, labeller = label_both)
+```
+
+---
+
+## Themes
+
+```r
+# Built-in complete themes
+theme_minimal()       # Clean, light
+theme_bw()            # Black & white
+theme_classic()       # Classic R look
+theme_light()         # Light variant
+theme_void()          # No axes (maps, custom)
+
+# Fine-tuning
+theme(
+  plot.title = element_text(size = 14, face = "bold", hjust = 0.5),
+  axis.text = element_text(size = 10),
+  axis.title = element_text(size = 11),
+  legend.position = "bottom",
+  legend.title = element_blank(),
+  panel.grid.minor = element_blank(),
+  strip.text = element_text(face = "bold")
+)
+```
+
+---
+
+## Publication-Ready Presets
+
+```r
+# For journals (vector PDF, fonts embedded)
+theme_pub <- function(base_size = 11, base_family = "Arial") {
+  theme_minimal(base_size, base_family) %+replace%
+    theme(
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "grey90", linewidth = 0.3),
+      axis.line = element_line(color = "black", linewidth = 0.5),
+      axis.ticks = element_line(color = "black", linewidth = 0.5),
+      legend.key.size = unit(0.8, "lines"),
+      plot.margin = margin(10, 10, 10, 10)
+    )
+}
+
+# Colorblind-safe discrete palette
+scale_color_pub <- function() scale_color_viridis_d(option = "D", end = 0.8)
+scale_fill_pub  <- function() scale_fill_viridis_d(option = "D", end = 0.8)
+```
+
+---
+
+## Labels & Annotations
+
+```r
+labs(
+  title = "Main Title",
+  subtitle = "Subtitle",
+  caption = "Source: ...",
+  x = "X Axis Label",
+  y = "Y Axis Label",
+  color = "Legend Title",
+  fill = "Legend Title"
+)
+
+# Add text at specific coordinates
+annotate("text", x = 5, y = 10, label = "Note", size = 4)
+annotate("segment", x = 4, xend = 6, y = 9, yend = 9, arrow = arrow())
+```
+
+---
+
+## Coordinate Systems
+
+```r
+coord_fixed(ratio = 1)          # Equal aspect (maps, PCA)
+coord_flip()                    # Flip x/y (horizontal bars)
+coord_polar()                   # Polar (pie, wind rose)
+coord_cartesian(xlim, ylim)     # Zoom without dropping data
+```
+
+---
+
+## Saving Figures (Publication Quality)
+
+```r
+ggsave(
+  "figure.pdf",                 # Vector format preferred
+  width = 180, height = 120,    # Dimensions in mm
+  units = "mm",
+  dpi = 300,                    # Minimum for print
+  device = cairo_pdf,           # Embeds fonts (Linux/macOS)
+  # device = grDevices::cairo_pdf,  # Explicit on Windows
+  bg = "white"                  # Not transparent
+)
+```
+
+> **Journal checklists**: PDF (vector), ≥300 DPI, fonts embedded, RGB→CMYK if required, width ≤ column/page width.
+
+---
+
+## Common Patterns
+
+```r
+# Add mean ± SD to boxplot
+stat_summary(fun.data = mean_sdl, fun.args = list(mult = 1), geom = "pointrange", color = "red")
+
+# Add correlation to scatter
+geom_smooth(method = "lm", se = TRUE, color = "black") +
+  stat_cor(method = "pearson", label.x.npc = "left")
+
+# Shared legend across facets (patchwork)
+p1 + p2 + plot_layout(guides = "collect") & theme(legend.position = "bottom")
+
+# Order factor levels in plot
+mutate(group = fct_relevel(group, "Control", "Treatment"))
+```
+
+---
+
+## Debugging Tips
+
+| Problem | Fix |
+|---------|-----|
+| "Object not found" | Check spelling in `aes()`; variable must be in `data` |
+| Legend not showing | Map aesthetic inside `aes()`, not outside |
+| Bars stacked unexpectedly | Use `position = "dodge"` in `geom_bar()` |
+| Axis labels clipped | Increase `plot.margin` in theme |
+| Fonts not embedding | Use `cairo_pdf` device, not `pdf()` |
+| Colors wrong in PDF | Check `scale_*` order; last one wins |

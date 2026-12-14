@@ -53,6 +53,16 @@ website:
             text: "Module 6"
           - href: exercises/exercise_block_7.qmd
             text: "Module 7"
+      - text: Cheat Sheets
+        menu:
+          - href: qmd/ggplot2_cheatsheet.qmd
+            text: "ggplot2"
+          - href: qmd/patchwork_cheatsheet.qmd
+            text: "patchwork"
+          - href: qmd/export_cheatsheet.qmd
+            text: "Figure Export"
+          - href: qmd/final_project_rubric.qmd
+            text: "Final Project Rubric"
     right:
       - icon: github
         href: https://github.com/DQBM-CCCZ/publication_ready_figs_R
