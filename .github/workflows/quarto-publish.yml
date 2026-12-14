@@ -43,8 +43,12 @@ jobs:
             libtiff5-dev \
             libjpeg-dev \
             libgit2-dev \
-            pandoc \
-            quarto
+            pandoc
+
+      - name: Setup Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: latest
 
       - name: Cache renv
         uses: actions/cache@v4
