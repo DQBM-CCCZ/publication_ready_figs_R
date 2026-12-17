@@ -5,6 +5,22 @@ editor_options:
   chunk_output_type: console
 ---
 
+## Core task {#core}
+
+**Intermediate · 50 min including instruction**
+
+Complete Exercise 1, then apply the theme to `comparison` from the toolkit. Complete the [submission challenge](../qmd/workshop.qmd#submission) and record the measured dimensions.
+
+**Check before moving on:** What is the target pixel width? Can a higher dpi tag restore lost detail?
+
+::: {.callout-tip collapse="true"}
+### Check your answers
+About 2,008 pixels. No: render again from source.
+:::
+
+[Continue to the next scheduled activity](../qmd/schedule.qmd) when time is up. [Advanced practice](#advanced) is for early finishers only.
+
+
 ## Learning Objectives
 
 Upon completing this exercise block, you will be able to:
@@ -79,6 +95,10 @@ print(p_test)
 :::
 
 ---
+
+## Advanced practice {#advanced}
+
+**Optional.** Start only after finishing the core task and both checks. Stop when the next activity starts. Nothing here is needed for the next block.
 
 ## Exercise 2: Create a Complex Plot with the Custom Theme
 

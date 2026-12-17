@@ -2,6 +2,8 @@
 title: Starter scripts and worked solutions
 ---
 
+[Start with the core tasks](../qmd/schedule.qmd). Block 7 below is the optional four-panel extension.
+
 Open the course RStudio project and run each script from the project root. Try the task before opening the collapsible answer in the worksheet. The worksheets load the same [tomato dataset](../assets/data/data.rds) from their own directory.
 
 | Block | Starter | Worked examples |

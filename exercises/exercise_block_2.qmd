@@ -6,6 +6,22 @@ editor_options:
   chunk_output_type: console
 ---
 
+## Core task {#core}
+
+**Introductory · 20 min including instruction**
+
+Inspect `data$anno` and the range of each fold-change column. Complete Exercise 1A only: show treatment by fill and keep readable sample labels.
+
+**Check before moving on:** What does fill encode? Does reordering rows guarantee correct sample alignment?
+
+::: {.callout-tip collapse="true"}
+### Check your answers
+Treatment. No: match sample identifiers explicitly.
+:::
+
+[Continue to the next scheduled activity](../qmd/schedule.qmd) when time is up. [Advanced practice](#advanced) is for early finishers only.
+
+
 ## Introduction to ggplot2
 
 `ggplot2` is a powerful and popular R package for creating a wide variety of plots. It is based on the "grammar of graphics" philosophy, which allows you to build plots layer by layer. This makes it easy to create complex and customized visualizations.
@@ -119,6 +135,10 @@ ggplot(data_long, aes(x = Sample_ID, y = Expression, fill = compound)) +
 ```
 :::
 
+
+## Advanced practice {#advanced}
+
+**Optional.** Start only after finishing the core task and both checks. Stop when the next activity starts. Nothing here is needed for the next block.
 
 **B.** Remove the boxplot outliers.
 

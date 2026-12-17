@@ -17,7 +17,7 @@ editor_options:
 ## Learning Objectives
 
 ::: {.notes}
-Use the first two tasks for the 25-minute session. Ask whether the correlation implies causation. Leave the other examples for practice.
+Use the first two tasks for the 35-minute session. Ask whether the correlation implies causation. Leave the other examples for practice.
 :::
 
 Upon completing this block, you will be able to:

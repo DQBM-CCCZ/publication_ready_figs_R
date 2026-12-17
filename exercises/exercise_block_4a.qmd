@@ -6,6 +6,22 @@ editor_options:
   chunk_output_type: console
 ---
 
+## Core task {#core}
+
+**Intermediate · 35 min including instruction**
+
+Complete Exercises 1–2. Add readable time and log2 units. Compare the fitted line with the identity line in the [gallery](../qmd/workshop.qmd#after).
+
+**Check before moving on:** Does a high correlation mean equal values? Is the shaded band the spread of individual genes?
+
+::: {.callout-tip collapse="true"}
+### Check your answers
+No. A fitted mean confidence band does not describe individual observations.
+:::
+
+[Continue to the next scheduled activity](../qmd/schedule.qmd) when time is up. [Advanced practice](#advanced) is for early finishers only.
+
+
 ## Learning Objectives
 
 Upon completing this exercise block, you will be able to:
@@ -90,6 +106,10 @@ p2
 :::
 
 ---
+
+## Advanced practice {#advanced}
+
+**Optional.** Start only after finishing the core task and both checks. Stop when the next activity starts. Nothing here is needed for the next block.
 
 ## Exercise 3: Boxplot with p-values
 

@@ -17,7 +17,7 @@ editor_options:
 ## Recap of Block 1
 
 ::: {.notes}
-Build a plot without labels first. Ask the room which quantity and units are missing, then add them live. Stop for coffee at 15:00.
+Build a plot without labels first. Ask the room which quantity and units are missing, then add them live. Move to faceting at 14:20.
 :::
 
 -   **Data Types**: We learned about different data types (Numeric, Categorical, Time-series, etc.).

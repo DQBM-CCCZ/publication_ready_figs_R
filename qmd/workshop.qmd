@@ -1,0 +1,73 @@
+---
+title: Start here
+---
+
+**Your goal:** deliver a two-panel figure, a caption and a script that regenerates both panels. Work through the **core** task in each [scheduled block](schedule.qmd). Only start **advanced** work after finishing that block's core task and checks. Stop when the group moves on. No later block requires an advanced answer.
+
+## Before class
+
+Complete [setup](precourse_preparation.qmd). [Download the workshop ZIP](../assets/workshop.zip), extract it, and open the extracted folder as an RStudio project. Run from that folder, not from `starters/`. The core example needs `ggplot2` and `patchwork`. The [worksheets](../solutions/index.qmd) have additional package requirements.
+
+```r
+stopifnot(file.exists('assets/data/data.rds'))
+library(ggplot2)
+library(patchwork)
+```
+
+## Figure gallery {#gallery}
+
+**Question:** Do the same genes show similar sucrose-versus-control changes at 3 h and 24 h? The supplied table has 1,642 gene rows. The experimental design has three samples per treatment and time, not 1,642 biological replicates.
+
+### Before: critique in pairs {#draft}
+
+![Draft scatter plot with ambiguous x and y labels and overlapping observations.](../assets/toolkit/draft.png){width=320}
+
+For five minutes, write down what each point might mean. Swap answers. What can't you infer? Spend ten minutes sketching a fix for the missing units, hidden observations and lack of a comparison line. Do not change the observations.
+
+### After: make repeated values visible {#after}
+
+![A: circle area shows genes sharing the same pair of fold changes. B: the largest 24 h histogram bin is centered on zero.](../assets/toolkit/panels.png)
+
+**Example legend.** Sucrose responses at two time points. **A**, each circle represents one or more genes with the same reported log2 fold changes (sucrose versus control); area indicates gene count. The dashed line marks equal changes, not a fitted regression. **B**, counts of those same 1,642 genes in 0.2-wide bins at 24 h. Three samples per condition and time. These panels describe the supplied values; they do not test a time-by-treatment interaction.
+
+[Figure script](../assets/toolkit/figure_template.R) · [Theme, palettes and export helper](../assets/toolkit/publication.R) · [Data](../assets/data/data.rds) · [Caption template](../assets/toolkit/legend.md)
+
+**Makeover, 20 min.** Open `assets/toolkit/figure_template.R` and run through `draft`. Spend 10 minutes replacing `geom_point()` with `geom_count()`, adding units, equal scales and an identity line. Spend five minutes checking a grayscale preview and five comparing your work with `comparison`. Keep your version. For a reset at any block, run the following from the extracted root. This replaces the four example outputs under `figures/`.
+
+```r
+source('assets/toolkit/figure_template.R')
+```
+
+## Submission challenge {#submission}
+
+**Mock brief, 20 min:** export panel A alone as an 85 × 85 mm TIFF at 600 ppi, white background, text at least 8 pt. Calculate the expected width before opening the file. Use `export_figure(comparison, 'practice.tiff', 85, 85, 600)` after running the script. Inspect file properties in Preview or Windows Details: expect about 2,008 pixels per side (one pixel of rounding is fine) and 600 ppi on both axes. Inspect labels at print size. Record any mismatch rather than changing the metadata to disguise a low-resolution original.
+
+### Would the same file work for both journals?
+
+| Author instructions | Width | Resolution | Type and lettering |
+|---|---|---|---|
+| [PLOS ONE](https://journals.plos.org/plosone/s/figures) | 66.8–190.5 mm | 300–600 dpi | TIFF or EPS; Arial, Times or Symbol, 8–12 pt |
+| [Journal of Clinical Investigation](https://www.jci.org/kiosks/publish/figures) | 90–180 mm | 600 ppi | TIFF preferred; Helvetica or Arial, 6–8 pt |
+
+The mock file is too narrow for JCI. Check the actual font, not just the generic `sans` family. Recheck the current instructions for the target journal and article type before submission.
+
+## Legends and integrity {#legend}
+
+**10 min:** use the [caption template](../assets/toolkit/legend.md) to explain each mark, unit, panel, sample size and reference line. Ask a partner to interpret it without your script. Label uncertainty as SD, SE or a specified confidence interval; they answer different questions. For three samples, show the observations rather than just a bar. Do not describe a `pval` column as FDR-adjusted without verifying its provenance. State the testing family, correction and thresholds if known.
+
+**10 min:** compare cropping empty margins with removing an inconvenient lane. Keep the raw image, document cropping and apply comparable adjustments uniformly without clipping data. Mark splices and follow journal policy. In a vector editor, adjust layout only; never drag data points. Save an editable copy and reproduce changes in code where possible.
+
+## Final project and peer review {#review}
+
+**45 min:** allow 10 minutes to choose the message, 20 to assemble and label both panels, 10 to export and caption, and five to rerun from a clean session. Submit the PDF, caption and script. Use the [checklist](../assets/toolkit/checklist.pdf).
+
+**15 min in pairs:** silently read your partner's figure (3 min), check it against the [rubric](final_project_rubric.qmd) (5 min), name one supported claim and one specific revision (4 min), then make that revision (3 min). No extra credit for more panels.
+
+## Troubleshooting and feedback
+
+- **File not found:** check `getwd()` and extract the entire ZIP. The template uses project-root paths; individual worksheet chunks use the exercise directory.
+- **Missing font:** check installed families on the submission machine. For PDF, inspect the Fonts tab in Acrobat; select an available journal-approved font and re-export if missing.
+- **Missing TIFF resolution:** check `capabilities('cairo')`. Use a Cairo-enabled R build and export again; verify with an image inspector.
+- **Overlapping labels:** preview the final dimensions, shorten labels or increase panel space before shrinking type.
+
+[Send course feedback by email](mailto:deepak.tanwar@uzh.ch?subject=Figure%20workshop%20feedback): Which task helped? Where did you get stuck? What should change? Do not include private research data.

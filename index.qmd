@@ -22,7 +22,7 @@ Swiss Institute of Bioinformatics (SIB) / University of Zurich (UZH) / Universit
 
 ## About This Course
 
-[Schedule](qmd/schedule.qmd) · [Starter scripts and worked solutions](solutions/index.qmd)
+[Start here: gallery and toolkit](qmd/workshop.qmd) · [Schedule](qmd/schedule.qmd) · [Starter scripts and worked solutions](solutions/index.qmd)
 
 This is a hands-on 2 half-day workshop (13:00–17:00 each day) for researchers who want to create publication-ready figures in R. By the end of the course you will understand visualization principles, master both base R and ggplot2 graphics, and produce high-quality figures ready for journal submission.
 

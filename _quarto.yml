@@ -20,8 +20,8 @@ website:
     left:
       - href: index.qmd
         text: Home
-      - href: qmd/precourse_preparation.qmd
-        text: Pre-course Setup
+      - href: qmd/workshop.qmd
+        text: Start Here
       - href: qmd/schedule.qmd
         text: Schedule
       - text: Slides

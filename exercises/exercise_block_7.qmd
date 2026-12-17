@@ -6,6 +6,28 @@ editor_options:
   chunk_output_type: console
 ---
 
+## Core task {#core}
+
+**Intermediate · 65 min including instruction**
+
+Run the [figure script](../qmd/workshop.qmd#after) from a clean session. For the [final project](../qmd/workshop.qmd#review), adapt the two panels, explain symbol area and bin width, and submit the PDF, caption and code. Exchange work at 16:35.
+
+**Check before moving on:** Why can one circle represent many genes? Does this establish a treatment-by-time interaction?
+
+::: {.callout-tip collapse="true"}
+### Check your answers
+Reported coordinates repeat. No: a formal interaction test is needed.
+:::
+
+[Continue to the next scheduled activity](../qmd/schedule.qmd) when time is up. [Advanced practice](#advanced) is for early finishers only.
+
+
+## Advanced practice {#advanced}
+
+**Optional.** Start only after finishing the core task and both checks. Stop when the next activity starts. Nothing here is needed for the next block.
+
+Try the four-panel alternative below, or explore [interactive plots and animation](../slides/slide_block_7.qmd). For an AI code review exercise, ask for a rewrite using synthetic data only. Check every proposed function in R help and compare plotted counts against the input. Never upload unpublished observations.
+
 ## Learning Objectives
 
 Upon completing this capstone exercise, you will be able to:
@@ -158,7 +180,7 @@ if (has_complexheatmap) {
   )
 
   # 3. Row annotation: LFC for top genes
-  lfc_data <- data$diff[top_genes_var, c("sucrose_3h_lfc", "sucrose_24h_lfc")]
+  lfc_data <- data$diff[match(top_genes_var, data$diff$Gene_ID), c("sucrose_3h_lfc", "sucrose_24h_lfc")]
   rownames(lfc_data) <- top_genes_var
 
   row_anno <- rowAnnotation(
@@ -348,7 +370,7 @@ print(final_patchwork)
 
 # Export as TIFF (300 DPI raster)
 # ggsave("capstone_patchwork.tiff", final_patchwork,
-#   width = 180, height = 220, units = "mm", dpi = 300, device = ragg::agg_tiff
+#   width = 180, height = 220, units = "mm", dpi = 300, device = "tiff"
 # )
 ```
 :::
@@ -422,13 +444,13 @@ ggsave("capstone_figure.pdf", final_patchwork,
 # High-res TIFF (300 DPI, if vector not accepted)
 ggsave("capstone_figure.tiff", final_patchwork,
   width = 180, height = 220, units = "mm",
-  dpi = 300, device = ragg::agg_tiff, bg = "white"
+  dpi = 300, device = "tiff", bg = "white"
 )
 
 # PNG for web/slides
 ggsave("capstone_figure.png", final_patchwork,
   width = 180, height = 220, units = "mm",
-  dpi = 300, device = ragg::agg_png, bg = "white"
+  dpi = 300, device = "png", bg = "white"
 )
 
 # Verify PDF has embedded fonts (Linux/macOS)

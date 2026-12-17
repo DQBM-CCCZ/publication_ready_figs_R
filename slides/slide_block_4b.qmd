@@ -17,7 +17,7 @@ editor_options:
 ## Learning Objectives
 
 ::: {.notes}
-Spend 20 minutes comparing palettes. Ask participants to identify groups without color and add a second cue before finishing at 17:00.
+Spend 30 minutes comparing palettes. Ask participants to identify groups without color and add a second cue before finishing at 17:00.
 :::
 
 Upon completing this block, you will be able to:

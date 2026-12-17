@@ -17,7 +17,7 @@ editor_options:
 ## Learning Objectives
 
 ::: {.notes}
-Use the guided session to prepare individual panels. At 16:15 switch to assembly and export. At 16:50 ask pairs to review one figure against the rubric.
+Use the guided session to prepare individual panels. At 15:50 switch to assembly and export. At 16:35 ask pairs to review one figure against the rubric.
 :::
 
 Upon completing this block, you will be able to:
@@ -49,6 +49,121 @@ Upon completing this block, you will be able to:
 :::
 
 ---
+
+## Reproducibility: The Foundation of Science
+
+> "A figure is only as good as the code that produced it."
+
+### 1. Script Organization
+
+```
+project/
+├── R/
+│   ├── 01_load_data.R
+│   ├── 02_clean_data.R
+│   ├── 03_analysis.R
+│   └── 04_figures.R
+├── data/
+│   └── tomato.rds
+├── figures/
+│   ├── Figure1.pdf
+│   └── Figure2.tiff
+├── renv.lock
+└── publication_ready_figs_R.Rproj
+```
+
+- **Separate** data loading, cleaning, analysis, and figure generation
+- **Comments** explain *why*, not *what*
+- **Functions** for repeated operations
+
+### 2. Environment Management with `renv`
+
+```r
+# Initialize (once)
+renv::init()
+
+# Install packages (records in renv.lock)
+renv::install("ggplot2")
+renv::install("patchwork")
+
+# Snapshot (save exact versions)
+renv::snapshot()
+
+# Restore (on new machine/CI)
+renv::restore()
+```
+
+### 3. Version Control with `git`
+
+```bash
+git init
+git add .
+git commit -m "Initial commit: data, analysis, figures"
+
+# Branching for experiments
+git checkout -b try-new-palette
+# ... make changes ...
+git commit -am "Try viridis palette"
+git checkout main
+git merge try-new-palette
+```
+
+---
+
+## Capstone: Publication-Ready Multi-Panel Figure
+
+Combine everything: heatmap, volcano, boxplot, table → single figure.
+
+```{r, echo=TRUE, eval=FALSE}
+library(ggplot2)
+library(patchwork)
+library(gt)
+library(ComplexHeatmap)
+library(grid)
+
+# 1. Component A: Heatmap (ComplexHeatmap)
+ht <- Heatmap(mat_top, name = "Z-Score", top_annotation = col_anno)
+ht_grob <- grid.grabExpr(draw(ht))
+
+# 2. Component B: Volcano plot (ggplot)
+p_volcano <- ggplot(data$diff, aes(sucrose_24h_lfc, -log10(sucrose_24h_pval))) +
+  geom_point(aes(color = significant), alpha = 0.5) +
+  scale_color_manual(values = c("grey", "red")) +
+  theme_publication() + labs(title = "Volcano (24h)")
+
+# 3. Component C: Boxplot (ggplot)
+p_box <- ggplot(gene_data, aes(compound, expr, fill = time)) +
+  geom_boxplot() + theme_publication() + labs(title = "Top DE Gene")
+
+# 4. Component D: Table (gt)
+gt_table <- gt(top_genes_table) %>% ...
+table_grob <- gt::as_gtable(gt_table)
+
+# 5. Assemble with grid (mixed systems)
+grid.newpage()
+pushViewport(viewport(layout = grid.layout(2, 2)))
+pushViewport(viewport(layout.pos.row = 1, layout.pos.col = 1:2))
+grid.draw(ht_grob); popViewport()
+pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 1))
+print(p_volcano, newpage = FALSE); popViewport()
+pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 2))
+print(p_box, newpage = FALSE); popViewport()
+
+# 6. Export
+ggsave("capstone.pdf", device = cairo_pdf, width = 180, height = 160, units = "mm")
+```
+
+---
+
+## Let's Practice!
+
+Apply all course skills in **Exercise Block 7 (Capstone)**.
+
+---
+
+## Advanced only: after the core project and checks
+
+Skip these examples for peer review at 16:35.
 
 ## Advanced Heatmaps with `ComplexHeatmap`
 
@@ -203,117 +318,6 @@ animate(p, nframes = 30, fps = 10, width = 600, height = 400)
 ```
 
 **Export**: `anim_save("animation.gif")` or `animate(..., renderer = av_renderer())` for MP4
-
----
-
-## Reproducibility: The Foundation of Science
-
-> "A figure is only as good as the code that produced it."
-
-### 1. Script Organization
-
-```
-project/
-├── R/
-│   ├── 01_load_data.R
-│   ├── 02_clean_data.R
-│   ├── 03_analysis.R
-│   └── 04_figures.R
-├── data/
-│   └── tomato.rds
-├── figures/
-│   ├── Figure1.pdf
-│   └── Figure2.tiff
-├── renv.lock
-└── publication_ready_figs_R.Rproj
-```
-
-- **Separate** data loading, cleaning, analysis, and figure generation
-- **Comments** explain *why*, not *what*
-- **Functions** for repeated operations
-
-### 2. Environment Management with `renv`
-
-```r
-# Initialize (once)
-renv::init()
-
-# Install packages (records in renv.lock)
-renv::install("ggplot2")
-renv::install("patchwork")
-
-# Snapshot (save exact versions)
-renv::snapshot()
-
-# Restore (on new machine/CI)
-renv::restore()
-```
-
-### 3. Version Control with `git`
-
-```bash
-git init
-git add .
-git commit -m "Initial commit: data, analysis, figures"
-
-# Branching for experiments
-git checkout -b try-new-palette
-# ... make changes ...
-git commit -am "Try viridis palette"
-git checkout main
-git merge try-new-palette
-```
-
----
-
-## Capstone: Publication-Ready Multi-Panel Figure
-
-Combine everything: heatmap, volcano, boxplot, table → single figure.
-
-```{r, echo=TRUE, eval=FALSE}
-library(ggplot2)
-library(patchwork)
-library(gt)
-library(ComplexHeatmap)
-library(grid)
-
-# 1. Component A: Heatmap (ComplexHeatmap)
-ht <- Heatmap(mat_top, name = "Z-Score", top_annotation = col_anno)
-ht_grob <- grid.grabExpr(draw(ht))
-
-# 2. Component B: Volcano plot (ggplot)
-p_volcano <- ggplot(data$diff, aes(sucrose_24h_lfc, -log10(sucrose_24h_pval))) +
-  geom_point(aes(color = significant), alpha = 0.5) +
-  scale_color_manual(values = c("grey", "red")) +
-  theme_publication() + labs(title = "Volcano (24h)")
-
-# 3. Component C: Boxplot (ggplot)
-p_box <- ggplot(gene_data, aes(compound, expr, fill = time)) +
-  geom_boxplot() + theme_publication() + labs(title = "Top DE Gene")
-
-# 4. Component D: Table (gt)
-gt_table <- gt(top_genes_table) %>% ...
-table_grob <- gt::as_gtable(gt_table)
-
-# 5. Assemble with grid (mixed systems)
-grid.newpage()
-pushViewport(viewport(layout = grid.layout(2, 2)))
-pushViewport(viewport(layout.pos.row = 1, layout.pos.col = 1:2))
-grid.draw(ht_grob); popViewport()
-pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 1))
-print(p_volcano, newpage = FALSE); popViewport()
-pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 2))
-print(p_box, newpage = FALSE); popViewport()
-
-# 6. Export
-ggsave("capstone.pdf", device = cairo_pdf, width = 180, height = 160, units = "mm")
-```
-
----
-
-## Let's Practice!
-
-Apply all course skills in **Exercise Block 7 (Capstone)**.
 
 ---
 

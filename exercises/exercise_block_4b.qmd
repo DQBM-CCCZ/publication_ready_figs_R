@@ -6,6 +6,22 @@ editor_options:
   chunk_output_type: console
 ---
 
+## Core task {#core}
+
+**Intermediate · 30 min including instruction**
+
+Complete Exercise 1. Inspect both heatmaps in grayscale. Then do the [20-minute makeover](../qmd/workshop.qmd#after) in its own scheduled slot.
+
+**Check before moving on:** What does a hue boundary imply? How could you show two groups without color?
+
+::: {.callout-tip collapse="true"}
+### Check your answers
+An apparent jump may be a palette artifact. Use shape or direct labels.
+:::
+
+[Continue to the next scheduled activity](../qmd/schedule.qmd) when time is up. [Advanced practice](#advanced) is for early finishers only.
+
+
 ## Learning Objectives
 
 Upon completing this exercise block, you will be able to:
@@ -103,6 +119,10 @@ p_rainbow | p_viridis
 :::
 
 ---
+
+## Advanced practice {#advanced}
+
+**Optional.** Start only after finishing the core task and both checks. Stop when the next activity starts. Nothing here is needed for the next block.
 
 ## Exercise 2: Colorblind-safe qualitative palettes
 

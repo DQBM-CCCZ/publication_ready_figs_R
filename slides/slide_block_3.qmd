@@ -237,7 +237,7 @@ theme(
 
 ---
 
-## Interactive Plots with `ggplotly`
+## Advanced only: Interactive Plots with `ggplotly`
 
 ```r
 library(plotly)

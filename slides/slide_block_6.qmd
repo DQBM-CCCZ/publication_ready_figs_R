@@ -17,7 +17,7 @@ editor_options:
 ## Learning Objectives
 
 ::: {.notes}
-Demonstrate a spanning panel and a shared legend. Have pairs sketch the layout before coding it. Stop at 15:00; reserve insets for independent practice.
+Demonstrate a spanning panel and a shared legend. Have pairs sketch the layout before coding it. Begin the legend lab at 14:40; reserve insets for independent practice.
 :::
 
 Upon completing this block, you will be able to:

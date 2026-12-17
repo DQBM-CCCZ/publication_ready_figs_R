@@ -6,6 +6,22 @@ editor_options:
   chunk_output_type: console
 ---
 
+## Core task {#core}
+
+**Introductory · 45 min including instruction**
+
+Review the [draft](../qmd/workshop.qmd#draft) with a partner. Complete Exercise 1. Keep all samples and explain the effect of hiding outliers.
+
+**Check before moving on:** What is one observation in the draft? How many independent samples are in each group?
+
+::: {.callout-tip collapse="true"}
+### Check your answers
+One gene row; three samples per treatment and time.
+:::
+
+[Continue to the next scheduled activity](../qmd/schedule.qmd) when time is up. [Advanced practice](#advanced) is for early finishers only.
+
+
 ## Data for the course
 
 ```{r}
@@ -108,6 +124,10 @@ boxplot(data$counts, las = 2, outline = FALSE)
 :::
 
 
+## Advanced practice {#advanced}
+
+**Optional.** Start only after finishing the core task and both checks. Stop when the next activity starts. Nothing here is needed for the next block.
+
 ### Mean expression per sample
 ```{r}
 sample_means <- colMeans(data$counts)
@@ -149,7 +169,7 @@ hist(unlist(data$counts),
      xlab = "Expression", ylab = "Frequency")
 ```
 
-### Exerise 3
+### Exercise 3
 Can you add density curve for smoothness?
 
 ::: {.callout-tip collapse="true"}

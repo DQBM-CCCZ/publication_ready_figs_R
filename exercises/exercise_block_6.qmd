@@ -6,6 +6,22 @@ editor_options:
   chunk_output_type: console
 ---
 
+## Core task {#core}
+
+**Intermediate · 40 min including instruction**
+
+Use the [figure script](../qmd/workshop.qmd#after) to load `comparison` and `distribution`. Complete Exercise 1, then assemble those two panels with A/B tags. Write a [standalone legend](../qmd/workshop.qmd#legend) in the separate 20-minute session.
+
+**Check before moving on:** Which panel shows paired gene values? Should unrelated scales share a legend?
+
+::: {.callout-tip collapse="true"}
+### Check your answers
+A pairs the two times. Collect only equivalent guides.
+:::
+
+[Continue to the next scheduled activity](../qmd/schedule.qmd) when time is up. [Advanced practice](#advanced) is for early finishers only.
+
+
 ## Learning Objectives
 
 Upon completing this exercise block, you will be able to:
@@ -128,11 +144,17 @@ p3 <- ggplot(diff_data, aes(x = sucrose_24h_lfc, y = -log10(sucrose_24h_pval), c
   theme_course() + theme(legend.position = "none")
 
 # Store for later exercises
-p1; p2; p3
+p1 + p2
+p1 / p2
+(p1 + p2) / p3
 ```
 :::
 
 ---
+
+## Advanced practice {#advanced}
+
+**Optional.** Start only after finishing the core task and both checks. Stop when the next activity starts. Nothing here is needed for the next block.
 
 ## Exercise 2: `plot_layout()` Control
 

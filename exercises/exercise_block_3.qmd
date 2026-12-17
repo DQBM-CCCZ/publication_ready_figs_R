@@ -6,6 +6,22 @@ editor_options:
   chunk_output_type: console
 ---
 
+## Core task {#core}
+
+**Introductory · 40 min including instruction**
+
+Complete Exercise 1. Compare the two facets at the same scale. Label any threshold as exploratory unless the test and correction are documented.
+
+**Check before moving on:** What changes between facets? Does a nominal p-value control false discovery across genes?
+
+::: {.callout-tip collapse="true"}
+### Check your answers
+Time changes. No: verify the underlying test family and adjustment.
+:::
+
+[Continue to the next scheduled activity](../qmd/schedule.qmd) when time is up. [Advanced practice](#advanced) is for early finishers only.
+
+
 ## Introduction to ggplot2 advanced topics
 
 In the last block, we learned the basics of `ggplot2`. In this block, we will explore more advanced topics to make our plots publication-ready. We will cover:
@@ -73,6 +89,10 @@ p1 <- ggplot(diff_df, aes(x = lfc, y = -log10(pval), color = significant)) +
 p1
 ```
 :::
+
+## Advanced practice {#advanced}
+
+**Optional.** Start only after finishing the core task and both checks. Stop when the next activity starts. Nothing here is needed for the next block.
 
 ## Themes
 
