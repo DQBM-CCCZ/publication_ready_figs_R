@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.8.27">
 
   <meta name="author" content="Deepak Tanwar">
-  <title>Publication-Ready Figure Generation in R – Block 3</title>
+  <title>Publication-Ready Figure Generation in R – Block 3: ggplot2 Fundamentals</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -187,22 +187,13 @@
       margin-right: 0; 
     }
   </style>
-  <link href="../site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
-  <script src="../site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
-  <script src="../site_libs/plotly-binding-4.12.1/plotly.js"></script>
-  <script src="../site_libs/typedarray-0.1/typedarray.min.js"></script>
-  <script src="../site_libs/jquery-3.5.1/jquery.min.js"></script>
-  <link href="../site_libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
-  <script src="../site_libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
-  <link href="../site_libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet">
-  <script src="../site_libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
 </head>
 <body class="quarto-light">
   <div class="reveal">
     <div class="slides">
 
 <section id="title-slide" data-background-opacity="0.8" data-background-size="contain" class="quarto-title-block center">
-  <h1 class="title">Block 3</h1>
+  <h1 class="title">Block 3: ggplot2 Fundamentals</h1>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -213,197 +204,363 @@ Deepak Tanwar
 </div>
 
 </section>
+<section id="learning-objectives" class="slide level2">
+<h2>Learning Objectives</h2>
+<aside class="notes">
+<p>Map a variable inside aes(), then set a constant outside it. Ask participants to predict when a legend will appear before running the code.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<p>Upon completing this block, you will be able to:</p>
+<ul>
+<li><strong>Construct</strong> plots using the Grammar of Graphics: data → aes → geom → scale → theme</li>
+<li><strong>Apply</strong> faceting to create small multiples for comparison</li>
+<li><strong>Customize</strong> plot appearance with built-in themes and <code>theme()</code></li>
+<li><strong>Save</strong> plots in publication formats using <code>ggsave()</code></li>
+</ul>
+</section>
 <section id="recap-of-block-2" class="slide level2">
 <h2>Recap of Block 2</h2>
 <ul>
-<li class="fragment"><strong>Grammar of Graphics (<code>gg</code>)</strong>: We were introduced to the Grammar of Graphics, a systematic way to describe and build plots.</li>
+<li class="fragment"><strong>Base R Graphics</strong>: We learned <code>plot()</code>, <code>barplot()</code>, <code>hist()</code> for quick exploratory plots.</li>
 </ul>
 <ul>
-<li class="fragment"><strong><code>ggplot2</code> Components</strong>: We learned that <code>ggplot2</code> is based on the idea that you can build any plot from the same components: a <strong>data</strong> set, a <strong>coordinate system</strong>, and <strong>geoms</strong> (visual marks that represent data points).</li>
+<li class="fragment"><strong>Customization</strong>: Titles, labels, legends, colors, line types in Base R.</li>
 </ul>
 <ul>
-<li class="fragment"><strong>Layers</strong>: We build plots by adding <strong>layers</strong>.</li>
+<li class="fragment"><strong>Limitations</strong>: Hard to layer, facet, or apply consistent themes — motivation for <code>ggplot2</code>.</li>
 </ul>
 </section>
-<section id="faceting-the-plots" class="slide level2">
-<h2>Faceting the plots</h2>
+<section id="the-grammar-of-graphics" class="slide level2">
+<h2>The Grammar of Graphics</h2>
+<p><code>ggplot2</code> builds plots from <strong>independent components</strong>:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 36%">
+<col style="width: 33%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Function</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Data</strong></td>
+<td><code>ggplot(data = df)</code></td>
+<td>Input data frame</td>
+</tr>
+<tr class="even">
+<td><strong>Aesthetics</strong></td>
+<td><code>aes(x, y, color, fill...)</code></td>
+<td>Map variables to visual properties</td>
+</tr>
+<tr class="odd">
+<td><strong>Geometry</strong></td>
+<td><code>geom_point()</code>, <code>geom_line()</code></td>
+<td>Visual marks (points, lines, bars)</td>
+</tr>
+<tr class="even">
+<td><strong>Statistics</strong></td>
+<td><code>stat_smooth()</code>, <code>stat_summary()</code></td>
+<td>Transformations (regression, bins)</td>
+</tr>
+<tr class="odd">
+<td><strong>Scales</strong></td>
+<td><code>scale_color_viridis_d()</code></td>
+<td>Map data values to visual values</td>
+</tr>
+<tr class="even">
+<td><strong>Coordinates</strong></td>
+<td><code>coord_fixed()</code>, <code>coord_flip()</code></td>
+<td>Coordinate system</td>
+</tr>
+<tr class="odd">
+<td><strong>Facets</strong></td>
+<td><code>facet_wrap()</code>, <code>facet_grid()</code></td>
+<td>Small multiples</td>
+</tr>
+<tr class="even">
+<td><strong>Theme</strong></td>
+<td><code>theme_minimal()</code>, <code>theme()</code></td>
+<td>Non-data appearance</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="building-a-plot-layer-by-layer" class="slide level2">
+<h2>Building a Plot Layer by Layer</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="fu">ggplot</span>(<span class="at">data =</span> df, <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> var1, <span class="at">y =</span> var2, <span class="at">color =</span> group)) <span class="sc">+</span></span>
+<span id="cb1-2"><a></a>  <span class="fu">geom_point</span>() <span class="sc">+</span>                    <span class="co"># Layer: geometry</span></span>
+<span id="cb1-3"><a></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>) <span class="sc">+</span>      <span class="co"># Layer: statistic</span></span>
+<span id="cb1-4"><a></a>  <span class="fu">scale_color_viridis_d</span>() <span class="sc">+</span>         <span class="co"># Scale: aesthetic mapping</span></span>
+<span id="cb1-5"><a></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Title"</span>, <span class="at">x =</span> <span class="st">"X"</span>, <span class="at">y =</span> <span class="st">"Y"</span>) <span class="sc">+</span>  <span class="co"># Labels</span></span>
+<span id="cb1-6"><a></a>  <span class="fu">theme_minimal</span>()                   <span class="co"># Theme: appearance</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<blockquote>
+<p><strong>Key principle</strong>: Each <code>+</code> adds a layer. Order matters for overlapping geoms.</p>
+</blockquote>
+</section>
+<section id="essential-geoms" class="slide level2">
+<h2>Essential Geoms</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 37%">
+<col style="width: 37%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Geom</th>
+<th>Use For</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>geom_point()</code></td>
+<td>Scatter plots</td>
+<td>Two continuous variables</td>
+</tr>
+<tr class="even">
+<td><code>geom_line()</code></td>
+<td>Time series</td>
+<td>Ordered x-axis</td>
+</tr>
+<tr class="odd">
+<td><code>geom_col()</code> / <code>geom_bar()</code></td>
+<td>Bar charts</td>
+<td>Categorical x, continuous y</td>
+</tr>
+<tr class="even">
+<td><code>geom_boxplot()</code></td>
+<td>Distribution by group</td>
+<td>Continuous y, categorical x</td>
+</tr>
+<tr class="odd">
+<td><code>geom_violin()</code></td>
+<td>Density + boxplot</td>
+<td>Show full distribution</td>
+</tr>
+<tr class="even">
+<td><code>geom_histogram()</code></td>
+<td>Single variable distribution</td>
+<td>Continuous x only</td>
+</tr>
+<tr class="odd">
+<td><code>geom_density()</code></td>
+<td>Smoothed distribution</td>
+<td>Continuous x only</td>
+</tr>
+<tr class="even">
+<td><code>geom_text()</code> / <code>geom_label()</code></td>
+<td>Annotations</td>
+<td>Add labels to points</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="faceting-small-multiples" class="slide level2">
+<h2>Faceting: Small Multiples</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="co"># Single variable — wrap into grid</span></span>
+<span id="cb2-2"><a></a><span class="fu">facet_wrap</span>(<span class="sc">~</span> category, <span class="at">ncol =</span> <span class="dv">3</span>)</span>
+<span id="cb2-3"><a></a></span>
+<span id="cb2-4"><a></a><span class="co"># Two variables — grid layout</span></span>
+<span id="cb2-5"><a></a><span class="fu">facet_grid</span>(rows <span class="sc">~</span> cols)</span>
+<span id="cb2-6"><a></a></span>
+<span id="cb2-7"><a></a><span class="co"># Free scales per panel</span></span>
+<span id="cb2-8"><a></a><span class="fu">facet_wrap</span>(<span class="sc">~</span> category, <span class="at">scales =</span> <span class="st">"free_y"</span>)</span>
+<span id="cb2-9"><a></a></span>
+<span id="cb2-10"><a></a><span class="co"># Custom labeller</span></span>
+<span id="cb2-11"><a></a><span class="fu">facet_wrap</span>(<span class="sc">~</span> category, <span class="at">labeller =</span> label_both)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 <img data-src="../assets/figs/08_facets.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section id="themes" class="slide level2">
-<h2>Themes</h2>
+<section id="themes-complete-custom" class="slide level2">
+<h2>Themes: Complete &amp; Custom</h2>
+<h3 id="built-in-complete-themes">Built-in Complete Themes</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a><span class="fu">theme_minimal</span>()       <span class="co"># Clean, light (recommended for publications)</span></span>
+<span id="cb3-2"><a></a><span class="fu">theme_bw</span>()            <span class="co"># Black &amp; white, classic</span></span>
+<span id="cb3-3"><a></a><span class="fu">theme_classic</span>()       <span class="co"># Traditional R look (no grid)</span></span>
+<span id="cb3-4"><a></a><span class="fu">theme_light</span>()         <span class="co"># Light variant of minimal</span></span>
+<span id="cb3-5"><a></a><span class="fu">theme_void</span>()          <span class="co"># No axes (maps, custom)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<h3 id="fine-tuning-with-theme">Fine-tuning with <code>theme()</code></h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a><span class="fu">theme</span>(</span>
+<span id="cb4-2"><a></a>  <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">14</span>, <span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">hjust =</span> <span class="fl">0.5</span>),</span>
+<span id="cb4-3"><a></a>  <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">10</span>),</span>
+<span id="cb4-4"><a></a>  <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">11</span>),</span>
+<span id="cb4-5"><a></a>  <span class="at">legend.position =</span> <span class="st">"bottom"</span>,</span>
+<span id="cb4-6"><a></a>  <span class="at">legend.title =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb4-7"><a></a>  <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb4-8"><a></a>  <span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>),</span>
+<span id="cb4-9"><a></a>  <span class="at">axis.line =</span> <span class="fu">element_line</span>(<span class="at">color =</span> <span class="st">"black"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>),</span>
+<span id="cb4-10"><a></a>  <span class="at">panel.grid.major =</span> <span class="fu">element_line</span>(<span class="at">color =</span> <span class="st">"grey90"</span>, <span class="at">linewidth =</span> <span class="fl">0.3</span>)</span>
+<span id="cb4-11"><a></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 <img data-src="../assets/figs/09_themes.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section class="slide level2">
-
-
-<img data-src="../assets/figs/10_color.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section id="simplified-schematic-of-human-color-perception" class="slide level2">
-<h2>Simplified schematic of human color perception</h2>
-
-<img data-src="../assets/figs/11_eye.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section id="rainbow-colormap" class="slide level2">
-<h2>Rainbow colormap</h2>
-
-<img data-src="../assets/figs/14_rainbow.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section id="perceptually-non-uniform-color-spaces" class="slide level2">
-<h2>Perceptually non-uniform color spaces</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../assets/figs/15_rainbow_s.png" class="fragment quarto-figure quarto-figure-center" style="width:100.0%" data-fragment-index="1"></p>
-</figure>
-</div>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../assets/figs/12_grblhue.png" class="fragment quarto-figure quarto-figure-center" style="width:100.0%" data-fragment-index="2"></p>
-</figure>
-</div>
-</div><div class="column" style="width:50%;">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../assets/figs/13_chroma.jpg" class="fragment quarto-figure quarto-figure-center" style="width:100.0%" data-fragment-index="3"></p>
-</figure>
-</div>
-</div></div>
-</section>
-<section id="perceptually-non-uniform-color-spaces-1" class="slide level2">
-<h2>Perceptually non-uniform color spaces</h2>
-<p>This explains why a majority of the rectangles are green, and why we see a sudden shift towards blue at the end of the scale.</p>
-</section>
-<section id="perceptually-uniform-color-spaces" class="slide level2">
-<h2>Perceptually uniform color spaces</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<h3 id="non-uniform"><span class="fragment" data-fragment-index="1">Non-uniform</span></h3>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../assets/figs/12_grblhue.png" class="fragment quarto-figure quarto-figure-center" style="width:100.0%" data-fragment-index="1"></p>
-</figure>
-</div>
-</div><div class="column" style="width:50%;">
-<h3 id="uniform"><span class="fragment" data-fragment-index="2">Uniform</span></h3>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../assets/figs/16_proper_hue.png" class="fragment quarto-figure quarto-figure-center" style="width:100.0%" data-fragment-index="2"></p>
-</figure>
-</div>
-</div></div>
-<p><strong><span class="fragment" data-fragment-index="3">If we want to operate with color as it relates to the human vision, we need a color space built on these human measurements, and that is what perceptually uniform color spaces are.</span></strong></p>
-</section>
-<section id="color-selection-is-important" class="slide level2">
-<h2>Color selection is important</h2>
-
-<img data-src="../assets/figs/17_color_selection.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section id="spot-the-difference" class="slide level2">
-<h2>Spot the difference</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../assets/figs/18_bad_space.png" class="fragment quarto-figure quarto-figure-center" style="width:100.0%" data-fragment-index="1"></p>
-</figure>
-</div>
-</div><div class="column" style="width:50%;">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../assets/figs/19_good_space.png" class="fragment quarto-figure quarto-figure-center" style="width:100.0%" data-fragment-index="2"></p>
-</figure>
-</div>
-</div></div>
-</section>
-<section id="background-of-plots" class="slide level2">
-<h2>Background of plots</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../assets/figs/20_bg_light.png" class="fragment quarto-figure quarto-figure-center" style="width:100.0%" data-fragment-index="1"></p>
-</figure>
-</div>
-</div><div class="column" style="width:50%;">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../assets/figs/21_bg_dark.png" class="fragment quarto-figure quarto-figure-center" style="width:100.0%" data-fragment-index="2"></p>
-</figure>
-</div>
-</div></div>
-</section>
-<section>
-<section id="incorrect-use-of-colors-could-lead-to-the-effective-manipulation-of-data" class="title-slide slide level1 center">
-<h1>Incorrect use of colors could lead to the effective manipulation of data</h1>
-
-</section>
-<section id="group-exercise" class="slide level2">
-<h2>Group exercise</h2>
-<ol type="1">
-<li><p>Search on internet “the misuse of colour in science communication”</p></li>
-<li><p>Go to the Figue 6 of the paper</p></li>
-<li><p><strong>Group 1</strong>: Top half of the figure <br> <strong>Group 2</strong>: Bottom half of the figure</p></li>
-<li><p>Discuss the flowchart</p></li>
-<li><p>Discuss about the color class type and combination for all the figures we have made in Exercises</p></li>
-</ol>
+<section id="scales-control-aesthetic-mapping" class="slide level2">
+<h2>Scales: Control Aesthetic Mapping</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a><span class="co"># Color (discrete) — CVD-safe</span></span>
+<span id="cb5-2"><a></a><span class="fu">scale_color_viridis_d</span>(<span class="at">option =</span> <span class="st">"D"</span>, <span class="at">end =</span> <span class="fl">0.8</span>)</span>
+<span id="cb5-3"><a></a><span class="fu">scale_color_brewer</span>(<span class="at">palette =</span> <span class="st">"Set2"</span>)</span>
+<span id="cb5-4"><a></a></span>
+<span id="cb5-5"><a></a><span class="co"># Color (continuous) — CVD-safe</span></span>
+<span id="cb5-6"><a></a><span class="fu">scale_color_viridis_c</span>(<span class="at">option =</span> <span class="st">"cividis"</span>)  <span class="co"># Cividis best for CVD</span></span>
+<span id="cb5-7"><a></a></span>
+<span id="cb5-8"><a></a><span class="co"># Fill</span></span>
+<span id="cb5-9"><a></a><span class="fu">scale_fill_viridis_d</span>()</span>
+<span id="cb5-10"><a></a><span class="fu">scale_fill_brewer</span>(<span class="at">palette =</span> <span class="st">"Set1"</span>)</span>
+<span id="cb5-11"><a></a></span>
+<span id="cb5-12"><a></a><span class="co"># Axes</span></span>
+<span id="cb5-13"><a></a><span class="fu">scale_x_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">10</span>), <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>))</span>
+<span id="cb5-14"><a></a><span class="fu">scale_y_log10</span>()  <span class="co"># Log transform</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="saving-plots-for-publication" class="slide level2">
 <h2>Saving Plots for Publication</h2>
-<ul>
-<li><strong><code>ggsave()</code></strong>: The easiest way to save a plot.</li>
-</ul>
-<ul>
-<li class="fragment"><strong>Vector vs.&nbsp;Raster</strong>:
-<ul>
-<li class="fragment"><strong>Vector (PDF, SVG)</strong>: Best for publications. Scalable without losing quality.</li>
-<li class="fragment"><strong>Raster (PNG, TIFF)</strong>: Pixel-based. Good for web, but can lose quality when scaled.</li>
-</ul></li>
-</ul>
-<ul>
-<li class="fragment"><strong>Resolution (DPI)</strong>: Dots Per Inch. Journals often require 300 DPI or higher for raster images.</li>
-</ul>
-</section>
-<section id="saving-plots-for-publication-1" class="slide level2">
-<h2>Saving Plots for Publication</h2>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a>my_plot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(mtcars, <span class="fu">aes</span>(<span class="at">x =</span> wt, <span class="at">y =</span> mpg)) <span class="sc">+</span> <span class="fu">geom_point</span>()</span>
-<span id="cb1-2"><a></a></span>
-<span id="cb1-3"><a></a><span class="fu">ggsave</span>(<span class="st">"my_plot.pdf"</span>, <span class="at">plot =</span> my_plot, <span class="at">width =</span> <span class="dv">6</span>, <span class="at">height =</span> <span class="dv">4</span>)</span>
-<span id="cb1-4"><a></a><span class="fu">ggsave</span>(<span class="st">"my_plot.png"</span>, <span class="at">plot =</span> my_plot, <span class="at">width =</span> <span class="dv">6</span>, <span class="at">height =</span> <span class="dv">4</span>, <span class="at">dpi =</span> <span class="dv">300</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
+<h3 id="ggsave-the-workhorse"><code>ggsave()</code> — The Workhorse</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a><span class="fu">ggsave</span>(</span>
+<span id="cb6-2"><a></a>  <span class="st">"figure.pdf"</span>,                 <span class="co"># Extension determines format</span></span>
+<span id="cb6-3"><a></a>  <span class="at">plot =</span> <span class="fu">last_plot</span>(),           <span class="co"># Or assign: p &lt;- ggplot(...); ggsave("fig.pdf", p)</span></span>
+<span id="cb6-4"><a></a>  <span class="at">width =</span> <span class="dv">180</span>, <span class="at">height =</span> <span class="dv">120</span>,    <span class="co"># Dimensions in mm</span></span>
+<span id="cb6-5"><a></a>  <span class="at">units =</span> <span class="st">"mm"</span>,                 <span class="co"># "mm", "cm", "in", "px"</span></span>
+<span id="cb6-6"><a></a>  <span class="at">dpi =</span> <span class="dv">300</span>,                    <span class="co"># For raster formats (PNG, TIFF)</span></span>
+<span id="cb6-7"><a></a>  <span class="at">device =</span> cairo_pdf,           <span class="co"># Embeds fonts (Linux/macOS)</span></span>
+<span id="cb6-8"><a></a>  <span class="at">bg =</span> <span class="st">"white"</span>                  <span class="co"># Not transparent</span></span>
+<span id="cb6-9"><a></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<h3 id="format-decision">Format Decision</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Format</th>
+<th>Type</th>
+<th>Use When</th>
+<th>Device</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>PDF</strong></td>
+<td>Vector</td>
+<td>Print journals</td>
+<td><code>cairo_pdf</code></td>
+</tr>
+<tr class="even">
+<td><strong>SVG</strong></td>
+<td>Vector</td>
+<td>Web, editing</td>
+<td><code>svg</code></td>
+</tr>
+<tr class="odd">
+<td><strong>PNG</strong></td>
+<td>Raster</td>
+<td>Web, slides</td>
+<td><code>ragg::agg_png</code></td>
+</tr>
+<tr class="even">
+<td><strong>TIFF</strong></td>
+<td>Raster</td>
+<td>Print (if vector rejected)</td>
+<td><code>ragg::agg_tiff</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Rule</strong>: Vector (PDF) preferred for publications. Raster only if required.</p>
+</blockquote>
 </section>
 <section id="customizing-stylistic-elements" class="slide level2">
 <h2>Customizing Stylistic Elements</h2>
-<ul>
-<li class="fragment"><strong><code>theme()</code></strong>: The powerhouse for customizing the non-data elements of your plot.</li>
-<li class="fragment"><strong>Fonts</strong>: Change font family, size, and face (bold, italic).</li>
-<li class="fragment"><strong>Line Weights</strong>: Adjust the thickness of axis lines, grid lines, and borders.</li>
-</ul>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a>my_plot <span class="sc">+</span> </span>
-<span id="cb2-2"><a></a>  <span class="fu">theme</span>(</span>
-<span id="cb2-3"><a></a>    <span class="at">text =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Times New Roman"</span>, <span class="at">size =</span> <span class="dv">12</span>),</span>
-<span id="cb2-4"><a></a>    <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">14</span>, <span class="at">face =</span> <span class="st">"bold"</span>),</span>
-<span id="cb2-5"><a></a>    <span class="at">axis.line =</span> <span class="fu">element_line</span>(<span class="at">linewidth =</span> <span class="fl">0.8</span>),</span>
-<span id="cb2-6"><a></a>    <span class="at">panel.grid.major =</span> <span class="fu">element_line</span>(<span class="at">linewidth =</span> <span class="fl">0.2</span>)</span>
-<span id="cb2-7"><a></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
+<h3 id="fonts-critical-for-publications">Fonts (Critical for Publications)</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a>theme_pub <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">base_size =</span> <span class="dv">11</span>, <span class="at">base_family =</span> <span class="st">"Arial"</span>) {</span>
+<span id="cb7-2"><a></a>  <span class="fu">theme_minimal</span>(base_size, base_family) <span class="sc">%+replace%</span></span>
+<span id="cb7-3"><a></a>    <span class="fu">theme</span>(</span>
+<span id="cb7-4"><a></a>      <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb7-5"><a></a>      <span class="at">panel.grid.major =</span> <span class="fu">element_line</span>(<span class="at">color =</span> <span class="st">"grey90"</span>, <span class="at">linewidth =</span> <span class="fl">0.3</span>),</span>
+<span id="cb7-6"><a></a>      <span class="at">axis.line =</span> <span class="fu">element_line</span>(<span class="at">color =</span> <span class="st">"black"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>),</span>
+<span id="cb7-7"><a></a>      <span class="at">axis.ticks =</span> <span class="fu">element_line</span>(<span class="at">color =</span> <span class="st">"black"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>),</span>
+<span id="cb7-8"><a></a>      <span class="at">legend.key.size =</span> <span class="fu">unit</span>(<span class="fl">0.8</span>, <span class="st">"lines"</span>),</span>
+<span id="cb7-9"><a></a>      <span class="at">plot.margin =</span> <span class="fu">margin</span>(<span class="dv">10</span>, <span class="dv">10</span>, <span class="dv">10</span>, <span class="dv">10</span>)</span>
+<span id="cb7-10"><a></a>    )</span>
+<span id="cb7-11"><a></a>}</span>
+<span id="cb7-12"><a></a></span>
+<span id="cb7-13"><a></a><span class="co"># Use</span></span>
+<span id="cb7-14"><a></a>p <span class="sc">+</span> <span class="fu">theme_pub</span>(<span class="at">base_family =</span> <span class="st">"Arial"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<blockquote>
+<p><strong>Safe fonts</strong>: Arial, Helvetica, Times New Roman (universally available).</p>
+</blockquote>
+<h3 id="line-weights-panel-elements">Line Weights &amp; Panel Elements</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a><span class="fu">theme</span>(</span>
+<span id="cb8-2"><a></a>  <span class="at">axis.line =</span> <span class="fu">element_line</span>(<span class="at">linewidth =</span> <span class="fl">0.8</span>),</span>
+<span id="cb8-3"><a></a>  <span class="at">axis.ticks =</span> <span class="fu">element_line</span>(<span class="at">linewidth =</span> <span class="fl">0.5</span>),</span>
+<span id="cb8-4"><a></a>  <span class="at">panel.grid.major =</span> <span class="fu">element_line</span>(<span class="at">linewidth =</span> <span class="fl">0.3</span>),</span>
+<span id="cb8-5"><a></a>  <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb8-6"><a></a>  <span class="at">panel.border =</span> <span class="fu">element_rect</span>(<span class="at">linewidth =</span> <span class="fl">0.5</span>, <span class="at">fill =</span> <span class="cn">NA</span>),</span>
+<span id="cb8-7"><a></a>  <span class="at">strip.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">"grey90"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>)</span>
+<span id="cb8-8"><a></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="interactive-plots-with-ggplotly" class="slide level2">
 <h2>Interactive Plots with <code>ggplotly</code></h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a><span class="fu">library</span>(plotly)</span>
+<span id="cb9-2"><a></a></span>
+<span id="cb9-3"><a></a>my_plot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(mtcars, <span class="fu">aes</span>(wt, mpg, <span class="at">color =</span> <span class="fu">factor</span>(cyl))) <span class="sc">+</span></span>
+<span id="cb9-4"><a></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb9-5"><a></a>  <span class="fu">theme_minimal</span>()</span>
+<span id="cb9-6"><a></a></span>
+<span id="cb9-7"><a></a><span class="fu">ggplotly</span>(my_plot, <span class="at">tooltip =</span> <span class="fu">c</span>(<span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"color"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li><strong><code>ggplotly()</code></strong>: A function from the <code>plotly</code> package that transforms a <code>ggplot</code> object into an interactive plot.</li>
-<li>Great for exploring data, as you can hover over points to see values, zoom in and out, and pan around.</li>
+<li>Hover for values, zoom, pan</li>
+<li>Great for exploration, <strong>not for publications</strong></li>
+<li>Use <code>tooltip</code> to control hover info</li>
 </ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a><span class="fu">ggplotly</span>(my_plot, <span class="at">tooltip =</span> <span class="fu">c</span>(<span class="st">"text"</span>, <span class="st">"x"</span>, <span class="st">"y"</span>)) <span class="sc">+</span></span>
+<span id="cb10-2"><a></a>  <span class="fu">layout</span>(<span class="at">showlegend =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="interactive-plots-with-ggplotly-1" class="slide level2">
-<h2>Interactive Plots with <code>ggplotly</code></h2>
-<div class="cell">
-<div class="cell-output-display">
-<div class="plotly html-widget html-fill-item" id="htmlwidget-4544ba8e5c5dfe0855f6" style="width:960px;height:576px;"></div>
-<script type="application/json" data-for="htmlwidget-4544ba8e5c5dfe0855f6">{"x":{"data":[{"x":[3.2149999999999999,3.4399999999999999,3.46,3.5699999999999998,4.0700000000000003,3.73,3.7799999999999998,5.25,5.4240000000000004,5.3449999999999998,2.4649999999999999,3.52,3.4350000000000001,3.8399999999999999,3.8450000000000002],"y":[21.399999999999999,18.699999999999999,18.100000000000001,14.300000000000001,16.399999999999999,17.300000000000001,15.199999999999999,10.4,10.4,14.699999999999999,21.5,15.5,15.199999999999999,13.300000000000001,19.199999999999999],"text":["wt: 3.215<br />mpg: 21.4<br />hp: 110<br />gear: 3<br />Car: Hornet 4 Drive <br />Horsepower: 110 <br />Gear: 3","wt: 3.440<br />mpg: 18.7<br />hp: 175<br />gear: 3<br />Car: Hornet Sportabout <br />Horsepower: 175 <br />Gear: 3","wt: 3.460<br />mpg: 18.1<br />hp: 105<br />gear: 3<br />Car: Valiant <br />Horsepower: 105 <br />Gear: 3","wt: 3.570<br />mpg: 14.3<br />hp: 245<br />gear: 3<br />Car: Duster 360 <br />Horsepower: 245 <br />Gear: 3","wt: 4.070<br />mpg: 16.4<br />hp: 180<br />gear: 3<br />Car: Merc 450SE <br />Horsepower: 180 <br />Gear: 3","wt: 3.730<br />mpg: 17.3<br />hp: 180<br />gear: 3<br />Car: Merc 450SL <br />Horsepower: 180 <br />Gear: 3","wt: 3.780<br />mpg: 15.2<br />hp: 180<br />gear: 3<br />Car: Merc 450SLC <br />Horsepower: 180 <br />Gear: 3","wt: 5.250<br />mpg: 10.4<br />hp: 205<br />gear: 3<br />Car: Cadillac Fleetwood <br />Horsepower: 205 <br />Gear: 3","wt: 5.424<br />mpg: 10.4<br />hp: 215<br />gear: 3<br />Car: Lincoln Continental <br />Horsepower: 215 <br />Gear: 3","wt: 5.345<br />mpg: 14.7<br />hp: 230<br />gear: 3<br />Car: Chrysler Imperial <br />Horsepower: 230 <br />Gear: 3","wt: 2.465<br />mpg: 21.5<br />hp:  97<br />gear: 3<br />Car: Toyota Corona <br />Horsepower: 97 <br />Gear: 3","wt: 3.520<br />mpg: 15.5<br />hp: 150<br />gear: 3<br />Car: Dodge Challenger <br />Horsepower: 150 <br />Gear: 3","wt: 3.435<br />mpg: 15.2<br />hp: 150<br />gear: 3<br />Car: AMC Javelin <br />Horsepower: 150 <br />Gear: 3","wt: 3.840<br />mpg: 13.3<br />hp: 245<br />gear: 3<br />Car: Camaro Z28 <br />Horsepower: 245 <br />Gear: 3","wt: 3.845<br />mpg: 19.2<br />hp: 175<br />gear: 3<br />Car: Pontiac Firebird <br />Horsepower: 175 <br />Gear: 3"],"type":"scatter","mode":"markers","marker":{"autocolorscale":false,"color":"rgba(27,158,119,1)","opacity":0.69999999999999996,"size":[36.007964239820993,43.814701031272186,35.25383105710501,50.109735171052698,44.316100638792477,44.316100638792477,44.316100638792477,46.687731685549281,47.58153126306371,48.872300154228128,33.968932271376872,41.138792783352876,41.138792783352876,50.109735171052698,43.814701031272186],"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(27,158,119,1)"}},"hoveron":"points","name":"3","legendgroup":"3","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[2.6200000000000001,2.875,2.3199999999999998,3.1899999999999999,3.1499999999999999,3.4399999999999999,3.4399999999999999,2.2000000000000002,1.615,1.835,1.9350000000000001,2.7799999999999998],"y":[21,21,22.800000000000001,24.399999999999999,22.800000000000001,19.199999999999999,17.800000000000001,32.399999999999999,30.399999999999999,33.899999999999999,27.300000000000001,21.399999999999999],"text":["wt: 2.620<br />mpg: 21.0<br />hp: 110<br />gear: 4<br />Car: Mazda RX4 <br />Horsepower: 110 <br />Gear: 4","wt: 2.875<br />mpg: 21.0<br />hp: 110<br />gear: 4<br />Car: Mazda RX4 Wag <br />Horsepower: 110 <br />Gear: 4","wt: 2.320<br />mpg: 22.8<br />hp:  93<br />gear: 4<br />Car: Datsun 710 <br />Horsepower: 93 <br />Gear: 4","wt: 3.190<br />mpg: 24.4<br />hp:  62<br />gear: 4<br />Car: Merc 240D <br />Horsepower: 62 <br />Gear: 4","wt: 3.150<br />mpg: 22.8<br />hp:  95<br />gear: 4<br />Car: Merc 230 <br />Horsepower: 95 <br />Gear: 4","wt: 3.440<br />mpg: 19.2<br />hp: 123<br />gear: 4<br />Car: Merc 280 <br />Horsepower: 123 <br />Gear: 4","wt: 3.440<br />mpg: 17.8<br />hp: 123<br />gear: 4<br />Car: Merc 280C <br />Horsepower: 123 <br />Gear: 4","wt: 2.200<br />mpg: 32.4<br />hp:  66<br />gear: 4<br />Car: Fiat 128 <br />Horsepower: 66 <br />Gear: 4","wt: 1.615<br />mpg: 30.4<br />hp:  52<br />gear: 4<br />Car: Honda Civic <br />Horsepower: 52 <br />Gear: 4","wt: 1.835<br />mpg: 33.9<br />hp:  65<br />gear: 4<br />Car: Toyota Corolla <br />Horsepower: 65 <br />Gear: 4","wt: 1.935<br />mpg: 27.3<br />hp:  66<br />gear: 4<br />Car: Fiat X1-9 <br />Horsepower: 66 <br />Gear: 4","wt: 2.780<br />mpg: 21.4<br />hp: 109<br />gear: 4<br />Car: Volvo 142E <br />Horsepower: 109 <br />Gear: 4"],"type":"scatter","mode":"markers","marker":{"autocolorscale":false,"color":"rgba(217,95,2,1)","opacity":0.69999999999999996,"size":[36.007964239820993,36.007964239820993,33.283510961993152,26.002314145482632,33.630208242319874,37.82863420044292,37.82863420044292,27.304004219460765,18.897637795275593,26.998215173064704,27.304004219460765,35.859820096936851],"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(217,95,2,1)"}},"hoveron":"points","name":"4","legendgroup":"4","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[2.1400000000000001,1.5129999999999999,3.1699999999999999,2.77,3.5699999999999998],"y":[26,30.399999999999999,15.800000000000001,19.699999999999999,15],"text":["wt: 2.140<br />mpg: 26.0<br />hp:  91<br />gear: 5<br />Car: Porsche 914-2 <br />Horsepower: 91 <br />Gear: 5","wt: 1.513<br />mpg: 30.4<br />hp: 113<br />gear: 5<br />Car: Lotus Europa <br />Horsepower: 113 <br />Gear: 5","wt: 3.170<br />mpg: 15.8<br />hp: 264<br />gear: 5<br />Car: Ford Pantera L <br />Horsepower: 264 <br />Gear: 5","wt: 2.770<br />mpg: 19.7<br />hp: 175<br />gear: 5<br />Car: Ferrari Dino <br />Horsepower: 175 <br />Gear: 5","wt: 3.570<br />mpg: 15.0<br />hp: 335<br />gear: 5<br />Car: Maserati Bora <br />Horsepower: 335 <br />Gear: 5"],"type":"scatter","mode":"markers","marker":{"autocolorscale":false,"color":"rgba(117,112,179,1)","opacity":0.69999999999999996,"size":[32.928249384249405,36.444893958313365,51.610024318934421,43.814701031272186,56.692913385826778],"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(117,112,179,1)"}},"hoveron":"points","name":"5","legendgroup":"5","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null}],"layout":{"margin":{"t":47.614777916147787,"r":9.2984640929846396,"b":47.422166874221674,"l":47.422166874221666},"paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"","size":18.596928185969286},"title":{"text":"<b> Fuel Efficiency vs Weight of Cars <\/b>","font":{"color":"rgba(0,0,0,1)","family":"","size":22.316313823163149},"x":0,"xref":"paper"},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[1.3174499999999998,5.6195500000000003],"tickmode":"array","ticktext":["2","3","4","5"],"tickvals":[2,3,4,5],"categoryorder":"array","categoryarray":["2","3","4","5"],"nticks":null,"ticks":"","tickcolor":null,"ticklen":4.6492320464923216,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":14.87754254877543},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.8453149175440583,"zeroline":false,"anchor":"y","title":{"text":"Weight (1000 lbs)","font":{"color":"rgba(0,0,0,1)","family":"","size":18.596928185969286}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[9.2249999999999996,35.074999999999996],"tickmode":"array","ticktext":["10","15","20","25","30","35"],"tickvals":[10,15,20,25,30,35],"categoryorder":"array","categoryarray":["10","15","20","25","30","35"],"nticks":null,"ticks":"","tickcolor":null,"ticklen":4.6492320464923198,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":14.877542548775427},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.8453149175440583,"zeroline":false,"anchor":"x","title":{"text":"Miles per Gallon","font":{"color":"rgba(0,0,0,1)","family":"","size":18.596928185969286}},"hoverformat":".2f"},"shapes":[],"showlegend":true,"legend":{"bgcolor":null,"bordercolor":null,"borderwidth":0,"font":{"color":"rgba(0,0,0,1)","family":"","size":14.87754254877543},"title":{"text":"Gear<br />Horsepower","font":{"color":"rgba(0,0,0,1)","family":"","size":18.596928185969286}}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"source":"A","attrs":{"a43c724026b5":{"x":{},"y":{},"size":{},"colour":{},"text":{},"type":"scatter"}},"cur_data":"a43c724026b5","visdat":{"a43c724026b5":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
-</div>
-</div>
+<section id="layer-by-layer-live-build" class="slide level2">
+<h2>Layer-by-Layer Live Build</h2>
+<p><strong>Watch the plot evolve:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a><span class="co"># 1. Data + Aesthetics</span></span>
+<span id="cb11-2"><a></a><span class="fu">ggplot</span>(mtcars, <span class="fu">aes</span>(wt, mpg, <span class="at">color =</span> <span class="fu">factor</span>(cyl)))</span>
+<span id="cb11-3"><a></a></span>
+<span id="cb11-4"><a></a><span class="co"># 2. + Geometry</span></span>
+<span id="cb11-5"><a></a><span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>, <span class="at">alpha =</span> <span class="fl">0.7</span>)</span>
+<span id="cb11-6"><a></a></span>
+<span id="cb11-7"><a></a><span class="co"># 3. + Scale</span></span>
+<span id="cb11-8"><a></a><span class="sc">+</span> <span class="fu">scale_color_viridis_d</span>(<span class="at">name =</span> <span class="st">"Cylinders"</span>)</span>
+<span id="cb11-9"><a></a></span>
+<span id="cb11-10"><a></a><span class="co"># 4. + Labels</span></span>
+<span id="cb11-11"><a></a><span class="sc">+</span> <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Fuel Efficiency vs Weight"</span>,</span>
+<span id="cb11-12"><a></a>       <span class="at">x =</span> <span class="st">"Weight (1000 lbs)"</span>, <span class="at">y =</span> <span class="st">"MPG"</span>)</span>
+<span id="cb11-13"><a></a></span>
+<span id="cb11-14"><a></a><span class="co"># 5. + Theme</span></span>
+<span id="cb11-15"><a></a><span class="sc">+</span> <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>) <span class="sc">+</span></span>
+<span id="cb11-16"><a></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="lets-practice" class="slide level2">
+<h2>Let’s Practice!</h2>
+<p>Apply these concepts in <strong>Exercise Block 3</strong>.</p>
+</section>
+<section id="key-takeaways" class="slide level2">
+<h2>Key Takeaways</h2>
+<ol type="1">
+<li><strong>Grammar of Graphics</strong> = modular, composable plot building</li>
+<li><strong>Faceting</strong> enables comparison across subsets</li>
+<li><strong>Themes</strong> control all non-data appearance</li>
+<li><strong><code>ggsave()</code> with <code>cairo_pdf</code></strong> = publication-ready vector output</li>
+<li><strong>Font embedding</strong> requires <code>cairo_pdf</code> (not default <code>pdf()</code>)</li>
+<li><strong>Interactive plots</strong> = exploration only; export static for papers</li>
+</ol>
 
 
-</section></section>
+</section>
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">
@@ -619,44 +776,6 @@ Deepak Tanwar
         ]
       });
     </script>
-    
-    <script>
-      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-      // slide changes (different for each slide format).
-      (function () {
-        // dispatch for htmlwidgets
-        function fireSlideEnter() {
-          const event = window.document.createEvent("Event");
-          event.initEvent("slideenter", true, true);
-          window.document.dispatchEvent(event);
-        }
-
-        function fireSlideChanged(previousSlide, currentSlide) {
-          fireSlideEnter();
-
-          // dispatch for shiny
-          if (window.jQuery) {
-            if (previousSlide) {
-              window.jQuery(previousSlide).trigger("hidden");
-            }
-            if (currentSlide) {
-              window.jQuery(currentSlide).trigger("shown");
-            }
-          }
-        }
-
-        // hookup for slidy
-        if (window.w3c_slidy) {
-          window.w3c_slidy.add_observer(function (slide_num) {
-            // slide_num starts at position 1
-            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-          });
-        }
-
-      })();
-    </script>
-
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")

@@ -1,0 +1,338 @@
+---
+title: "Exercise - Block 4b: Color Theory & Accessibility"
+format: html
+editor: source
+editor_options:
+  chunk_output_type: console
+---
+
+## Learning Objectives
+
+Upon completing this exercise block, you will be able to:
+
+- **Apply** perceptually uniform color palettes (viridis, cividis) for continuous data
+- **Select** colorblind-safe qualitative palettes (Okabe-Ito, ColorBrewer Set2) for categorical data
+- **Evaluate** color choices for color vision deficiency (CVD) using simulation tools
+- **Convert** plots to grayscale to verify print compatibility
+- **Implement** proper background and contrast choices for publications
+
+## Introduction
+
+Color is not decoration—it encodes information. Poor color choices can mislead readers, exclude colorblind viewers (~8% of males), and fail in print. This exercise block will teach you to make informed, accessible color choices.
+
+## Installing packages
+
+```{r, eval=FALSE}
+renv::install("viridis")
+renv::install("patchwork")
+renv::install("colorspace")
+renv::install("RColorBrewer")
+```
+
+## Packages
+
+```{r, message=FALSE, warning=FALSE}
+library(ggplot2)
+library(viridis)
+library(patchwork)
+library(colorspace)
+library(RColorBrewer)
+library(dplyr)
+```
+
+## Data Preparation
+
+```{r}
+data <- readRDS("../assets/data/data.rds")
+
+rownames(data$counts) <- data$counts$Gene_ID
+data$counts <- data$counts[, -1]
+```
+
+---
+
+## Exercise 1: Rainbow vs. Viridis — See the difference {#practice}
+
+The rainbow colormap creates false perceptual boundaries and is not CVD-safe.
+
+**A.** Create a heatmap of the top 30 most variable genes using `geom_tile()` with `scale_fill_gradientn(colors = rainbow(100))`.
+
+<br>
+
+**B.** Recreate the same heatmap using `scale_fill_viridis_c(option = "D")`.
+
+<br>
+
+**C.** Compare the two: Where do you see false boundaries in the rainbow version? Which is easier to interpret?
+
+::: {.callout-tip collapse="true"}
+### Solution
+```{r}
+# Prepare data: top 30 variable genes
+mat <- as.matrix(data$counts)
+mat_scaled <- t(scale(t(mat)))
+gene_vars <- apply(mat, 1, var, na.rm = TRUE)
+top_genes <- names(sort(gene_vars, decreasing = TRUE)[1:30])
+mat_top <- mat_scaled[top_genes, ]
+
+# Convert to long format for ggplot
+plot_data <- reshape2::melt(mat_top)
+colnames(plot_data) <- c("Gene", "Sample", "Zscore")
+plot_data$compound <- rep(data$anno$compound, each = 30)
+plot_data$time <- rep(data$anno$time, each = 30)
+
+# A: Rainbow (BAD)
+p_rainbow <- ggplot(plot_data, aes(x = Sample, y = Gene, fill = Zscore)) +
+  geom_tile() +
+  scale_fill_gradientn(colors = rainbow(100)) +
+  labs(title = "Rainbow colormap (NOT recommended)") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
+
+# B: Viridis (GOOD)
+p_viridis <- ggplot(plot_data, aes(x = Sample, y = Gene, fill = Zscore)) +
+  geom_tile() +
+  scale_fill_viridis_c(option = "D") +
+  labs(title = "Viridis colormap (recommended)") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
+
+# Display side by side (requires patchwork)
+p_rainbow | p_viridis
+```
+:::
+
+---
+
+## Exercise 2: Colorblind-safe qualitative palettes
+
+For categorical data (e.g., compound, time), we need discrete palettes that are distinguishable by colorblind viewers.
+
+**A.** Create a boxplot of expression for a significant gene across 4 groups (compound × time) using default ggplot2 colors.
+
+<br>
+
+**B.** Recreate using `scale_fill_viridis_d(option = "D")` (viridis discrete).
+
+<br>
+
+**C.** Recreate using the Okabe-Ito palette (the gold standard for CVD-safe qualitative colors):
+```r
+okabe_ito <- c("#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7")
+scale_fill_manual(values = okabe_ito)
+```
+
+<br>
+
+**D.** Test all three with `colorspace::protan()`, `deutan()` and `tritan()` to simulate how they appear to protanopes, deuteranopes, and tritanopes.
+
+::: {.callout-tip collapse="true"}
+### Solution
+```{r}
+# Find a significant gene
+sig_genes <- data$diff[
+  data$diff$sucrose_24h_pval < 0.05 & abs(data$diff$sucrose_24h_lfc) > 1, "Gene_ID"
+]
+
+if (length(sig_genes) == 0) {
+  stop("No significant genes found")
+}
+sig_gene <- sig_genes[1]
+
+plot_data <- data.frame(
+  expression = as.numeric(data$counts[sig_gene, ]),
+  compound = data$anno$compound,
+  time = data$anno$time
+)
+
+# Create a group column for plotting
+plot_data$group <- factor(paste(plot_data$compound, plot_data$time, sep = "_"),
+                          levels = c("none_3 hour", "none_24 hour", "sucrose_3 hour", "sucrose_24 hour"))
+
+# A: Default colors
+p_default <- ggplot(plot_data, aes(x = group, y = expression, fill = group)) +
+  geom_boxplot() +
+  labs(title = "Default ggplot2 colors", x = "Group") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "none")
+
+# B: Viridis discrete
+p_viridis_d <- ggplot(plot_data, aes(x = group, y = expression, fill = group)) +
+  geom_boxplot() +
+  scale_fill_viridis_d(option = "D") +
+  labs(title = "Viridis discrete", x = "Group") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "none")
+
+# C: Okabe-Ito
+okabe_ito <- c("#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7")
+p_okabe <- ggplot(plot_data, aes(x = group, y = expression, fill = group)) +
+  geom_boxplot() +
+  scale_fill_manual(values = okabe_ito[1:4]) +
+  labs(title = "Okabe-Ito palette", x = "Group") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "none")
+
+# D: CVD simulation
+for (p in list(p_default, p_viridis_d, p_okabe)) {
+  print(p)
+  fills <- unique(ggplot_build(p)$data[[1]]$fill)
+  print(rbind(original = fills, protan = protan(fills),
+              deutan = deutan(fills), tritan = tritan(fills)))
+}
+```
+:::
+
+---
+
+## Exercise 3: Diverging palettes for continuous data with a meaningful midpoint
+
+When data has a meaningful center (e.g., log-fold change centered at 0), use a diverging palette.
+
+**A.** Create a scatter plot of `sucrose_3h_lfc` vs `sucrose_24h_lfc` colored by `sucrose_3h_lfc` using a diverging palette.
+
+<br>
+
+**B.** Use `scale_color_fermenter(palette = "RdBu")` (ColorBrewer Red-Blue diverging).
+
+<br>
+
+**C.** Compare with `scale_color_viridis_c(option = "cividis")` (cividis) — why is cividis better for CVD?
+
+::: {.callout-tip collapse="true"}
+### Solution
+```{r}
+# A: Diverging with RdBu
+p_rdbu <- ggplot(data$diff, aes(x = sucrose_3h_lfc, y = sucrose_24h_lfc, color = sucrose_3h_lfc)) +
+  geom_point(alpha = 0.6) +
+  scale_color_fermenter(palette = "RdBu", direction = -1) +
+  labs(title = "RdBu diverging", color = "3h LFC") +
+  theme_minimal()
+
+# B: Cividis (perceptually uniform, CVD-safe)
+p_cividis <- ggplot(data$diff, aes(x = sucrose_3h_lfc, y = sucrose_24h_lfc, color = sucrose_3h_lfc)) +
+  geom_point(alpha = 0.6) +
+  scale_color_viridis_c(option = "cividis") +
+  labs(title = "Cividis (best for CVD)", color = "3h LFC") +
+  theme_minimal()
+
+p_rdbu | p_cividis
+```
+:::
+
+---
+
+## Exercise 4: Grayscale check — print readiness
+
+Journals often print in grayscale. Your figures must be interpretable without color.
+
+**A.** Take the volcano plot from Block 4a Exercise 4 and convert it to grayscale using `colorspace::desaturate()` or by printing to a grayscale PDF device.
+
+<br>
+
+**B.** Can you still distinguish significant (red) from non-significant (grey) points?
+
+<br>
+
+**C.** Modify the plot to use shape AND color for significance (redundant encoding).
+
+::: {.callout-tip collapse="true"}
+### Solution
+```{r}
+# A: Original with color only
+data$diff$significant <- ifelse(data$diff$sucrose_24h_pval < 0.05 & abs(data$diff$sucrose_24h_lfc) > 1, "yes", "no")
+
+p_color <- ggplot(data$diff, aes(x = sucrose_24h_lfc, y = -log10(sucrose_24h_pval), color = significant)) +
+  geom_point(alpha = 0.5) +
+  scale_color_manual(values = c("yes" = "red", "no" = "grey")) +
+  labs(title = "Color only") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+# C: Redundant encoding (color + shape)
+p_redundant <- ggplot(data$diff, aes(x = sucrose_24h_lfc, y = -log10(sucrose_24h_pval), color = significant, shape = significant)) +
+  geom_point(alpha = 0.5, size = 2) +
+  scale_color_manual(values = c("yes" = "red", "no" = "grey")) +
+  scale_shape_manual(values = c("yes" = 16, "no" = 1)) +
+  labs(title = "Color + Shape (redundant encoding)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+p_color | (p_redundant + scale_color_manual(values = desaturate(c(no = "grey", yes = "red"))) + theme(legend.position = "bottom"))
+```
+:::
+
+---
+
+## Exercise 5: Background and contrast
+
+**A.** Create the same boxplot twice: once with `theme_minimal()` (light background) and once with `theme_dark()` (dark background).
+
+<br>
+
+**B.** Which is appropriate for a journal publication? Which for a slide presentation?
+
+<br>
+
+**C.** Save both as PDF using `cairo_pdf` and compare file sizes and rendering.
+
+::: {.callout-tip collapse="true"}
+### Solution
+```{r}
+sig_genes <- data$diff[
+  data$diff$sucrose_24h_pval < 0.05 & abs(data$diff$sucrose_24h_lfc) > 1, "Gene_ID"
+]
+
+if (length(sig_genes) == 0) {
+  stop("No significant genes found")
+}
+sig_gene <- sig_genes[1]
+
+plot_data <- data.frame(
+  expression = as.numeric(data$counts[sig_gene, ]),
+  compound = data$anno$compound,
+  time = data$anno$time
+)
+
+# Light background (publications)
+p_light <- ggplot(plot_data, aes(x = compound, y = expression, fill = compound)) +
+  geom_boxplot() +
+  scale_fill_viridis_d(option = "D") +
+  theme_minimal() +
+  labs(title = "Light background (publication)")
+
+# Dark background (slides/screen)
+p_dark <- ggplot(plot_data, aes(x = compound, y = expression, fill = compound)) +
+  geom_boxplot() +
+  scale_fill_viridis_d(option = "D") +
+  theme_dark() +
+  labs(title = "Dark background (screen)")
+
+p_light | p_dark
+
+# Save both
+# ggsave("light.pdf", p_light, device = cairo_pdf, width = 180, height = 120, units = "mm")
+# ggsave("dark.pdf", p_dark, device = cairo_pdf, width = 180, height = 120, units = "mm")
+```
+:::
+
+---
+
+## Key Takeaways
+
+1. **Never use rainbow** for continuous data — use viridis, cividis, magma, plasma, or inferno
+2. **Use Okabe-Ito or ColorBrewer Set2** for categorical data — CVD-safe
+3. **Test with `colorspace::protan()`, `deutan()` and `tritan()`** — simulate protanopia, deuteranopia, tritanopia
+4. **Check grayscale** — print preview before submission
+5. **Use redundant encoding** (color + shape/pattern) for critical distinctions
+6. **Light backgrounds** for publications; dark backgrounds for screen presentations only
+
+---
+
+## Session information
+
+::: {.callout-tip collapse="true"}
+```{r}
+sessionInfo()
+```
+:::

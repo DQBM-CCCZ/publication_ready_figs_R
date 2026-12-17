@@ -1,5 +1,5 @@
 ---
-title: "Block 7"
+title: "Block 7: Advanced Topics & Capstone"
 author: "Deepak Tanwar"
 editor: visual
 format:
@@ -14,94 +14,348 @@ editor_options:
   chunk_output_type: console
 ---
 
-## Recap of Block 6
+## Learning Objectives
 
-::: incremental
--   **`ComplexHeatmap`**: We learned how to create and annotate complex heatmaps to visualize large data matrices effectively.
--   **Customization**: We explored how to customize heatmaps with annotations and colors to reveal patterns in the data.
--   **Cross-System Composition**: We discussed the need for the `grid` graphics system to combine plots from different systems like `ComplexHeatmap` and `ggplot2`.
+::: {.notes}
+Use the guided session to prepare individual panels. At 16:15 switch to assembly and export. At 16:50 ask pairs to review one figure against the rubric.
 :::
 
-## Finalizing Figures for Publication
+Upon completing this block, you will be able to:
 
-You've created a beautiful plot. Now, how do you get it into your manuscript correctly?
+- **Create** complex heatmaps with `ComplexHeatmap` (Bioconductor)
+- **Combine** plots from different graphics systems using `grid` graphics
+- **Build** interactive visualizations with `plotly` for exploration
+- **Animate** data with `gganimate` for dynamic storytelling
+- **Apply** reproducibility best practices (renv, git, script organization)
+- **Synthesize** all course skills in a capstone publication figure
 
--   **Vector vs. Raster Formats**:
-    -   **Vector (PDF, SVG, EPS)**: Infinitely scalable. Lines and text are stored as mathematical equations. **This is the preferred format for most journals.**
-    -   **Raster (PNG, TIFF, JPG)**: Pixel-based. Can become blurry when resized. Necessary for images with complex color gradients like photos.
+---
 
-## Finalizing Figures for Publication
--   **Resolution (DPI)**: For raster images, journals typically require **300 DPI** for color/grayscale and **600-1200 DPI** for line art.
+## Recap of Block 6
 
-## Mastering `ggsave()`
+::: {.incremental}
 
-`ggsave()` is your best friend for exporting `ggplot2` plots.
+- **patchwork**: Combine `ggplot` objects with `+`, `/`, `|`, `plot_layout()`
+:::
 
-``` r
-my_ggplot <- ggplot(mtcars, aes(wt, mpg)) + geom_point()
+::: {.incremental}
 
-# Save as a PDF (vector)
-ggsave("my_plot.pdf", plot = my_ggplot, width = 180, height = 100, units = "mm")
+- **Annotations**: `plot_annotation()` for titles, tags (A, B, C), themes
+:::
 
-# Save as a high-resolution TIFF (raster)
-ggsave("my_plot.tiff", plot = my_ggplot, width = 180, height = 100, units = "mm", dpi = 300)
+::: {.incremental}
+
+- **Mixed content**: `wrap_elements()` for tables, images, text; `inset_element()` for insets
+:::
+
+---
+
+## Advanced Heatmaps with `ComplexHeatmap`
+
+`ComplexHeatmap` (Bioconductor) is the gold standard for genomic heatmaps:
+
+- **Rich annotations**: Row/column annotations with custom graphics
+- **Splitting**: Split by clusters, categories, or custom functions
+- **Multiple heatmaps**: `ht_list` for side-by-side heatmaps with shared legends
+- **OncoPrint**: Mutation landscape visualization
+
+```{r, eval=FALSE}
+if (!require("BiocManager")) install.packages("BiocManager")
+BiocManager::install("ComplexHeatmap")
+BiocManager::install("circlize")
+
+library(ComplexHeatmap)
+library(circlize)
 ```
 
-**Key Parameters**: 
+> **Note**: Requires Bioconductor installation — not on CRAN.
 
-- `width`, `height`, `units`: Always specify the physical size required by the journal. 
+---
 
-- `dpi`: Crucial for raster formats.
+## Annotated Heatmap Example
 
-## The Importance of Reproducibility
+```{r, echo=TRUE, eval=FALSE}
+library(ComplexHeatmap)
+library(circlize)
 
-**"Can you just re-run the analysis with this one small change?"**
+# Prepare data
+mat <- as.matrix(data$counts)
+mat_scaled <- t(scale(t(mat)))
+gene_vars <- apply(mat, 1, var, na.rm = TRUE)
+top_genes <- names(sort(gene_vars, decreasing = TRUE)[1:50])
+mat_top <- mat_scaled[top_genes, ]
 
-A publication-ready figure is not just about aesthetics; it's about scientific integrity. A figure is only as good as the code that produced it.
+# Column annotation
+col_anno <- HeatmapAnnotation(
+  compound = data$anno$compound,
+  time = data$anno$time,
+  col = list(
+    compound = c("none" = "steelblue", "sucrose" = "tomato"),
+    time = c("3 hour" = "lightgrey", "24 hour" = "darkgrey")
+  ),
+  annotation_legend_param = list(
+    compound = list(title = "Compound"),
+    time = list(title = "Time")
+  )
+)
 
-**Reproducibility means that someone else (or you, 6 months from now) can run your code and get the exact same result.**
+# Row annotation: LFC values
+lfc_data <- data$diff[top_genes, c("sucrose_3h_lfc", "sucrose_24h_lfc")]
+rownames(lfc_data) <- top_genes
 
-## Best Practices for Reproducibility
+row_anno <- rowAnnotation(
+  "3h LFC" = anno_barplot(lfc_data[, 1], gp = gpar(fill = "tomato")),
+  "24h LFC" = anno_barplot(lfc_data[, 2], gp = gpar(fill = "steelblue")),
+  width = unit(4, "cm")
+)
 
-1.  **Structure Your Code**:
-    -   Keep your code in R scripts (`.R`), not just in your R console history.
-    -   Use comments to explain the *why*, not the *what*.
-    -   Organize scripts logically: data loading, data cleaning, analysis, figure generation.
-    
-## Best Practices for Reproducibility
-2.  **Manage Your Environment**:
-    -   The `renv` package (which this course uses!) saves the versions of all packages you use. This is critical for long-term reproducibility.
-    -   Always run `renv::snapshot()` to save the state of your project.
+# Draw heatmap
+Heatmap(mat_top,
+  name = "Z-Score",
+  top_annotation = col_anno,
+  right_annotation = row_anno,
+  show_row_names = FALSE,
+  column_title = "Top 50 Variable Genes"
+)
+```
 
-## Best Practices for Reproducibility
-3.  **Use Version Control**:
-    -   Tools like `git` track every change you make to your code.
-    -   It's like a "lab notebook" for your analysis, allowing you to go back in time and understand how your analysis evolved.
+---
 
-## Course Review: What We've Learned
+## Cross-System Composition: `grid` Graphics
 
--   **Block 1**: Principles of effective data visualization and base R graphics.
+`patchwork` only works with `ggplot`. For `ComplexHeatmap`, `base` graphics, or mixed systems → use **`grid`**:
 
-## Course Review: What We've Learned
--   **Block 2**: The "Grammar of Graphics" and building plots with `ggplot2`.
+```{r, echo=TRUE, eval=FALSE}
+library(grid)
 
-## Course Review: What We've Learned
--   **Block 3**: Advanced `ggplot2` (faceting, themes, colors).
+# 1. Draw ComplexHeatmap and capture as grob
+ht <- Heatmap(mat_top, name = "Z-Score", top_annotation = col_anno)
+ht_grob <- grid.grabExpr(draw(ht))
 
-## Course Review: What We've Learned
--   **Block 4**: Adding statistical annotations and summaries.
+# 2. Create ggplot
+p_scatter <- ggplot(data$diff, aes(sucrose_3h_lfc, sucrose_24h_lfc)) +
+  geom_point(alpha = 0.5) + theme_minimal()
 
-## Course Review: What We've Learned
--   **Block 5**: Creating universal themes and assembling multi-panel `ggplot` figures with `patchwork`.
+# 3. Combine on grid canvas
+grid.newpage()
+pushViewport(viewport(layout = grid.layout(1, 2, widths = unit(c(1, 1.5), "null"))))
 
-## Course Review: What We've Learned
--   **Block 6**: Building complex heatmaps and combining them with `ggplot` objects.
+# Left: ggplot
+pushViewport(viewport(layout.pos.col = 1))
+print(p_scatter, newpage = FALSE)
+popViewport()
 
-## Course Review: What We've Learned
--   **Block 7**: Finalizing figures for publication and ensuring reproducibility.
+# Right: ComplexHeatmap
+pushViewport(viewport(layout.pos.col = 2))
+grid.draw(ht_grob)
+popViewport()
 
-## Capstone Project: A Walkthrough
+popViewport()
+```
 
-Let's apply everything we've learned to create a final, publication-ready, multi-panel figure.
+---
 
-## Thank You & Final Q&A
+## Interactive Exploration with `plotly`
+
+For exploration (not publication), `plotly` adds interactivity:
+
+```{r, echo=TRUE, eval=FALSE}
+library(plotly)
+
+p <- ggplot(data$diff, aes(sucrose_3h_lfc, sucrose_24h_lfc,
+                           text = paste("Gene:", Gene_ID),
+                           color = sucrose_24h_pval < 0.05)) +
+  geom_point(alpha = 0.5) + theme_minimal()
+
+ggplotly(p, tooltip = "text")
+
+# Customize
+ggplotly(p, tooltip = c("x", "y", "text")) %>%
+  layout(showlegend = FALSE, hovermode = "closest")
+```
+
+**Use cases**: Exploratory analysis, Shiny apps, HTML reports
+**Not for**: Journal submissions (static only)
+
+---
+
+## Animated Visualizations with `gganimate`
+
+Show temporal dynamics or transitions:
+
+```{r, echo=TRUE, eval=FALSE}
+library(gganimate)
+
+# Animate expression changes over time
+plot_data <- data.frame(
+  expression = as.numeric(data$counts[top_genes[1], ]),
+  compound = data$anno$compound,
+  time = data$anno$time
+)
+
+p <- ggplot(plot_data, aes(x = compound, y = expression, fill = time)) +
+  geom_boxplot() +
+  theme_minimal() +
+  transition_states(time, transition_length = 2, state_length = 1) +
+  labs(title = "Time: {closest_state}")
+
+animate(p, nframes = 30, fps = 10, width = 600, height = 400)
+```
+
+**Export**: `anim_save("animation.gif")` or `animate(..., renderer = av_renderer())` for MP4
+
+---
+
+## Reproducibility: The Foundation of Science
+
+> "A figure is only as good as the code that produced it."
+
+### 1. Script Organization
+
+```
+project/
+├── R/
+│   ├── 01_load_data.R
+│   ├── 02_clean_data.R
+│   ├── 03_analysis.R
+│   └── 04_figures.R
+├── data/
+│   └── tomato.rds
+├── figures/
+│   ├── Figure1.pdf
+│   └── Figure2.tiff
+├── renv.lock
+└── publication_ready_figs_R.Rproj
+```
+
+- **Separate** data loading, cleaning, analysis, and figure generation
+- **Comments** explain *why*, not *what*
+- **Functions** for repeated operations
+
+### 2. Environment Management with `renv`
+
+```r
+# Initialize (once)
+renv::init()
+
+# Install packages (records in renv.lock)
+renv::install("ggplot2")
+renv::install("patchwork")
+
+# Snapshot (save exact versions)
+renv::snapshot()
+
+# Restore (on new machine/CI)
+renv::restore()
+```
+
+### 3. Version Control with `git`
+
+```bash
+git init
+git add .
+git commit -m "Initial commit: data, analysis, figures"
+
+# Branching for experiments
+git checkout -b try-new-palette
+# ... make changes ...
+git commit -am "Try viridis palette"
+git checkout main
+git merge try-new-palette
+```
+
+---
+
+## Capstone: Publication-Ready Multi-Panel Figure
+
+Combine everything: heatmap, volcano, boxplot, table → single figure.
+
+```{r, echo=TRUE, eval=FALSE}
+library(ggplot2)
+library(patchwork)
+library(gt)
+library(ComplexHeatmap)
+library(grid)
+
+# 1. Component A: Heatmap (ComplexHeatmap)
+ht <- Heatmap(mat_top, name = "Z-Score", top_annotation = col_anno)
+ht_grob <- grid.grabExpr(draw(ht))
+
+# 2. Component B: Volcano plot (ggplot)
+p_volcano <- ggplot(data$diff, aes(sucrose_24h_lfc, -log10(sucrose_24h_pval))) +
+  geom_point(aes(color = significant), alpha = 0.5) +
+  scale_color_manual(values = c("grey", "red")) +
+  theme_publication() + labs(title = "Volcano (24h)")
+
+# 3. Component C: Boxplot (ggplot)
+p_box <- ggplot(gene_data, aes(compound, expr, fill = time)) +
+  geom_boxplot() + theme_publication() + labs(title = "Top DE Gene")
+
+# 4. Component D: Table (gt)
+gt_table <- gt(top_genes_table) %>% ...
+table_grob <- gt::as_gtable(gt_table)
+
+# 5. Assemble with grid (mixed systems)
+grid.newpage()
+pushViewport(viewport(layout = grid.layout(2, 2)))
+pushViewport(viewport(layout.pos.row = 1, layout.pos.col = 1:2))
+grid.draw(ht_grob); popViewport()
+pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 1))
+print(p_volcano, newpage = FALSE); popViewport()
+pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 2))
+print(p_box, newpage = FALSE); popViewport()
+
+# 6. Export
+ggsave("capstone.pdf", device = cairo_pdf, width = 180, height = 160, units = "mm")
+```
+
+---
+
+## Let's Practice!
+
+Apply all course skills in **Exercise Block 7 (Capstone)**.
+
+---
+
+## Course Summary: What We've Learned
+
+| Module | Topic | Key Skills |
+|--------|-------|------------|
+| **1** | Visualization Principles | Data-ink ratio, chart selection, perception |
+| **2** | Base R Graphics | `plot()`, `barplot()`, `hist()`, customization |
+| **3** | ggplot2 Fundamentals | Grammar of Graphics, geoms, facets, scales, themes |
+| **4a** | Themes & Statistical Annotations | Custom themes, `geom_smooth()`, `ggpubr` stats |
+| **4b** | Color Theory & Accessibility | Viridis, Okabe-Ito, CVD testing, grayscale check |
+| **5** | Publication Standards & Export | `gt` tables, `patchwork`, `cairo_pdf`, font embedding |
+| **6** | Multi-panel with patchwork | Layouts, design strings, guides, insets, mixed content |
+| **7** | Advanced Topics | ComplexHeatmap, grid, plotly, gganimate, reproducibility |
+
+---
+
+## Resources for Continued Learning
+
+- **Books**: *R for Data Science* (Wickham), *ggplot2: Elegant Graphics* (Wickham)
+- **Cheat Sheets**: [ggplot2](../qmd/ggplot2_cheatsheet.qmd), [patchwork](../qmd/patchwork_cheatsheet.qmd), [Export](../qmd/export_cheatsheet.qmd)
+- **Rubric**: [Final Project Rubric](../qmd/final_project_rubric.qmd)
+- **Packages**: `ggplot2`, `patchwork`, `gt`, `ComplexHeatmap`, `plotly`, `gganimate`, `renv`
+- **Communities**: RStudio Community, Stack Overflow, #rstats on Twitter/Bluesky
+
+---
+
+## Thank You!
+
+**Questions?**
+
+**Course materials**: https://github.com/DQBM-CCCZ/publication_ready_figs_R
+
+**Contact**: Deepak Tanwar
+
+---
+
+## Session information
+
+::: {.callout-tip collapse="true"}
+```{r}
+sessionInfo()
+```
+:::

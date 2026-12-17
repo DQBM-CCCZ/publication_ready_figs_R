@@ -321,16 +321,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">Module 3: ggplot2 Fundamentals</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../slides/slide_block_4.html">
- <span class="dropdown-text">Module 4: Styling &amp; Themes</span></a>
+    <a class="dropdown-item" href="../slides/slide_block_4a.html">
+ <span class="dropdown-text">Module 4a: Themes, Styling &amp; Statistical Annotations</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../slides/slide_block_4b.html">
+ <span class="dropdown-text">Module 4b: Color Theory &amp; Accessibility</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../slides/slide_block_5.html">
- <span class="dropdown-text">Module 5: Publication Standards</span></a>
+ <span class="dropdown-text">Module 5: Publication Standards &amp; Export</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../slides/slide_block_6.html">
- <span class="dropdown-text">Module 6: Multi-panel Figures</span></a>
+ <span class="dropdown-text">Module 6: Multi-panel Figures with patchwork</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../slides/slide_block_7.html">
@@ -356,20 +360,47 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">Module 3</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../exercises/exercise_block_4.html">
- <span class="dropdown-text">Module 4</span></a>
+    <a class="dropdown-item" href="../exercises/exercise_block_4a.html">
+ <span class="dropdown-text">Module 4a: Themes &amp; Statistical Annotations</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../exercises/exercise_block_4b.html">
+ <span class="dropdown-text">Module 4b: Color &amp; Accessibility</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../exercises/exercise_block_5.html">
- <span class="dropdown-text">Module 5</span></a>
+ <span class="dropdown-text">Module 5: Publication Standards</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../exercises/exercise_block_6.html">
- <span class="dropdown-text">Module 6</span></a>
+ <span class="dropdown-text">Module 6: patchwork Multi-panel</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../exercises/exercise_block_7.html">
- <span class="dropdown-text">Module 7</span></a>
+ <span class="dropdown-text">Module 7: Capstone</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-cheat-sheets" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Cheat Sheets</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-cheat-sheets">    
+        <li>
+    <a class="dropdown-item" href="../qmd/ggplot2_cheatsheet.html">
+ <span class="dropdown-text">ggplot2</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../qmd/patchwork_cheatsheet.html">
+ <span class="dropdown-text">patchwork</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../qmd/export_cheatsheet.html">
+ <span class="dropdown-text">Figure Export</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../qmd/final_project_rubric.html">
+ <span class="dropdown-text">Final Project Rubric</span></a>
   </li>  
     </ul>
   </li>
@@ -408,7 +439,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#check-the-number-of-samples-and-genes-in-these-data" id="toc-check-the-number-of-samples-and-genes-in-these-data" class="nav-link" data-scroll-target="#check-the-number-of-samples-and-genes-in-these-data">Check the number of samples and genes in these data</a></li>
   <li><a href="#check-if-the-data-is-normalized" id="toc-check-if-the-data-is-normalized" class="nav-link" data-scroll-target="#check-if-the-data-is-normalized">Check if the data is normalized</a></li>
-  <li><a href="#exercise-1" id="toc-exercise-1" class="nav-link" data-scroll-target="#exercise-1">Exercise 1</a></li>
+  <li><a href="#practice" id="toc-practice" class="nav-link" data-scroll-target="#practice">Exercise 1</a></li>
   <li><a href="#mean-expression-per-sample" id="toc-mean-expression-per-sample" class="nav-link" data-scroll-target="#mean-expression-per-sample">Mean expression per sample</a></li>
   <li><a href="#exercise-2" id="toc-exercise-2" class="nav-link" data-scroll-target="#exercise-2">Exercise 2</a></li>
   <li><a href="#volcano-plot-of-results" id="toc-volcano-plot-of-results" class="nav-link" data-scroll-target="#volcano-plot-of-results">Volcano plot of results</a></li>
@@ -447,9 +478,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="data-for-the-course" class="level2">
 <h2 class="anchored" data-anchor-id="data-for-the-course">Data for the course</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">gzcon</span>(<span class="fu">url</span>(</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"https://raw.githubusercontent.com/urppeia/publication_figs/main/data.rds"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"../assets/data/data.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -655,8 +684,8 @@ AT1G01960   7.887148   8.068782   8.022251   7.938457   7.981151   8.096472</cod
 </div>
 </div>
 </section>
-<section id="exercise-1" class="level3">
-<h3 class="anchored" data-anchor-id="exercise-1">Exercise 1</h3>
+<section id="practice" class="level3">
+<h3 class="anchored" data-anchor-id="practice">Exercise 1</h3>
 <p><strong>A.</strong> Sample names are not properly readable. Rotate them to make perpendicular to the x-axis.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
@@ -980,7 +1009,7 @@ loaded via a namespace (and not attached):
  [1] htmlwidgets_1.6.4   BiocManager_1.30.27 compiler_4.6.2     
  [4] fastmap_1.2.0       cli_3.6.6           htmltools_0.5.9    
  [7] tools_4.6.2         otel_0.3.0          yaml_2.3.12        
-[10] rmarkdown_2.31      knitr_1.51          jsonlite_2.0.0     
+[10] rmarkdown_2.32      knitr_1.52          jsonlite_2.0.0     
 [13] xfun_0.62           digest_0.6.39       rlang_1.3.0        
 [16] renv_1.3.1          evaluate_1.0.5     </code></pre>
 </div>

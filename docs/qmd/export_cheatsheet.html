@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Figure Export Cheat Sheet – Publication-Ready Figure Generation in R</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-9e15f8fb9e1f2f288bfbe28f6ca11029.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-9e15f8fb9e1f2f288bfbe28f6ca11029.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-9e15f8fb9e1f2f288bfbe28f6ca11029.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-98fb804fed915ac992b2d8f8aae06d28.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-8d1ea2f4f8e14d12cbb0a1c491d81284.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-98fb804fed915ac992b2d8f8aae06d28.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Publication-Ready Figure Generation in R</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../qmd/precourse_preparation.html"> 
+<span class="menu-text">Pre-course Setup</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../qmd/schedule.html"> 
+<span class="menu-text">Schedule</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-slides" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Slides</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-slides">    
+        <li>
+    <a class="dropdown-item" href="../slides/slide_block_1.html">
+ <span class="dropdown-text">Module 1: Visualization Principles</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../slides/slide_block_2.html">
+ <span class="dropdown-text">Module 2: Base R Graphics</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../slides/slide_block_3.html">
+ <span class="dropdown-text">Module 3: ggplot2 Fundamentals</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../slides/slide_block_4a.html">
+ <span class="dropdown-text">Module 4a: Themes, Styling &amp; Statistical Annotations</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../slides/slide_block_4b.html">
+ <span class="dropdown-text">Module 4b: Color Theory &amp; Accessibility</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../slides/slide_block_5.html">
+ <span class="dropdown-text">Module 5: Publication Standards &amp; Export</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../slides/slide_block_6.html">
+ <span class="dropdown-text">Module 6: Multi-panel Figures with patchwork</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../slides/slide_block_7.html">
+ <span class="dropdown-text">Module 7: Advanced Topics</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-exercises" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Exercises</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-exercises">    
+        <li>
+    <a class="dropdown-item" href="../exercises/exercise_block_1.html">
+ <span class="dropdown-text">Module 1</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../exercises/exercise_block_2.html">
+ <span class="dropdown-text">Module 2</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../exercises/exercise_block_3.html">
+ <span class="dropdown-text">Module 3</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../exercises/exercise_block_4a.html">
+ <span class="dropdown-text">Module 4a: Themes &amp; Statistical Annotations</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../exercises/exercise_block_4b.html">
+ <span class="dropdown-text">Module 4b: Color &amp; Accessibility</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../exercises/exercise_block_5.html">
+ <span class="dropdown-text">Module 5: Publication Standards</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../exercises/exercise_block_6.html">
+ <span class="dropdown-text">Module 6: patchwork Multi-panel</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../exercises/exercise_block_7.html">
+ <span class="dropdown-text">Module 7: Capstone</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-cheat-sheets" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Cheat Sheets</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-cheat-sheets">    
+        <li>
+    <a class="dropdown-item" href="../qmd/ggplot2_cheatsheet.html">
+ <span class="dropdown-text">ggplot2</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../qmd/patchwork_cheatsheet.html">
+ <span class="dropdown-text">patchwork</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../qmd/export_cheatsheet.html">
+ <span class="dropdown-text">Figure Export</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../qmd/final_project_rubric.html">
+ <span class="dropdown-text">Final Project Rubric</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/DQBM-CCCZ/publication_ready_figs_R"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#figure-export-quick-reference" id="toc-figure-export-quick-reference" class="nav-link active" data-scroll-target="#figure-export-quick-reference">Figure Export Quick Reference</a>
+  <ul class="collapse">
+  <li><a href="#ggsave-the-workhorse" id="toc-ggsave-the-workhorse" class="nav-link" data-scroll-target="#ggsave-the-workhorse"><code>ggsave()</code> — The Workhorse</a></li>
+  <li><a href="#format-decision-matrix" id="toc-format-decision-matrix" class="nav-link" data-scroll-target="#format-decision-matrix">Format Decision Matrix</a></li>
+  <li><a href="#device-comparison" id="toc-device-comparison" class="nav-link" data-scroll-target="#device-comparison">Device Comparison</a></li>
+  <li><a href="#journal-presets" id="toc-journal-presets" class="nav-link" data-scroll-target="#journal-presets">Journal Presets</a>
+  <ul class="collapse">
+  <li><a href="#standard-2-column-journal-e.g.-nature-science-cell" id="toc-standard-2-column-journal-e.g.-nature-science-cell" class="nav-link" data-scroll-target="#standard-2-column-journal-e.g.-nature-science-cell">Standard 2-Column Journal (e.g., Nature, Science, Cell)</a></li>
+  <li><a href="#plos-one-plos-biology" id="toc-plos-one-plos-biology" class="nav-link" data-scroll-target="#plos-one-plos-biology">PLOS ONE / PLOS Biology</a></li>
+  <li><a href="#ieee-acm" id="toc-ieee-acm" class="nav-link" data-scroll-target="#ieee-acm">IEEE / ACM</a></li>
+  <li><a href="#elsevier-most-journals" id="toc-elsevier-most-journals" class="nav-link" data-scroll-target="#elsevier-most-journals">Elsevier (most journals)</a></li>
+  <li><a href="#biorxiv-medrxiv-preprints" id="toc-biorxiv-medrxiv-preprints" class="nav-link" data-scroll-target="#biorxiv-medrxiv-preprints">BioRxiv / MedRxiv / Preprints</a></li>
+  </ul></li>
+  <li><a href="#font-handling-critical-for-publication" id="toc-font-handling-critical-for-publication" class="nav-link" data-scroll-target="#font-handling-critical-for-publication">Font Handling (Critical for Publication)</a>
+  <ul class="collapse">
+  <li><a href="#problem-fonts-not-embedded-substitute-in-pdf" id="toc-problem-fonts-not-embedded-substitute-in-pdf" class="nav-link" data-scroll-target="#problem-fonts-not-embedded-substitute-in-pdf">Problem: Fonts not embedded / substitute in PDF</a></li>
+  <li><a href="#specify-font-family-in-theme" id="toc-specify-font-family-in-theme" class="nav-link" data-scroll-target="#specify-font-family-in-theme">Specify Font Family in Theme</a></li>
+  </ul></li>
+  <li><a href="#dimension-guidelines" id="toc-dimension-guidelines" class="nav-link" data-scroll-target="#dimension-guidelines">Dimension Guidelines</a></li>
+  <li><a href="#multi-panel-figures-patchwork" id="toc-multi-panel-figures-patchwork" class="nav-link" data-scroll-target="#multi-panel-figures-patchwork">Multi-Panel Figures (patchwork)</a></li>
+  <li><a href="#batch-export-multiple-formats" id="toc-batch-export-multiple-formats" class="nav-link" data-scroll-target="#batch-export-multiple-formats">Batch Export (Multiple Formats)</a></li>
+  <li><a href="#resolution-rules" id="toc-resolution-rules" class="nav-link" data-scroll-target="#resolution-rules">Resolution Rules</a></li>
+  <li><a href="#color-space" id="toc-color-space" class="nav-link" data-scroll-target="#color-space">Color Space</a></li>
+  <li><a href="#pre-submission-checklist" id="toc-pre-submission-checklist" class="nav-link" data-scroll-target="#pre-submission-checklist">Pre-Submission Checklist</a></li>
+  <li><a href="#common-errors-fixes" id="toc-common-errors-fixes" class="nav-link" data-scroll-target="#common-errors-fixes">Common Errors &amp; Fixes</a></li>
+  <li><a href="#quick-reference-card" id="toc-quick-reference-card" class="nav-link" data-scroll-target="#quick-reference-card">Quick Reference Card</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Figure Export Cheat Sheet</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="figure-export-quick-reference" class="level1">
+<h1>Figure Export Quick Reference</h1>
+<blockquote class="blockquote">
+<p><strong>Golden rule</strong>: <em>Vector for print, raster for web — always check journal specs.</em></p>
+</blockquote>
+<hr>
+<section id="ggsave-the-workhorse" class="level2">
+<h2 class="anchored" data-anchor-id="ggsave-the-workhorse"><code>ggsave()</code> — The Workhorse</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">filename =</span> <span class="st">"figure.pdf"</span>,     <span class="co"># Extension determines format</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">plot =</span> <span class="fu">last_plot</span>(),          <span class="co"># Or assign: p &lt;- ggplot(...); ggsave("fig.pdf", p)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">width =</span> <span class="dv">180</span>,                 <span class="co"># Width in units</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">height =</span> <span class="dv">120</span>,                <span class="co"># Height in units</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">units =</span> <span class="st">"mm"</span>,                <span class="co"># "mm", "cm", "in", "px"</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">dpi =</span> <span class="dv">300</span>,                   <span class="co"># Dots per inch (raster formats only)</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">device =</span> <span class="cn">NULL</span>,               <span class="co"># Auto-detect from extension, or specify</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">bg =</span> <span class="st">"white"</span>,                <span class="co"># Background (not transparent)</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">scale =</span> <span class="dv">1</span>,                   <span class="co"># Multiply width/height</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">limitsize =</span> <span class="cn">TRUE</span>,            <span class="co"># Prevent absurd sizes</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  ...</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+<section id="format-decision-matrix" class="level2">
+<h2 class="anchored" data-anchor-id="format-decision-matrix">Format Decision Matrix</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 18%">
+<col style="width: 31%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Format</th>
+<th>Type</th>
+<th>Use When</th>
+<th>Device</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>PDF</strong></td>
+<td>Vector</td>
+<td>Print journals, theses, posters</td>
+<td><code>cairo_pdf</code> (best), <code>pdf</code></td>
+</tr>
+<tr class="even">
+<td><strong>EPS</strong></td>
+<td>Vector</td>
+<td>Legacy LaTeX journals</td>
+<td><code>cairo_ps</code></td>
+</tr>
+<tr class="odd">
+<td><strong>SVG</strong></td>
+<td>Vector</td>
+<td>Web, further editing (Illustrator)</td>
+<td><code>svg</code></td>
+</tr>
+<tr class="even">
+<td><strong>PNG</strong></td>
+<td>Raster</td>
+<td>Web, presentations, quick sharing</td>
+<td><code>png</code>, <code>ragg::agg_png</code></td>
+</tr>
+<tr class="odd">
+<td><strong>TIFF</strong></td>
+<td>Raster</td>
+<td>Print journals requiring raster</td>
+<td><code>tiff</code>, <code>ragg::agg_tiff</code></td>
+</tr>
+<tr class="even">
+<td><strong>JPEG</strong></td>
+<td>Raster</td>
+<td>Photos only (lossy) — avoid for plots</td>
+<td><code>jpeg</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>Avoid JPEG</strong> for scientific figures — compression artifacts ruin lines/text.</p>
+</blockquote>
+<hr>
+</section>
+<section id="device-comparison" class="level2">
+<h2 class="anchored" data-anchor-id="device-comparison">Device Comparison</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 29%">
+<col style="width: 25%">
+<col style="width: 12%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Device</th>
+<th>Font Embedding</th>
+<th>Transparency</th>
+<th>Speed</th>
+<th>Best For</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>cairo_pdf</code></td>
+<td>✅ Excellent</td>
+<td>✅</td>
+<td>Fast</td>
+<td><strong>Default for PDF</strong> (Linux/macOS)</td>
+</tr>
+<tr class="even">
+<td><code>grDevices::cairo_pdf</code></td>
+<td>✅</td>
+<td>✅</td>
+<td>Fast</td>
+<td>Windows explicit</td>
+</tr>
+<tr class="odd">
+<td><code>pdf()</code></td>
+<td>❌ Basic</td>
+<td>❌</td>
+<td>Fast</td>
+<td>Fallback only</td>
+</tr>
+<tr class="even">
+<td><code>ragg::agg_pdf</code></td>
+<td>✅</td>
+<td>✅</td>
+<td>Fast</td>
+<td>Cross-platform modern</td>
+</tr>
+<tr class="odd">
+<td><code>cairo_ps</code></td>
+<td>✅</td>
+<td>✅</td>
+<td>Fast</td>
+<td>EPS output</td>
+</tr>
+<tr class="even">
+<td><code>svg</code></td>
+<td>✅ (as paths)</td>
+<td>✅</td>
+<td>Fast</td>
+<td>Web, Illustrator editing</td>
+</tr>
+<tr class="odd">
+<td><code>ragg::agg_png</code></td>
+<td>✅</td>
+<td>✅</td>
+<td>Very fast</td>
+<td><strong>Best PNG</strong> (all platforms)</td>
+</tr>
+<tr class="even">
+<td><code>png(type = "cairo")</code></td>
+<td>✅</td>
+<td>✅</td>
+<td>Fast</td>
+<td>PNG fallback</td>
+</tr>
+<tr class="odd">
+<td><code>tiff()</code></td>
+<td>❌</td>
+<td>❌</td>
+<td>Slow</td>
+<td>Legacy TIFF</td>
+</tr>
+<tr class="even">
+<td><code>ragg::agg_tiff</code></td>
+<td>✅</td>
+<td>✅</td>
+<td>Fast</td>
+<td><strong>Best TIFF</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="journal-presets" class="level2">
+<h2 class="anchored" data-anchor-id="journal-presets">Journal Presets</h2>
+<section id="standard-2-column-journal-e.g.-nature-science-cell" class="level3">
+<h3 class="anchored" data-anchor-id="standard-2-column-journal-e.g.-nature-science-cell">Standard 2-Column Journal (e.g., Nature, Science, Cell)</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Single column: ~85 mm wide</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Double column: ~174–180 mm wide</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"figure.pdf"</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">width =</span> <span class="dv">85</span>, <span class="at">height =</span> <span class="dv">60</span>, <span class="at">units =</span> <span class="st">"mm"</span>,  <span class="co"># Single column</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">dpi =</span> <span class="dv">300</span>, <span class="at">device =</span> cairo_pdf, <span class="at">bg =</span> <span class="st">"white"</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"figure.pdf"</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">width =</span> <span class="dv">180</span>, <span class="at">height =</span> <span class="dv">120</span>, <span class="at">units =</span> <span class="st">"mm"</span>, <span class="co"># Double column</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">dpi =</span> <span class="dv">300</span>, <span class="at">device =</span> cairo_pdf, <span class="at">bg =</span> <span class="st">"white"</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="plos-one-plos-biology" class="level3">
+<h3 class="anchored" data-anchor-id="plos-one-plos-biology">PLOS ONE / PLOS Biology</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Max width: 180 mm (7 in), min 300 DPI for raster</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"figure.tiff"</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">width =</span> <span class="dv">180</span>, <span class="at">height =</span> <span class="dv">180</span>, <span class="at">units =</span> <span class="st">"mm"</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">dpi =</span> <span class="dv">300</span>, <span class="at">device =</span> ragg<span class="sc">::</span>agg_tiff, <span class="at">compression =</span> <span class="st">"lzw"</span>, <span class="at">bg =</span> <span class="st">"white"</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="ieee-acm" class="level3">
+<h3 class="anchored" data-anchor-id="ieee-acm">IEEE / ACM</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Column: 88 mm (3.5 in), Page: 180 mm (7.1 in)</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Vector preferred (PDF/EPS), 300+ DPI for raster</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"figure.pdf"</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">width =</span> <span class="dv">88</span>, <span class="at">height =</span> <span class="dv">60</span>, <span class="at">units =</span> <span class="st">"mm"</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">device =</span> cairo_pdf</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="elsevier-most-journals" class="level3">
+<h3 class="anchored" data-anchor-id="elsevier-most-journals">Elsevier (most journals)</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Single: 90 mm, Double: 190 mm</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># PDF/EPS preferred, TIFF 300 DPI accepted</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"figure.pdf"</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">width =</span> <span class="dv">90</span>, <span class="at">height =</span> <span class="dv">70</span>, <span class="at">units =</span> <span class="st">"mm"</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">device =</span> cairo_pdf</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="biorxiv-medrxiv-preprints" class="level3">
+<h3 class="anchored" data-anchor-id="biorxiv-medrxiv-preprints">BioRxiv / MedRxiv / Preprints</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Flexible — use publication-ready defaults</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"figure.pdf"</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">width =</span> <span class="dv">180</span>, <span class="at">height =</span> <span class="dv">140</span>, <span class="at">units =</span> <span class="st">"mm"</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">dpi =</span> <span class="dv">300</span>, <span class="at">device =</span> cairo_pdf</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+</section>
+<section id="font-handling-critical-for-publication" class="level2">
+<h2 class="anchored" data-anchor-id="font-handling-critical-for-publication">Font Handling (Critical for Publication)</h2>
+<section id="problem-fonts-not-embedded-substitute-in-pdf" class="level3">
+<h3 class="anchored" data-anchor-id="problem-fonts-not-embedded-substitute-in-pdf">Problem: Fonts not embedded / substitute in PDF</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ❌ Default pdf() — fonts often missing</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"fig.pdf"</span>, <span class="at">device =</span> pdf)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ✅ cairo_pdf — embeds fonts (Linux/macOS)</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"fig.pdf"</span>, <span class="at">device =</span> cairo_pdf)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co"># ✅ Windows: explicit namespace</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"fig.pdf"</span>, <span class="at">device =</span> grDevices<span class="sc">::</span>cairo_pdf)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co"># ✅ ragg — modern, cross-platform, embeds fonts</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"fig.pdf"</span>, <span class="at">device =</span> ragg<span class="sc">::</span>agg_pdf)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="specify-font-family-in-theme" class="level3">
+<h3 class="anchored" data-anchor-id="specify-font-family-in-theme">Specify Font Family in Theme</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>theme_pub <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">base_size =</span> <span class="dv">11</span>, <span class="at">base_family =</span> <span class="st">"Arial"</span>) {</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(base_size, base_family) <span class="sc">%+replace%</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(...)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Use in plot</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>p <span class="sc">+</span> <span class="fu">theme_pub</span>(<span class="at">base_family =</span> <span class="st">"Arial"</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Or set globally</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="fu">theme_set</span>(<span class="fu">theme_pub</span>(<span class="at">base_family =</span> <span class="st">"Arial"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<blockquote class="blockquote">
+<p><strong>Safe fonts</strong>: Arial, Helvetica, Times New Roman, Courier (universally available). <strong>Avoid</strong>: Calibri, Roboto, custom fonts — may not embed/render on publisher systems.</p>
+</blockquote>
+<hr>
+</section>
+</section>
+<section id="dimension-guidelines" class="level2">
+<h2 class="anchored" data-anchor-id="dimension-guidelines">Dimension Guidelines</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Output</th>
+<th>Width</th>
+<th>Height</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Single column</td>
+<td>80–90 mm</td>
+<td>50–80 mm</td>
+<td>Most journals</td>
+</tr>
+<tr class="even">
+<td>Double column</td>
+<td>170–190 mm</td>
+<td>80–150 mm</td>
+<td>Full page width</td>
+</tr>
+<tr class="odd">
+<td>Full page</td>
+<td>170–190 mm</td>
+<td>230–270 mm</td>
+<td>Including caption</td>
+</tr>
+<tr class="even">
+<td>Poster (A0)</td>
+<td>841 mm</td>
+<td>1189 mm</td>
+<td>Scale up from mm</td>
+</tr>
+<tr class="odd">
+<td>Slide (16:9)</td>
+<td>25.4 cm</td>
+<td>14.3 cm</td>
+<td>10 × 5.6 in @ 300 DPI</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>Always check</strong> <code>Instructions for Authors</code> — specs vary.</p>
+</blockquote>
+<hr>
+</section>
+<section id="multi-panel-figures-patchwork" class="level2">
+<h2 class="anchored" data-anchor-id="multi-panel-figures-patchwork">Multi-Panel Figures (patchwork)</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>final <span class="ot">&lt;-</span> (p1 <span class="sc">+</span> p2) <span class="sc">/</span> (p3 <span class="sc">+</span> p4) <span class="sc">+</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_layout</span>(<span class="at">guides =</span> <span class="st">"collect"</span>) <span class="sc">+</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_annotation</span>(<span class="at">tag_levels =</span> <span class="st">"A"</span>) <span class="sc">&amp;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"figure.pdf"</span>,</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">plot =</span> final,</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">width =</span> <span class="dv">180</span>, <span class="at">height =</span> <span class="dv">160</span>, <span class="at">units =</span> <span class="st">"mm"</span>,</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">dpi =</span> <span class="dv">300</span>, <span class="at">device =</span> cairo_pdf, <span class="at">bg =</span> <span class="st">"white"</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+<section id="batch-export-multiple-formats" class="level2">
+<h2 class="anchored" data-anchor-id="batch-export-multiple-formats">Batch Export (Multiple Formats)</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>formats <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">pdf  =</span> <span class="fu">list</span>(<span class="at">device =</span> cairo_pdf, <span class="at">dpi =</span> <span class="dv">300</span>),</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">png  =</span> <span class="fu">list</span>(<span class="at">device =</span> ragg<span class="sc">::</span>agg_png, <span class="at">dpi =</span> <span class="dv">600</span>),</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">tiff =</span> <span class="fu">list</span>(<span class="at">device =</span> ragg<span class="sc">::</span>agg_tiff, <span class="at">dpi =</span> <span class="dv">300</span>, <span class="at">compression =</span> <span class="st">"lzw"</span>),</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">svg  =</span> <span class="fu">list</span>(<span class="at">device =</span> svg, <span class="at">dpi =</span> <span class="dv">300</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (fmt <span class="cf">in</span> <span class="fu">names</span>(formats)) {</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  args <span class="ot">&lt;-</span> formats[[fmt]]</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">do.call</span>(ggsave, <span class="fu">c</span>(</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">filename =</span> <span class="fu">paste0</span>(<span class="st">"figure."</span>, fmt), <span class="at">width =</span> <span class="dv">180</span>, <span class="at">height =</span> <span class="dv">120</span>, <span class="at">units =</span> <span class="st">"mm"</span>),</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    args</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  ))</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+<section id="resolution-rules" class="level2">
+<h2 class="anchored" data-anchor-id="resolution-rules">Resolution Rules</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>DPI</th>
+<th>Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>72</td>
+<td>Screen only (web, slides)</td>
+</tr>
+<tr class="even">
+<td>150</td>
+<td>Draft print, internal review</td>
+</tr>
+<tr class="odd">
+<td><strong>300</strong></td>
+<td><strong>Standard journal minimum</strong></td>
+</tr>
+<tr class="even">
+<td>600</td>
+<td>High-detail raster (micrographs, dense scatter)</td>
+</tr>
+<tr class="odd">
+<td>1200</td>
+<td>Line art only (if vector impossible)</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>Vector (PDF/SVG) has no DPI</strong> — it’s resolution-independent. DPI only applies when rasterizing (PNG/TIFF/JPEG).</p>
+</blockquote>
+<hr>
+</section>
+<section id="color-space" class="level2">
+<h2 class="anchored" data-anchor-id="color-space">Color Space</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Most journals want RGB (not CMYK) — they convert</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co"># But check: some print journals request CMYK TIFF</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert to CMYK if required (requires ImageMagick)</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">system</span>(<span class="st">"convert figure.pdf -colorspace CMYK figure_cmyk.tiff"</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Or in R with magick</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(magick)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>img <span class="ot">&lt;-</span> <span class="fu">image_read_pdf</span>(<span class="st">"figure.pdf"</span>, <span class="at">density =</span> <span class="dv">300</span>)</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="fu">image_write</span>(<span class="fu">image_convert</span>(img, <span class="at">colorspace =</span> <span class="st">"CMYK"</span>), <span class="st">"figure_cmyk.tiff"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+<section id="pre-submission-checklist" class="level2">
+<h2 class="anchored" data-anchor-id="pre-submission-checklist">Pre-Submission Checklist</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>check_figure <span class="ot">&lt;-</span> <span class="cf">function</span>(file) {</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"=== Figure Check ===</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"File:"</span>, file, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"Size:"</span>, <span class="fu">file.size</span>(file) <span class="sc">/</span> <span class="dv">1024</span>, <span class="st">"KB</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">grepl</span>(<span class="st">"</span><span class="sc">\\</span><span class="st">.pdf$"</span>, file)) {</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Check fonts embedded (requires pdffonts from poppler)</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">system</span>(<span class="fu">paste</span>(<span class="st">"pdffonts"</span>, file))</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Run</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="fu">check_figure</span>(<span class="st">"figure.pdf"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 40%">
+<col style="width: 60%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>✅ Check</th>
+<th>How to Verify</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Correct dimensions</td>
+<td>Open in PDF viewer → Properties</td>
+</tr>
+<tr class="even">
+<td>≥300 DPI (raster)</td>
+<td><code>identify -verbose figure.png \| grep Resolution</code></td>
+</tr>
+<tr class="odd">
+<td>Fonts embedded</td>
+<td><code>pdffonts figure.pdf</code> — all “yes” in emb column</td>
+</tr>
+<tr class="even">
+<td>No transparency</td>
+<td>PDF viewer → check background white</td>
+</tr>
+<tr class="odd">
+<td>Colors correct</td>
+<td>View on multiple screens; print test</td>
+</tr>
+<tr class="even">
+<td>Text readable</td>
+<td>Print at 100% size, check axis labels ≥ 7 pt</td>
+</tr>
+<tr class="odd">
+<td>Legends clear</td>
+<td>Not overlapping data; adequate contrast</td>
+</tr>
+<tr class="even">
+<td>File size reasonable</td>
+<td>&lt; 10 MB for vector; &lt; 50 MB for raster</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="common-errors-fixes" class="level2">
+<h2 class="anchored" data-anchor-id="common-errors-fixes">Common Errors &amp; Fixes</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 36%">
+<col style="width: 36%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Error</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>“Font family not found”</td>
+<td>Font not installed</td>
+<td>Use <code>base_family = "Arial"</code> or install font</td>
+</tr>
+<tr class="even">
+<td>“Cannot embed font”</td>
+<td>Using <code>pdf()</code> device</td>
+<td>Switch to <code>cairo_pdf</code> or <code>ragg::agg_pdf</code></td>
+</tr>
+<tr class="odd">
+<td>Figure too large</td>
+<td>Width/height in inches not mm</td>
+<td>Set <code>units = "mm"</code></td>
+</tr>
+<tr class="even">
+<td>Blurry text in PNG</td>
+<td>DPI too low</td>
+<td>Set <code>dpi = 300</code> or <code>600</code></td>
+</tr>
+<tr class="odd">
+<td>White border in PDF</td>
+<td><code>bg = "transparent"</code></td>
+<td>Use <code>bg = "white"</code></td>
+</tr>
+<tr class="even">
+<td>Colors shifted</td>
+<td>RGB vs CMYK mismatch</td>
+<td>Confirm journal wants RGB; don’t pre-convert</td>
+</tr>
+<tr class="odd">
+<td>Legend cutoff</td>
+<td>Plot margin too small</td>
+<td><code>theme(plot.margin = margin(10, 10, 10, 10))</code></td>
+</tr>
+<tr class="even">
+<td>Multi-panel misaligned</td>
+<td>Different axis ranges</td>
+<td><code>plot_layout(axes = "collect")</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="quick-reference-card" class="level2">
+<h2 class="anchored" data-anchor-id="quick-reference-card">Quick Reference Card</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ── Publication-ready one-liners ──</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Vector PDF (default choice)</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"fig.pdf"</span>, <span class="at">w =</span> <span class="dv">180</span>, <span class="at">h =</span> <span class="dv">120</span>, <span class="at">units =</span> <span class="st">"mm"</span>, <span class="at">device =</span> cairo_pdf)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="co"># High-res PNG (for web/slides)</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"fig.png"</span>, <span class="at">w =</span> <span class="dv">180</span>, <span class="at">h =</span> <span class="dv">120</span>, <span class="at">units =</span> <span class="st">"mm"</span>, <span class="at">dpi =</span> <span class="dv">600</span>, <span class="at">device =</span> ragg<span class="sc">::</span>agg_png)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="co"># TIFF for journal (if vector rejected)</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"fig.tiff"</span>, <span class="at">w =</span> <span class="dv">180</span>, <span class="at">h =</span> <span class="dv">120</span>, <span class="at">units =</span> <span class="st">"mm"</span>, <span class="at">dpi =</span> <span class="dv">300</span>,</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>       <span class="at">device =</span> ragg<span class="sc">::</span>agg_tiff, <span class="at">compression =</span> <span class="st">"lzw"</span>)</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="co"># SVG (for Illustrator editing)</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"fig.svg"</span>, <span class="at">w =</span> <span class="dv">180</span>, <span class="at">h =</span> <span class="dv">120</span>, <span class="at">units =</span> <span class="st">"mm"</span>, <span class="at">device =</span> svg)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>This course website is inspired by the <a href="https://github.com/sib-swiss/course_website_template">SIB course template</a>.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Copyright 2025, Deepak Tanwar</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

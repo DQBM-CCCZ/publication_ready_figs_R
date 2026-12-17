@@ -1,7 +1,8 @@
 ---
-title: "Exercise - Block 6"
+title: "Exercise - Block 6: Multi-panel Figures with patchwork"
+format: html
 editor: source
-editor_options: 
+editor_options:
   chunk_output_type: console
 ---
 
@@ -9,351 +10,418 @@ editor_options:
 
 Upon completing this exercise block, you will be able to:
 
-- **Create and combine figures from different graphics systems:**
-  - **Construct** complex, annotated heatmaps using the `ComplexHeatmap` package.
-  - **Combine** plots from different systems (e.g., `ComplexHeatmap` and `ggplot2`) into a cohesive figure using `grid` graphics.
-
-## Introduction
-
-In this block, we will explore one of the most common visualizations in genomics: the heatmap. We will use the `ComplexHeatmap` package, a powerful and flexible tool for creating publication-quality heatmaps. We will also learn how to combine a `ComplexHeatmap` with a `ggplot` plot into a single figure, a common task in data visualization.
+- **Combine** multiple `ggplot` objects using `patchwork` operators (`+`, `/`, `|`)
+- **Control** layout with `plot_layout()`: `ncol`, `widths`, `heights`, `guides = "collect"`
+- **Create** complex arrangements with design strings
+- **Annotate** multi-panel figures with `plot_annotation()` (titles, tags, themes)
+- **Mix** plots, tables, and images with `wrap_elements()`
+- **Embed** inset plots with `inset_element()`
 
 ## Installing packages
 
 ```{r, eval=FALSE}
-renv::install("ComplexHeatmap")
-renv::install("circlize")
-renv::install("dplyr")
-renv::install("ggplot2")
-renv::install("grid")
-renv::install("gganatogram")
-renv::install("cowplot")
 renv::install("patchwork")
-renv::install("RColorBrewer")
-renv::install("egg")
+renv::install("gt")
 ```
 
 ## Packages
+
 ```{r, message=FALSE, warning=FALSE}
-library(ComplexHeatmap)
-library(circlize)
-library(dplyr)
 library(ggplot2)
-library(grid)
-library(gganatogram)
-library(cowplot)
 library(patchwork)
-library(RColorBrewer)
-library(egg)
+library(gt)
+library(dplyr)
+library(grid)
 ```
 
-## Exploratory data analysis
+## Data Preparation
 
 ```{r}
-data <- readRDS(gzcon(url(
-  "https://raw.githubusercontent.com/urppeia/publication_figs/main/data.rds"
-)))
+data <- readRDS("../assets/data/data.rds")
 
 rownames(data$counts) <- data$counts$Gene_ID
 data$counts <- data$counts[, -1]
 ```
 
+## Reusable Theme
+
+```{r}
+theme_course <- function(base_size = 11, base_family = "Arial") {
+  theme_bw(base_size, base_family) %+replace%
+    theme(
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "grey90", linewidth = 0.3),
+      axis.line = element_line(color = "black", linewidth = 0.5),
+      axis.ticks = element_line(color = "black", linewidth = 0.5),
+      axis.text = element_text(size = base_size * 0.9),
+      axis.title = element_text(size = base_size),
+      legend.position = "bottom",
+      legend.title = element_blank(),
+      legend.key.size = unit(0.8, "lines"),
+      strip.text = element_text(face = "bold", size = base_size),
+      strip.background = element_rect(fill = "grey90", linewidth = 0.5),
+      plot.margin = margin(10, 10, 10, 10),
+      plot.title = element_text(face = "bold", hjust = 0.5)
+    )
+}
+```
+
 ---
 
-## Exercise 1: Constructing a Complex Heatmap
+## Exercise 1: Basic patchwork Operators {#practice}
 
-In this exercise, we will create a complex heatmap with multiple annotations. This will allow us to visualize the relationships between different variables in our data.
+Create three plots and combine them using basic operators.
 
-**A.** First, let's prepare the data. We will scale the data and select the top 50 most variable genes.
+**A.** Create `p1`: Scatter plot of `sucrose_3h_lfc` vs `sucrose_24h_lfc` with `geom_smooth(method = "lm")`.
 
-**B.** Next, we will create a `HeatmapAnnotation` object for the columns that shows the `compound` and `time` for each sample. We will also define custom colors for the annotation levels.
+<br>
 
-**C.** Now, let's "precision extract" a gene profile. We will find and visualize genes that follow a very specific biological pattern: genes that are activated early and then repressed later.
+**B.** Create `p2`: Boxplot of expression for a significant gene at 24h, grouped by compound.
 
-**D.** Let's use row annotations to "explore" and visually confirm their behavior. We can add annotations that show the log-fold changes that we used for filtering.
+<br>
 
-**E.** Finally, let's combine all the elements into a single heatmap.
+**C.** Create `p3`: Volcano plot of 24h differential expression (LFC vs -log10 p-value).
+
+<br>
+
+**D.** Combine using:
+- `p1 + p2` (side by side)
+- `p1 / p2` (stacked)
+- `(p1 + p2) / p3` (nested)
 
 ::: {.callout-tip collapse="true"}
-
 ### Solution
 ```{r}
-# A: Prepare the data
-mat <- as.matrix(data$counts)
-mat_scaled <- t(scale(t(mat))) # Z-score scaling
-gene_vars <- apply(mat_scaled, 1, var, na.rm = TRUE)
-top_genes_var <- names(sort(gene_vars, decreasing = TRUE)[1:50])
-mat_top_var <- mat_scaled[top_genes_var, ]
+# A: Scatter with regression
+p1 <- ggplot(data$diff, aes(x = sucrose_3h_lfc, y = sucrose_24h_lfc)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm", color = "steelblue") +
+  labs(title = "LFC Correlation: 3h vs 24h") +
+  theme_course()
 
-# B: Create a column annotation with custom colors
-col_anno <- HeatmapAnnotation(
+# B: Boxplot of top DE gene
+sig_genes <- data$diff[
+  data$diff$sucrose_24h_pval < 0.05 & abs(data$diff$sucrose_24h_lfc) > 1, "Gene_ID"
+]
+if (length(sig_genes) == 0) stop("No significant genes found")
+sig_gene <- sig_genes[1]
+
+plot_data <- data.frame(
+  expression = as.numeric(data$counts[sig_gene, ]),
   compound = data$anno$compound,
-  time = data$anno$time,
-  col = list(
-    compound = c("none" = "steelblue", "sucrose" = "tomato"),
-    time = c("3 hour" = "lightgrey", "24 hour" = "darkgrey")
-  )
-)
+  time = data$anno$time
+) %>% filter(time == "24 hour")
 
-# C: Extract genes matching the profile
-profile_genes <- data$diff %>%
-  filter(
-    sucrose_3h_lfc > 1 & sucrose_3h_pval < 0.05 |
-      sucrose_24h_lfc < -1 & sucrose_24h_pval < 0.05
-  ) %>%
-  pull(Gene_ID)
+p2 <- ggplot(plot_data, aes(x = compound, y = expression, fill = compound)) +
+  geom_boxplot() +
+  scale_fill_viridis_d(option = "D") +
+  labs(title = paste("Expression:", sig_gene, "at 24h")) +
+  theme_course()
 
-mat_profile <- mat_scaled[profile_genes, ]
+# C: Volcano plot - use local data frame
+diff_data <- data$diff
+diff_data$significant <- ifelse(diff_data$sucrose_24h_pval < 0.05 & abs(diff_data$sucrose_24h_lfc) > 1, "yes", "no")
+p3 <- ggplot(diff_data, aes(x = sucrose_24h_lfc, y = -log10(sucrose_24h_pval), color = significant)) +
+  geom_point(alpha = 0.5) +
+  scale_color_manual(values = c("yes" = "red", "no" = "grey")) +
+  labs(title = "Volcano Plot (24h)") +
+  theme_course() + theme(legend.position = "none")
 
-# D: Create a row annotation
-# First, get the LFC values for our profile genes
-rownames(data$diff) <- data$diff$Gene_ID
-lfc_data <- data$diff[profile_genes, c("sucrose_3h_lfc", "sucrose_24h_lfc")]
-
-# The anno_barplot function requires all values in a row to have the same sign
-# when given a matrix. To visualize both positive and negative LFCs for each
-# gene, we create two separate barplot annotations, one for each time point.
-row_anno <- rowAnnotation(
-  "3h LFC" = anno_barplot(
-    lfc_data[, 1],
-    gp = gpar(fill = "tomato"),
-    axis_param = list(at = c(-2, 0, 2))
-  ),
-  "24h LFC" = anno_barplot(
-    lfc_data[, 2],
-    gp = gpar(fill = "steelblue"),
-    axis_param = list(at = c(-2, 0, 2))
-  ),
-  width = unit(4, "cm")
-)
-
-# E: Combine with the heatmap
-Heatmap(mat_profile,
-  name = "Z-Score",
-  top_annotation = col_anno,
-  show_row_names = FALSE,
-  column_title = "Genes Up at 3h, Down at 24h"
-) + row_anno
+# Store for later exercises
+p1; p2; p3
 ```
 :::
 
 ---
 
-## Exercise 2: Combining `ComplexHeatmap` and `ggplot`
+## Exercise 2: `plot_layout()` Control
 
-In this exercise, we will combine our `ComplexHeatmap` with a `ggplot` scatter plot. This is a common task when you want to present a global view of the data (the scatter plot) along with a detailed view of a specific subset of the data (the heatmap).
+**A.** Combine `p1 + p2 + p3` with `plot_layout(ncol = 2)`.
 
-**A.** First, create a `ggplot` scatter plot of `sucrose_3h_lfc` vs. `sucrose_24h_lfc` for all genes.
+<br>
 
-**B.** On the scatter plot, color the genes that you selected in Exercise 1 to highlight them.
+**B.** Set custom widths: make `p1` twice as wide as `p2` using `widths = c(2, 1)`.
 
-**C.** Use the `grid` package to combine the `ggplot` and the `ComplexHeatmap` from Exercise 1.
+<br>
+
+**C.** Collect legends: create two plots with the same color scale, combine with `guides = "collect"`.
+
+<br>
+
+**D.** Add panel spacing: insert a 20 pt spacer between the plots.
 
 ::: {.callout-tip collapse="true"}
-
 ### Solution
-This is a complex task. `ComplexHeatmap` and `ggplot2` use different graphics systems. We can't use `patchwork`. We must use the base `grid` system to arrange them.
+```{r, fig.width=10, fig.height=6}
+# A: 2 columns
+p1 + p2 + p3 + plot_layout(ncol = 2)
 
-```{r, fig.height=6, fig.width=10}
-# A & B: Create the ggplot
-p_scatter <- ggplot(data$diff, aes(x = sucrose_3h_lfc, y = sucrose_24h_lfc)) +
-  geom_point(color = "grey", alpha = 0.5) +
-  geom_point(
-    data = data$diff[profile_genes, ],
-    color = "red",
-    size = 2
-  ) +
-  theme_light() +
-  labs(title = "LFC 3h vs 24h")
+# B: Custom widths
+p1 + p2 + plot_layout(widths = c(2, 1))
 
-# C: Combine the plots
-# 1. Draw the heatmap and get its object
-ht <- Heatmap(mat_profile,
-  name = "Z-Score",
-  top_annotation = col_anno,
-  show_row_names = FALSE,
-  column_title = "Genes Up at 3h, Down at 24h"
-) + row_anno
+# C: Collect guides
+p_legend1 <- ggplot(diff_data, aes(sucrose_3h_lfc, sucrose_24h_lfc, color = significant)) +
+  geom_point(alpha = 0.5) + theme_course() + labs(title = "Plot 1")
 
-ht_grob <- grid.grabExpr(draw(ht))
+p_legend2 <- ggplot(diff_data, aes(sucrose_3h_lfc, sucrose_24h_lfc, color = significant)) +
+  geom_point(alpha = 0.5) + theme_course() + labs(title = "Plot 2")
 
-# 2. Clear the page and set up a layout
-grid.newpage()
-pushViewport(viewport(layout = grid.layout(nrow = 1, ncol = 2, widths = unit(c(1, 1.5), "null"))))
+p_legend1 + p_legend2 + plot_layout(guides = "collect")
 
-# 3. Draw the ggplot in the first column
-pushViewport(viewport(layout.pos.col = 1))
-print(p_scatter, newpage = FALSE)
-popViewport()
-
-# 4. Draw the heatmap in the second column
-pushViewport(viewport(layout.pos.col = 2))
-grid.draw(ht_grob)
-popViewport()
-popViewport()
+# D: Spacing
+p1 + p2 + plot_spacer() + plot_layout(design = "ACB", widths = grid::unit(c(1, 20, 1), c("null", "pt", "null")))
 ```
 :::
 
-## Setting a specific theme for plotting
-```{r}
-data_cols <- brewer.pal(n = 6, name = "Paired")
+---
 
-hm_cols <- list(
-  compound = c(
-    none = data_cols[1],
-    sucrose = data_cols[2]
-  ),
-  dose = c(
-    none = data_cols[3],
-    "15 millimolar" = data_cols[4]
-  ),
-  time = c(
-    "24 hour" = data_cols[6],
-    "3 hour" = data_cols[5]
-  )
-)
+## Exercise 3: Design Strings
 
-# Theme ----
-th <- theme_bw(base_family = "Helvetica") +
-  theme(
-    plot.title = element_text(
-      colour = "black",
-      angle = 0,
-      size = 10,
-      face = "bold",
-      vjust = 1
-    ),
-    plot.subtitle = element_text(
-      colour = "black",
-      angle = 0,
-      size = 10,
-      face = "plain",
-      vjust = 1
-    ),
-    plot.caption = element_text(
-      colour = "black",
-      angle = 0,
-      size = 10,
-      face = "plain",
-      vjust = 1,
-      hjust = 0.5
-    ),
-    axis.text.x = element_text(
-      colour = "black",
-      angle = 90,
-      size = 9
-    ),
-    axis.text.y = element_text(
-      colour = "black",
-      angle = 0,
-      size = 9
-    ),
-    axis.title.x = element_text(
-      colour = "black",
-      size = 10,
-      face = "plain"
-    ),
-    axis.title.y = element_text(
-      colour = "black",
-      size = 10,
-      face = "plain"
-    ),
-    legend.text = element_text(
-      colour = "black",
-      size = 9
-    ),
-    legend.title = element_text(
-      size = 10,
-      face = "plain",
-      colour = "black"
-    ),
-    strip.background = element_rect(
-      fill = NA,
-      colour = "black"
-    ),
-    strip.text.x = element_text(
-      face = "plain",
-      colour = "black",
-      size = 10
-    ),
-    strip.text.y = element_text(
-      face = "plain",
-      colour = "black",
-      size = 10
-    )
-  ) +
-  theme(
-    panel.background = element_rect(
-      fill = "white"
-    ),
-    panel.border = element_rect(
-      colour = "black",
-      fill = NA
-    ),
-    strip.background = element_rect(
-      color = "black"
-    )
-  )
+Use design strings for complex layouts.
+
+**A.** Create a layout where `p1` spans the top row (2 columns), and `p2` and `p3` sit side-by-side below:
+```
+AA
+BC
 ```
 
-## Exercise 3: Including external images and `gganatogram` plots
+<br>
 
-In this exercise, we will include an image from the web and create a `gganatogram` plot.
-
-**A.** Include the image from the web.
-
-**B.** Create a `gganatogram` plot of mouse respiratory system.
-
-```{r}
-# A: Include image from the web
-img <- "https://mdpi-res.com/ijms/ijms-22-04704/article_deploy/html/images/ijms-22-04704-g004.png"
-img_draw <- ggdraw() + draw_image(img)
-
-img_draw
-
-# B: Create gganatogram plot
-mm_res <- mmMale_key %>%
-  dplyr::filter(type == "respiratory") %>%
-  gganatogram(outline = T, fillOutline = "#a6bddb", organism = "mouse", sex = "male", fill = "colour") + 
-  theme_bw() + 
-  coord_fixed()
-
-mm_res
+**B.** Create a 2×2 grid with `p1` top-left, `p2` top-right, `p3` bottom spanning both columns:
+```
+AB
+CC
 ```
 
-## Exercise 4: Advanced setting of height and width of indivisual plots and combining all plots
+<br>
 
-In this exercise, we will combine all the plots we have created so far into a single panel.
-
-**A.** Set the height and width of the scatter plot.
-
-**B.** Combine the scatter plot, heatmap, web image, and gganatogram plot into a single panel.
+**C.** Create a layout with an empty spacer using `#`:
+```
+A#
+BC
+```
 
 ::: {.callout-tip collapse="true"}
-
 ### Solution
-```{r}
-# A: Set height and width of the scatter plot
-p1 <- gridExtra::grid.arrange(
-  egg::set_panel_size(
-    p = p_scatter + th, width = unit(4, "cm"), height = unit(4, "cm")
-    )
-  )
+```{r, fig.width=10, fig.height=6}
+# A: Top spanning, bottom split
+design_a <- "
+AA
+BC
+"
+p1 + p2 + p3 + plot_layout(design = design_a)
 
-# B: Combine all plots
-gridExtra::grid.arrange(p1, img_draw, ht_grob, mm_res, ncol = 2)
+# B: Bottom spanning
+design_b <- "
+AB
+CC
+"
+p1 + p2 + p3 + plot_layout(design = design_b)
 
-gridExtra::grid.arrange(
-  p1, img_draw, mm_res,
-  ht_grob,
-  layout_matrix = rbind(
-    c(1, 2, 2, 3),
-    c(4, 4, 4, NA )
-  )
-)
+# C: With spacer
+design_c <- "
+A#
+BC
+"
+p1 + p2 + p3 + plot_layout(design = design_c)
 ```
 :::
+
+---
+
+## Exercise 4: `plot_annotation()` — Titles, Tags & Themes
+
+**A.** Combine `p1 + p2` and add:
+- Overall title: "Figure 1: Sucrose Treatment Analysis"
+- Subtitle: "Correlation and expression changes at 24h"
+- Tag levels: `"A"` (auto-tags as A, B)
+- Tag style: prefix `"("`, suffix `")"`
+
+<br>
+
+**B.** Customize the annotation theme: make title size 16, bold, centered.
+
+::: {.callout-tip collapse="true"}
+### Solution
+```{r}
+(p1 + p2) +
+  plot_annotation(
+    title = "Figure 1: Sucrose Treatment Analysis",
+    subtitle = "Correlation and expression changes at 24h",
+    tag_levels = "A",
+    tag_prefix = "(",
+    tag_suffix = ")",
+    theme = theme(
+      plot.title = element_text(size = 16, face = "bold", hjust = 0.5),
+      plot.subtitle = element_text(hjust = 0.5)
+    )
+  )
+```
+:::
+
+---
+
+## Exercise 5: `wrap_elements()` — Mix Plots, Tables & Images
+
+**A.** Create a `gt` table of top 5 DE genes at 24h.
+
+<br>
+
+**B.** Convert to grob and wrap: `wrap_elements(full = gt::as_gtable(gt_table))`.
+
+<br>
+
+**C.** Combine `p1` (scatter) + `table_element` side by side.
+
+<br>
+
+**D.** Add an image (create a simple plot, save as PNG, read back, wrap with `rasterGrob`).
+
+::: {.callout-tip collapse="true"}
+### Solution
+```{r, fig.width=10, fig.height=6}
+# A: gt table
+top_genes <- data$diff %>%
+  filter(sucrose_24h_pval < 0.05) %>%
+  arrange(sucrose_24h_pval) %>%
+  head(5) %>%
+  select(Gene_ID, sucrose_24h_lfc, sucrose_24h_pval)
+
+gt_table <- gt(top_genes) %>%
+  tab_header(title = "Top 5 DE Genes at 24h") %>%
+  cols_label(Gene_ID = "Gene", sucrose_24h_lfc = "log2FC", sucrose_24h_pval = "P-value") %>%
+  fmt_number(columns = sucrose_24h_lfc, decimals = 2) %>%
+  fmt_scientific(columns = sucrose_24h_pval, decimals = 2)
+
+# B: Wrap table
+table_element <- wrap_elements(full = gt::as_gtable(gt_table))
+
+# C: Combine
+p1 + table_element + plot_layout(widths = c(2, 1))
+
+# D: Wrap image (using a simple ggplot saved as PNG)
+# ggsave("temp.png", p2, width = 4, height = 3, dpi = 150)
+# img_grob <- grid::rasterGrob(png::readPNG("temp.png"))
+# img_element <- wrap_elements(img_grob)
+# p1 + img_element
+```
+:::
+
+---
+
+## Exercise 6: `inset_element()` — Inset Plots
+
+**A.** Create a main plot: scatter of 3h vs 24h LFC.
+
+<br>
+
+**B.** Create an inset plot: density of 24h LFC.
+
+<br>
+
+**C.** Embed inset at top-right: `left = 0.55, bottom = 0.55, right = 0.95, top = 0.95`.
+
+::: {.callout-tip collapse="true"}
+### Solution
+```{r, fig.width=10, fig.height=6}
+# A: Main plot
+main_plot <- ggplot(data$diff, aes(sucrose_3h_lfc, sucrose_24h_lfc)) +
+  geom_point(alpha = 0.5) + theme_course() +
+  labs(title = "LFC Correlation with Density Inset")
+
+# B: Inset - density of 24h LFC
+inset_plot <- ggplot(data$diff, aes(sucrose_24h_lfc)) +
+  geom_density(fill = "steelblue", alpha = 0.3) +
+  theme_course() + labs(title = "24h LFC Density", x = NULL, y = NULL) +
+  theme(plot.title = element_text(size = 10))
+
+# C: Combine
+main_plot +
+  inset_element(inset_plot, left = 0.55, bottom = 0.55, right = 0.95, top = 0.95)
+```
+:::
+
+---
+
+## Exercise 7: Complete Publication Figure
+
+Assemble a final figure combining all elements:
+
+1. **Top row**: Heatmap-like plot (use `geom_tile` for top variable genes) — `p_heatmap`
+2. **Bottom-left**: Volcano plot — `p_volcano`
+3. **Bottom-right**: Boxplot of top DE gene — `p_box`
+4. **Use design string**:
+```
+AA
+BC
+```
+5. **Collect guides**, add title "Figure 2: Multi-omics View", tags A/B/C.
+6. **Export** as PDF using `cairo_pdf`, 180mm × 160mm.
+
+::: {.callout-tip collapse="true"}
+### Solution
+```{r, fig.width=10, fig.height=6}
+# 1: Heatmap-style (top 30 variable genes)
+mat <- as.matrix(data$counts)
+mat_scaled <- t(scale(t(mat)))
+gene_vars <- apply(mat, 1, var, na.rm = TRUE)
+top_genes <- names(sort(gene_vars, decreasing = TRUE)[1:30])
+mat_top <- mat_scaled[top_genes, ]
+
+plot_data_hm <- reshape2::melt(mat_top)
+colnames(plot_data_hm) <- c("Gene", "Sample", "Zscore")
+plot_data_hm$compound <- rep(data$anno$compound, each = 30)
+plot_data_hm$time <- rep(data$anno$time, each = 30)
+
+p_heatmap <- ggplot(plot_data_hm, aes(Sample, Gene, fill = Zscore)) +
+  geom_tile() +
+  scale_fill_viridis_c(option = "D") +
+  theme_course() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, size = 6)) +
+  labs(title = "Top 30 Variable Genes")
+
+# 2: Volcano
+data$diff$significant <- ifelse(data$diff$sucrose_24h_pval < 0.05 & abs(data$diff$sucrose_24h_lfc) > 1, "yes", "no")
+p_volcano <- ggplot(data$diff, aes(sucrose_24h_lfc, -log10(sucrose_24h_pval), color = significant)) +
+  geom_point(alpha = 0.5) +
+  scale_color_manual(values = c("yes" = "red", "no" = "grey")) +
+  theme_course() + theme(legend.position = "none") +
+  labs(title = "Volcano (24h)")
+
+# 3: Boxplot
+sig_gene <- data$diff[data$diff$sucrose_24h_pval < 0.05 & abs(data$diff$sucrose_24h_lfc) > 1, ][1, "Gene_ID"]
+plot_data_box <- data.frame(
+  expression = as.numeric(data$counts[sig_gene, ]),
+  compound = data$anno$compound,
+  time = data$anno$time
+)
+p_box <- ggplot(plot_data_box, aes(compound, expression, fill = time)) +
+  geom_boxplot() + scale_fill_viridis_d(option = "D") +
+  theme_course() + labs(title = paste("Top Gene:", sig_gene))
+
+# 4: Assemble
+design <- "
+AA
+BC
+"
+final_fig <- p_heatmap + p_volcano + p_box +
+  plot_layout(design = design, guides = "collect") +
+  plot_annotation(
+    title = "Figure 2: Multi-omics View of Sucrose Response",
+    tag_levels = "A",
+    theme = theme(plot.title = element_text(size = 14, face = "bold", hjust = 0.5))
+  )
+
+# 5: Export
+# ggsave("Figure2.pdf", final_fig, width = 180, height = 160, units = "mm", device = cairo_pdf)
+final_fig
+```
+:::
+
+---
 
 ## Session information
+
 ::: {.callout-tip collapse="true"}
 ```{r}
 sessionInfo()

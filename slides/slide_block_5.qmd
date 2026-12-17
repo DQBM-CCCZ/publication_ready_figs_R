@@ -1,5 +1,5 @@
 ---
-title: "Block 5"
+title: "Block 5: Publication Standards & Export"
 author: "Deepak Tanwar"
 editor: visual
 format:
@@ -14,33 +14,58 @@ editor_options:
   chunk_output_type: console
 ---
 
-## Recap of Block 4
+## Learning Objectives
 
-::: incremental
--   **Statistical Summaries**: We learned to add regression lines and confidence intervals using `geom_smooth()`.
--   **`ggpubr` Package**: We used `stat_cor()` to add correlation coefficients and `stat_compare_means()` to add p-values from statistical tests.
--   **Advanced Annotations**: We explored how to label specific points on plots using `ggrepel` to avoid overlapping text.
+::: {.notes}
+Ask participants to calculate the pixel width of an 85 mm panel at 300 dpi. Compare the exported figure at final size with the RStudio preview.
 :::
 
-## Advanced Theming
+Upon completing this block, you will be able to:
 
-Creating a consistent and professional look for all your plots is key for publication. Instead of customizing each plot individually, you can create a reusable theme object.
+- **Create** reusable custom theme functions for consistent publication styling
+- **Build** publication-ready tables with the `gt` package
+- **Compose** multi-panel figures combining plots and tables with `patchwork`
+- **Export** figures in journal-compliant formats (PDF, TIFF, PNG) with proper dimensions
+- **Verify** font embedding and resolution requirements
+
+---
+
+## Recap of Block 4b
+
+::: {.incremental}
+
+- **Color Theory**: Perceptually uniform palettes (viridis, cividis) for continuous data
+:::
+
+::: {.incremental}
+
+- **Accessibility**: CVD-safe qualitative palettes (Okabe-Ito, ColorBrewer Set2)
+:::
+
+::: {.incremental}
+
+- **Verification**: Test with `colorblindr`, check grayscale, use redundant encoding
+:::
+
+---
+
+## Advanced Theming: Reusable Publication Themes
+
+Creating a consistent, professional look across all figures is essential for publications. Define a reusable theme function:
 
 ```{r, echo=FALSE}
 # Load data and packages
 library(ggplot2)
 library(gt)
 library(patchwork)
-data <- readRDS(gzcon(url(
-  "https://raw.githubusercontent.com/urppeia/publication_figs/main/data.rds"
-)))
+data <- readRDS("../assets/data/data.rds")
 rownames(data$counts) <- data$counts$Gene_ID
 data$counts <- data$counts[, -1]
 ```
 
 ```{r}
 #| echo: true
-# Define a universal theme
+# Define a universal publication theme
 theme_publication <- function() {
   theme_bw(base_size = 12) +
     theme(
@@ -54,51 +79,39 @@ theme_publication <- function() {
 }
 ```
 
-------------------------------------------------------------------------
+> **Pro tip**: Save this function in a `themes.R` file and `source("themes.R")` in all scripts for consistency.
 
-![](https://i0.wp.com/cmdlinetips.com/wp-content/uploads/2021/06/ggplot2_theme_rectangle_tips.png){width="100%" fig-align="center"}
+---
 
-------------------------------------------------------------------------
+## Theme Element Reference
 
-![](https://i0.wp.com/cmdlinetips.com/wp-content/uploads/2021/05/ggplot2_theme_element_text_tricks.png){width="100%" fig-align="center"}
+Key `theme()` elements for publication customization:
 
-------------------------------------------------------------------------
+| Element | Function | Controls |
+|---------|----------|----------|
+| `plot.title` | `element_text()` | Title formatting |
+| `axis.title` | `element_text()` | Axis label formatting |
+| `axis.text` | `element_text()` | Tick label formatting |
+| `axis.line` | `element_line()` | Axis line style |
+| `axis.ticks` | `element_line()` | Tick mark style |
+| `panel.grid.major` | `element_line()` | Major grid lines |
+| `panel.grid.minor` | `element_line()` | Minor grid lines |
+| `legend.position` | `"bottom"`, `"right"`, `"none"` | Legend placement |
+| `strip.text` | `element_text()` | Facet label formatting |
+| `strip.background` | `element_rect()` | Facet background |
 
-![](https://i0.wp.com/cmdlinetips.com/wp-content/uploads/2021/05/ggplot2_element_line_tips.png){width="100%" fig-align="center"}
-
-------------------------------------------------------------------------
-
-![](https://i0.wp.com/cmdlinetips.com/wp-content/uploads/2021/06/ggplot2_theme_element_blank_tips.png){width="100%" fig-align="center"}
-
-------------------------------------------------------------------------
-
-![](https://bookdown.org/alapo/learnr/images/ggplot_elements2.png){width="100%" fig-align="center"}
-
-------------------------------------------------------------------------
-
-## Introduction to `gt` for Publication Tables
-
-![](https://gt.rstudio.com/reference/figures/gt_parts_of_a_table.svg){width="100%" fig-align="center"}
+---
 
 ## Introduction to `gt` for Publication Tables
 
-Figures aren't just plots; they can also be tables. The `gt` package uses a "grammar of tables" philosophy to build beautiful, publication-ready tables from data frames.
+Figures aren't just plots; they can also be tables. The `gt` package uses a "grammar of tables" philosophy.
 
--   Start with `gt()` to create a basic table.
--   Add layers of formatting and styling.
--   Functions like `tab_header()`, `fmt_number()`, and `cols_label()` give you full control.
-
-## Example: Creating a `gt` Table
-
-Let's create a table of the top 5 most significant genes at 24h.
-
-::::: columns
-::: {.column width="50%"}
-``` r
+```{r}
+#| echo: true
 library(gt)
 library(dplyr)
 
-# Prepare data
+# Prepare data: top 5 most significant genes at 24h
 top_genes_table <- data$diff %>%
   filter(sucrose_24h_pval < 0.05) %>%
   arrange(sucrose_24h_pval) %>%
@@ -116,58 +129,27 @@ gt_table <- gt(top_genes_table) %>%
     sucrose_24h_pval = "P-value"
   ) %>%
   fmt_number(
-    columns = vars(sucrose_24h_lfc),
+    columns = c(sucrose_24h_lfc),
     decimals = 2
   ) %>%
   fmt_scientific(
-    columns = vars(sucrose_24h_pval),
+    columns = c(sucrose_24h_pval),
     decimals = 2
   )
-```
-:::
 
-::: {.column width="50%"}
-```{r, echo=FALSE, fig.align="center", fig.height=9, dpi=300}
-library(dplyr)
-top_genes_table <- data$diff %>%
-  filter(sucrose_24h_pval < 0.05) %>%
-  arrange(sucrose_24h_pval) %>%
-  head(5) %>%
-  select(Gene_ID, sucrose_24h_lfc, sucrose_24h_pval)
-
-gt_table <- gt(top_genes_table) %>%
-  tab_header(
-    title = "Top 5 DE Genes at 24h"
-  ) %>%
-  cols_label(
-    Gene_ID = "Gene",
-    sucrose_24h_lfc = "log2FC",
-    sucrose_24h_pval = "P-value"
-  ) %>%
-  fmt_number(
-    columns = c("sucrose_24h_lfc"),
-    decimals = 2
-  ) %>%
-  fmt_scientific(
-    columns = c("sucrose_24h_pval"),
-    decimals = 2
-  )
 gt_table
 ```
-:::
-:::::
 
-## Composing Plots and Tables
+> **See also**: [Export Cheatsheet](../qmd/export_cheatsheet.qmd) for complete format decision matrix and device comparison.
 
-`patchwork` is designed for `ggplot` objects, but it can compose with other elements (like `gt` tables) if they are converted to "grobs" (grid graphical objects).
+---
 
-## Example: `ggplot` + `gt`
+## Composing Plots and Tables with `patchwork`
 
-Let's combine a scatter plot with our table into a single figure.
+`patchwork` composes `ggplot` objects. For `gt` tables, convert to grob first:
 
-::::: columns
-::: {.column width="50%"}
-``` r
+```{r}
+#| echo: true
 library(patchwork)
 
 # Create a ggplot
@@ -176,23 +158,83 @@ p_scatter <- ggplot(data$diff, aes(x = sucrose_24h_lfc, y = -log10(sucrose_24h_p
   theme_publication() +
   labs(title = "Volcano Plot 24h")
 
+# Convert gt table to grob
+table_grob <- gt::as_gtable(gt_table)
+
 # Combine with patchwork
 p_scatter / table_grob
 ```
-:::
 
-::: {.column width="50%"}
-```{r, echo=FALSE, fig.align="center", fig.height=9, dpi=300}
-p_scatter <- ggplot(data$diff, aes(x = sucrose_24h_lfc, y = -log10(sucrose_24h_pval))) +
-  geom_point(alpha = 0.5) +
-  theme_publication() +
-  labs(title = "Volcano Plot 24h")
+> **Operators**: `+` (side by side), `/` (stacked), `|` (side by side), `plot_layout()` for complex arrangements.
 
-p_scatter / gt_table
+---
+
+## Export for Publication: Quick Reference
+
+**Complete details**: [Export Cheatsheet](../qmd/export_cheatsheet.qmd)
+
+| Format | Type | Best For | Device |
+|--------|------|----------|--------|
+| **PDF** | Vector | Print journals (preferred) | `cairo_pdf` |
+| **SVG** | Vector | Web, editing in Illustrator | `svglite::svglite` |
+| **PNG** | Raster | Web, presentations | `ragg::agg_png` |
+| **TIFF** | Raster | Print (if vector rejected) | `ragg::agg_tiff` |
+
+### Key Rules
+
+1. **Vector (PDF) preferred** for publications — infinite resolution
+2. **300 DPI minimum** for raster (PNG, TIFF)
+3. **Dimensions in mm/cm/in** — not pixels — for print
+4. **Font embedding** requires `cairo_pdf` (not default `pdf()`)
+5. **Safe fonts**: Arial, Helvetica, Times New Roman only
+
+### `ggsave()` Template
+
+```r
+ggsave(
+  "figure.pdf",
+  plot = last_plot(),
+  width = 180, height = 120,  # mm (standard column width)
+  units = "mm",
+  dpi = 300,
+  device = cairo_pdf,
+  bg = "white"
+)
 ```
-:::
-:::::
+
+---
+
+## Font Embedding: Critical for Publication
+
+```r
+# ❌ Default pdf() — fonts often missing on publisher systems
+ggsave("fig.pdf", device = pdf)
+
+# ✅ cairo_pdf — embeds fonts (Linux/macOS)
+ggsave("fig.pdf", device = cairo_pdf)
+
+# ✅ ragg — modern, cross-platform
+ggsave("fig.pdf", device = ragg::agg_pdf)
+
+# ✅ Windows explicit
+ggsave("fig.pdf", device = grDevices::cairo_pdf)
+```
+
+> **Never use Calibri, Roboto, or custom fonts** — they won't embed/render on publisher systems.
+
+---
 
 ## Let's Practice!
 
-Now, let's apply these concepts in the exercise for Block 5.
+Apply these concepts in **Exercise Block 5**.
+
+---
+
+## Key Takeaways
+
+1. **Reusable theme function** = consistent styling across all figures
+2. **`gt` package** = grammar of tables for publication-ready tables
+3. **`patchwork`** = compose plots + tables into multi-panel figures
+4. **Vector PDF via `cairo_pdf`** = gold standard for journal submission
+5. **Font embedding** requires `cairo_pdf` or `ragg::agg_pdf`
+6. **Export Cheatsheet** has complete format matrix and journal presets

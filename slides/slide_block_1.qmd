@@ -16,6 +16,10 @@ editor_options:
 
 ## Introduction
 
+::: {.notes}
+Ask for a research question before discussing chart types. Have pairs explain what hiding outliers changes about the message, not the data.
+:::
+
 -   Name
 -   Research group
 -   Topic of research
@@ -244,13 +248,13 @@ upset(fromList(listInput), order.by = "freq")
 
 ## Exercise: Read and discuss content
 
-**Group 1:** [data-to-viz.com/caveat/](data-to-viz.com/caveat/)bin_size.html
+**Group 1:** [bin_size](https://www.data-to-viz.com/caveat/bin_size.html)
 
-**Group 2:** [data-to-viz.com/caveat/](data-to-viz.com/caveat/)consistency.html
+**Group 2:** [consistency](https://www.data-to-viz.com/caveat/consistency.html)
 
-**Group 3:** [data-to-viz.com/caveat/](data-to-viz.com/caveat/)simpson.html
+**Group 3:** [simpson](https://www.data-to-viz.com/caveat/simpson.html)
 
-**Group 4:** [data-to-viz.com/caveat/](data-to-viz.com/caveat/)boxplot.html
+**Group 4:** [boxplot](https://www.data-to-viz.com/caveat/boxplot.html)
 
 1.  What is the main problem or risk highlighted by this caveat?
 2.  Why does this issue occur?

@@ -40,9 +40,7 @@ library(patchwork)
 ## Exploratory data analysis
 
 ```{r}
-data <- readRDS(gzcon(url(
-  "https://raw.githubusercontent.com/urppeia/publication_figs/main/data.rds"
-)))
+data <- readRDS("../assets/data/data.rds")
 ```
 
 ```{r}
@@ -102,7 +100,7 @@ ggplot(data_long, aes(x = Sample_ID, y = Expression)) +
   )
 ```
 
-### Exercise 1
+### Exercise 1 {#practice}
 
 **A.** Color the boxplots by condition (control vs. sucrose).
 

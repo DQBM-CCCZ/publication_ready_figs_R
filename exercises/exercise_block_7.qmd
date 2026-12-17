@@ -10,239 +10,455 @@ editor_options:
 
 Upon completing this capstone exercise, you will be able to:
 
--   **Synthesize** skills from across the course to create a complex, multi-panel, publication-ready figure.
--   **Combine** plots from `ComplexHeatmap` and `ggplot2` into a cohesive layout using `grid` graphics.
--   **Apply** consistent styling and themes across different plot types.
--   **Export** final figures in both high-resolution raster (TIFF) and vector (PDF) formats, adhering to typical journal specifications.
+- **Synthesize** skills from across the course to create a complex, multi-panel, publication-ready figure
+- **Combine** plots from `ggplot2` using `patchwork` for pure-ggplot layouts
+- **Combine** plots from different graphics systems (`ComplexHeatmap` + `ggplot2`) using `grid` graphics
+- **Apply** consistent styling and themes across all plot types
+- **Export** final figures in both high-resolution raster (TIFF) and vector (PDF) formats
+- **Document** the figure with proper annotations, tags, and legends
 
 ## Introduction
 
-In this final block, we will undertake a capstone project that brings together everything we have learned. We will create a publication-ready, multi-panel figure from scratch. This figure will include a complex heatmap, a volcano plot, and a boxplot, all arranged in a clean layout and styled consistently.
+In this final block, we will undertake a capstone project that brings together everything we have learned. We will create a publication-ready, multi-panel figure from scratch using **two approaches**:
+
+1. **Approach 1 (patchwork)**: All-ggplot composition — simpler, auto-aligned
+2. **Approach 2 (grid)**: Cross-system composition — for ComplexHeatmap + ggplot
+
+Both produce equivalent results; choose based on your plot types.
 
 ---
 
 ## Packages and Data
 
-First, let's load the necessary packages and the course dataset.
-
 ```{r, message=FALSE, warning=FALSE}
 # Load packages
-library(ComplexHeatmap)
 library(ggplot2)
+library(patchwork)
+library(gt)
 library(dplyr)
+library(viridis)
 library(grid)
-library(RColorBrewer)
+
+# Try to load ComplexHeatmap (Bioconductor) - optional
+has_complexheatmap <- requireNamespace("ComplexHeatmap", quietly = TRUE)
+if (has_complexheatmap) {
+  library(ComplexHeatmap)
+  library(circlize)
+}
 
 # Load data
-data <- readRDS(gzcon(url(
-  "https://raw.githubusercontent.com/urppeia/publication_figs/main/data.rds"
-)))
+data <- readRDS("../assets/data/data.rds")
 
 rownames(data$counts) <- data$counts$Gene_ID
 data$counts <- data$counts[, -1]
 ```
 
----
-
-## Capstone Exercise: Creating a Publication-Ready Figure
-
-### Part A: Top Panel - Complex Heatmap
-
-First, we will create a heatmap of the top 50 most variable genes, annotated by experimental conditions.
-
-::: {.callout-tip collapse="true"}
-
-### Solution
+## Reusable Theme
 
 ```{r}
-# 1. Prepare the data: scale and find top 50 variable genes
+theme_course <- function(base_size = 11, base_family = "Arial") {
+  theme_bw(base_size, base_family) %+replace%
+    theme(
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "grey90", linewidth = 0.3),
+      axis.line = element_line(color = "black", linewidth = 0.5),
+      axis.ticks = element_line(color = "black", linewidth = 0.5),
+      axis.text = element_text(size = base_size * 0.9),
+      axis.title = element_text(size = base_size),
+      legend.position = "bottom",
+      legend.title = element_blank(),
+      legend.key.size = unit(0.8, "lines"),
+      strip.text = element_text(face = "bold", size = base_size),
+      strip.background = element_rect(fill = "grey90", linewidth = 0.5),
+      plot.margin = margin(10, 10, 10, 10),
+      plot.title = element_text(face = "bold", hjust = 0.5)
+    )
+}
+```
+
+---
+
+## Capstone: Multi-Panel Publication Figure
+
+We'll create a figure with these panels:
+
+- **Panel A**: Heatmap of top variable genes (ggplot `geom_tile` or ComplexHeatmap)
+- **Panel B**: Volcano plot (24h differential expression)
+- **Panel C**: Boxplot of top differentially expressed gene
+- **Panel D**: Summary table (gt) of top DE genes
+
+---
+
+### Part A: Panel A — Heatmap (ggplot version) {#practice}
+
+Create a heatmap using `ggplot2::geom_tile()` for the top 30 most variable genes.
+
+::: {.callout-tip collapse="true"}
+### Solution
+```{r}
+# 1. Prepare data: scale and find top 30 variable genes
 mat <- as.matrix(data$counts)
 mat_scaled <- t(scale(t(mat)))
-gene_vars <- apply(mat_scaled, 1, var, na.rm = TRUE)
-top_genes_var <- names(sort(gene_vars, decreasing = TRUE)[1:50])
+gene_vars <- apply(mat, 1, var, na.rm = TRUE)
+top_genes_var <- names(sort(gene_vars, decreasing = TRUE)[1:30])
 mat_top_var <- mat_scaled[top_genes_var, ]
 
-# 2. Create column annotation
-col_anno <- HeatmapAnnotation(
-  compound = data$anno$compound,
-  time = data$anno$time,
-  col = list(
-    compound = c("none" = "steelblue", "sucrose" = "tomato"),
-    time = c("3 hour" = "lightgrey", "24 hour" = "darkgrey")
+# 2. Convert to long format for ggplot
+plot_data_hm <- reshape2::melt(mat_top_var)
+colnames(plot_data_hm) <- c("Gene", "Sample", "Zscore")
+plot_data_hm$compound <- rep(data$anno$compound, each = 30)
+plot_data_hm$time <- rep(data$anno$time, each = 30)
+
+# 3. Create ggplot heatmap
+p_heatmap <- ggplot(plot_data_hm, aes(x = Sample, y = Gene, fill = Zscore)) +
+  geom_tile() +
+  scale_fill_viridis_c(option = "D", name = "Z-Score") +
+  facet_grid(~ compound + time, scales = "free_x", space = "free_x") +
+  labs(title = "Top 30 Variable Genes") +
+  theme_course() +
+  theme(
+    axis.text.x = element_text(angle = 90, hjust = 1, size = 6),
+    strip.text = element_text(size = 8),
+    panel.spacing = unit(2, "pt")
   )
-)
 
-# 3. Create the heatmap object
-ht <- Heatmap(mat_top_var,
-  name = "Z-Score",
-  top_annotation = col_anno,
-  show_row_names = FALSE,
-  column_title = "Top 50 Most Variable Genes"
-)
-
-# 4. Draw it to check
-draw(ht)
+print(p_heatmap)
 ```
 :::
 
-### Part B: Bottom-Left Panel - Volcano Plot
+---
 
-Next, we'll create a volcano plot for the 24-hour differential expression data to visualize up- and down-regulated genes.
+### Part A (Alternative): Panel A — Heatmap (ComplexHeatmap version)
+
+*Optional: If ComplexHeatmap is installed, create a more advanced annotated heatmap.*
 
 ::: {.callout-tip collapse="true"}
-
 ### Solution
+```{r, eval=has_complexheatmap}
+if (has_complexheatmap) {
+  # 1. Top 50 variable genes
+  mat <- as.matrix(data$counts)
+  mat_scaled <- t(scale(t(mat)))
+  gene_vars <- apply(mat, 1, var, na.rm = TRUE)
+  top_genes_var <- names(sort(gene_vars, decreasing = TRUE)[1:50])
+  mat_top_var <- mat_scaled[top_genes_var, ]
 
+  # 2. Column annotation
+  col_anno <- HeatmapAnnotation(
+    compound = data$anno$compound,
+    time = data$anno$time,
+    col = list(
+      compound = c("none" = "steelblue", "sucrose" = "tomato"),
+      time = c("3 hour" = "lightgrey", "24 hour" = "darkgrey")
+    ),
+    annotation_legend_param = list(
+      compound = list(title = "Compound"),
+      time = list(title = "Time")
+    )
+  )
+
+  # 3. Row annotation: LFC for top genes
+  lfc_data <- data$diff[top_genes_var, c("sucrose_3h_lfc", "sucrose_24h_lfc")]
+  rownames(lfc_data) <- top_genes_var
+
+  row_anno <- rowAnnotation(
+    "3h LFC" = anno_barplot(lfc_data[, 1], gp = gpar(fill = "tomato")),
+    "24h LFC" = anno_barplot(lfc_data[, 2], gp = gpar(fill = "steelblue")),
+    width = unit(4, "cm")
+  )
+
+  # 4. Create heatmap
+  ht <- Heatmap(mat_top_var,
+    name = "Z-Score",
+    top_annotation = col_anno,
+    right_annotation = row_anno,
+    show_row_names = FALSE,
+    column_title = "Top 50 Variable Genes"
+  )
+
+  # Capture as grob for later use
+  ht_grob <- grid.grabExpr(draw(ht))
+  print(ht)
+}
+```
+:::
+
+---
+
+### Part B: Panel B — Volcano Plot (24h)
+
+Create a volcano plot showing log2 fold change vs -log10 p-value.
+
+::: {.callout-tip collapse="true"}
+### Solution
 ```{r}
-# 1. Add a significance column to the differential expression data
+# 1. Add significance column
 data$diff <- data$diff %>%
   mutate(significant = sucrose_24h_pval < 0.05 & abs(sucrose_24h_lfc) > 1)
 
-# 2. Create the volcano plot
-p_volcano <- ggplot(data$diff, aes(x = sucrose_24h_lfc, y = -log10(sucrose_24h_pval))) +
-  geom_point(aes(color = significant), alpha = 0.6) +
-  scale_color_manual(values = c("grey", "red")) +
-  theme_bw() +
+# 2. Create volcano plot
+p_volcano <- ggplot(data$diff, aes(x = sucrose_24h_lfc, y = -log10(sucrose_24h_pval), color = significant)) +
+  geom_point(alpha = 0.6, size = 1.5) +
+  geom_vline(xintercept = c(-1, 1), linetype = "dashed", color = "grey50") +
+  geom_hline(yintercept = -log10(0.05), linetype = "dashed", color = "grey50") +
+  scale_color_manual(values = c("TRUE" = "red", "FALSE" = "grey70")) +
   labs(
-    title = "Volcano Plot (24h)",
+    title = "Volcano Plot (24h Sucrose Treatment)",
     x = "Log2 Fold Change",
-    y = "-log10(p-value)"
+    y = expression("-Log"[10] * " (" * italic(p) * "-value)")
   ) +
+  theme_course() +
   theme(legend.position = "none")
 
-# 3. Print it to check
+# 3. Add gene labels for top significant genes
+top_sig <- data$diff %>%
+  filter(significant) %>%
+  arrange(sucrose_24h_pval) %>%
+  head(10)
+
+p_volcano <- p_volcano +
+  ggrepel::geom_text_repel(
+    data = top_sig,
+    aes(label = Gene_ID),
+    size = 2.5,
+    box.padding = 0.3,
+    max.overlaps = 15
+  )
+
 print(p_volcano)
 ```
 :::
 
-### Part C: Bottom-Right Panel - Boxplot
+---
 
-Now, let's focus on a single, highly significant gene and show its expression across samples with a boxplot. We'll pick the gene with the lowest p-value at 24 hours.
+### Part C: Panel C — Boxplot of Top DE Gene
+
+Show expression of the most significant gene across conditions.
 
 ::: {.callout-tip collapse="true"}
-
 ### Solution
-
 ```{r}
-# 1. Find the top significant gene at 24h
+# 1. Find top significant gene at 24h
 top_gene_24h <- data$diff %>%
   filter(sucrose_24h_pval < 0.05) %>%
   arrange(sucrose_24h_pval) %>%
   pull(Gene_ID) %>%
   head(1)
 
-# 2. Prepare data for plotting
-plot_data <- data.frame(
-  expression = as.numeric(mat[top_gene_24h, ]),
+# 2. Prepare data
+plot_data_box <- data.frame(
+  expression = as.numeric(data$counts[top_gene_24h, ]),
   compound = data$anno$compound,
   time = data$anno$time
 )
 
-# 3. Create the boxplot
-p_boxplot <- ggplot(plot_data, aes(x = compound, y = expression, fill = time)) +
-  geom_boxplot() +
-  theme_bw() +
+# 3. Create boxplot
+p_boxplot <- ggplot(plot_data_box, aes(x = compound, y = expression, fill = time)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, alpha = 0.5, size = 1) +
+  scale_fill_viridis_d(option = "D", name = "Time") +
   labs(
-    title = paste("Expression of", top_gene_24h),
+    title = paste("Expression of", top_gene_24h, "(Top DE Gene)"),
     x = "Compound",
     y = "Normalized Expression"
   ) +
-  scale_fill_manual(values = c("lightgrey", "darkgrey"))
+  theme_course()
 
-# 4. Print it to check
 print(p_boxplot)
 ```
 :::
 
-### Part D: Assembling the Final Figure
+---
 
-With all three components ready, we will now use the `grid` package to assemble them into a single, well-proportioned figure. The top panel will contain the heatmap, and the bottom panel will be split between the volcano plot and the boxplot.
+### Part D: Panel D — Summary Table (gt)
 
-::: {.callout-tip collapse="true"}
-
-### Solution
-
-```{r, fig.height=8, fig.width=8}
-# 1. Grab the heatmap as a graphical object (grob)
-ht_grob <- grid.grabExpr(draw(ht))
-
-# 2. Clear the graphics device and set up the layout
-grid.newpage()
-# Layout: 2 rows, 2 columns. Heatmap spans both columns in row 1.
-pushViewport(viewport(layout = grid.layout(nrow = 2, ncol = 2, heights = unit(c(0.5, 0.5), "null"))))
-
-# 3. Place the heatmap in the top row (spanning columns 1 and 2)
-pushViewport(viewport(layout.pos.row = 1, layout.pos.col = 1:2))
-grid.draw(ht_grob)
-popViewport()
-
-# 4. Place the volcano plot in the bottom-left
-pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 1))
-print(p_volcano, newpage = FALSE)
-popViewport()
-
-# 5. Place the boxplot in the bottom-right
-pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 2))
-print(p_boxplot, newpage = FALSE)
-popViewport()
-
-popViewport()
-```
-:::
-
-### Part E: Exporting for Publication
-
-Finally, we will save our composite figure in two standard publication formats: a high-resolution TIFF and a vector-based PDF.
+Create a publication-ready table of top DE genes.
 
 ::: {.callout-tip collapse="true"}
-
 ### Solution
-
 ```{r}
-# 1. Save as a 300 DPI TIFF file
-tiff("capstone_figure.tiff", width = 8, height = 8, units = "in", res = 300)
+# 1. Prepare table data
+top_de_table <- data$diff %>%
+  filter(sucrose_24h_pval < 0.05) %>%
+  arrange(sucrose_24h_pval) %>%
+  head(10) %>%
+  select(Gene_ID, sucrose_24h_lfc, sucrose_24h_pval)
 
-# Re-draw the plot for the file device
-grid.newpage()
-pushViewport(viewport(layout = grid.layout(nrow = 2, ncol = 2, heights = unit(c(0.5, 0.5), "null"))))
-pushViewport(viewport(layout.pos.row = 1, layout.pos.col = 1:2))
-grid.draw(ht_grob)
-popViewport()
-pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 1))
-print(p_volcano, newpage = FALSE)
-popViewport()
-pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 2))
-print(p_boxplot, newpage = FALSE)
-popViewport()
-popViewport()
+# 2. Create gt table
+gt_table <- gt(top_de_table) %>%
+  tab_header(
+    title = "Top 10 Differentially Expressed Genes at 24h"
+  ) %>%
+  cols_label(
+    Gene_ID = "Gene",
+    sucrose_24h_lfc = "log2FC",
+    sucrose_24h_pval = "P-value"
+  ) %>%
+  fmt_number(columns = sucrose_24h_lfc, decimals = 2) %>%
+  fmt_scientific(columns = sucrose_24h_pval, decimals = 2) %>%
+  tab_options(
+    table.font.size = "small",
+    data_row.padding = px(3)
+  )
 
-# Close the device
-dev.off()
+# 3. Wrap a grid table for patchwork
+table_element <- wrap_elements(full = gt::as_gtable(gt_table))
 
-
-# 2. Save as a PDF file
-pdf("capstone_figure.pdf", width = 8, height = 8)
-
-# Re-draw the plot for the file device
-grid.newpage()
-pushViewport(viewport(layout = grid.layout(nrow = 2, ncol = 2, heights = unit(c(0.5, 0.5), "null"))))
-pushViewport(viewport(layout.pos.row = 1, layout.pos.col = 1:2))
-grid.draw(ht_grob)
-popViewport()
-pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 1))
-print(p_volcano, newpage = FALSE)
-popViewport()
-pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 2))
-print(p_boxplot, newpage = FALSE)
-popViewport()
-popViewport()
-
-# Close the device
-dev.off()
+print(gt_table)
 ```
 :::
+
+---
+
+### Part E: Approach 1 — Assemble with patchwork
+
+Use `patchwork` to combine the ggplot panels (heatmap, volcano, boxplot, table).
+
+::: {.callout-tip collapse="true"}
+### Solution
+```{r, fig.height=10, fig.width=10}
+# Design: heatmap top (full width), volcano + boxplot bottom, table below
+design <- "
+AA
+BC
+DD
+"
+
+# Combine using patchwork
+final_patchwork <- p_heatmap + p_volcano + p_boxplot + table_element +
+  plot_layout(design = design, guides = "collect", heights = c(2, 1.5, 1)) +
+  plot_annotation(
+    title = "Figure 1: Transcriptional Response to Sucrose Treatment",
+    subtitle = "RNA-seq analysis of tomato samples at 3h and 24h post-treatment",
+    tag_levels = "A",
+    tag_prefix = "(", tag_suffix = ")",
+    theme = theme(
+      plot.title = element_text(size = 16, face = "bold", hjust = 0.5),
+      plot.subtitle = element_text(hjust = 0.5, size = 11),
+      plot.tag = element_text(face = "bold", size = 14)
+    )
+  )
+
+print(final_patchwork)
+
+# Export as PDF (vector)
+# ggsave("capstone_patchwork.pdf", final_patchwork,
+#   width = 180, height = 220, units = "mm", device = cairo_pdf
+# )
+
+# Export as TIFF (300 DPI raster)
+# ggsave("capstone_patchwork.tiff", final_patchwork,
+#   width = 180, height = 220, units = "mm", dpi = 300, device = ragg::agg_tiff
+# )
+```
+:::
+
+---
+
+### Part F: Approach 2 — Assemble with grid (Cross-system)
+
+If you used ComplexHeatmap for Panel A, combine with `grid` graphics.
+
+::: {.callout-tip collapse="true"}
+### Solution
+```{r, fig.height=8, fig.width=10, eval=has_complexheatmap}
+if (has_complexheatmap && exists("ht_grob")) {
+  # Convert ggplots to grobs
+  volcano_grob <- ggplotGrob(p_volcano)
+  boxplot_grob <- ggplotGrob(p_boxplot)
+
+  # Layout: 2 rows, 2 columns
+  # Row 1: heatmap spans both columns
+  # Row 2: volcano (left), boxplot (right)
+  # Add table as third row if needed
+  grid.newpage()
+  pushViewport(viewport(layout = grid.layout(nrow = 2, ncol = 2,
+    heights = unit(c(0.6, 0.4), "null"),
+    widths = unit(c(0.5, 0.5), "null")
+  )))
+
+  # Top: heatmap (spans both columns)
+  pushViewport(viewport(layout.pos.row = 1, layout.pos.col = 1:2))
+  grid.draw(ht_grob)
+  popViewport()
+
+  # Bottom-left: volcano
+  pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 1))
+  grid.draw(volcano_grob)
+  popViewport()
+
+  # Bottom-right: boxplot
+  pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 2))
+  grid.draw(boxplot_grob)
+  popViewport()
+
+  popViewport()
+
+  # Add title and tags manually
+  grid.text("Figure 1: Transcriptional Response to Sucrose Treatment",
+    x = 0.5, y = 0.98, gp = gpar(fontsize = 16, fontface = "bold"))
+  grid.text("(A)", x = 0.05, y = 0.95, gp = gpar(fontsize = 14, fontface = "bold"))
+  grid.text("(B)", x = 0.05, y = 0.45, gp = gpar(fontsize = 14, fontface = "bold"))
+  grid.text("(C)", x = 0.55, y = 0.45, gp = gpar(fontsize = 14, fontface = "bold"))
+}
+```
+:::
+
+---
+
+### Part G: Export for Publication
+
+Save the final figure in both vector (PDF) and raster (TIFF) formats with journal-compliant settings.
+
+::: {.callout-tip collapse="true"}
+### Solution
+```{r, eval=FALSE}
+# Vector PDF (preferred for journals)
+ggsave("capstone_figure.pdf", final_patchwork,
+  width = 180, height = 220, units = "mm",
+  device = cairo_pdf, bg = "white"
+)
+
+# High-res TIFF (300 DPI, if vector not accepted)
+ggsave("capstone_figure.tiff", final_patchwork,
+  width = 180, height = 220, units = "mm",
+  dpi = 300, device = ragg::agg_tiff, bg = "white"
+)
+
+# PNG for web/slides
+ggsave("capstone_figure.png", final_patchwork,
+  width = 180, height = 220, units = "mm",
+  dpi = 300, device = ragg::agg_png, bg = "white"
+)
+
+# Verify PDF has embedded fonts (Linux/macOS)
+# system("pdffonts capstone_figure.pdf")
+```
+:::
+
+---
+
+## Capstone Checklist
+
+Before submitting your figure, verify:
+
+- [ ] All panels use consistent theme (`theme_course()`)
+- [ ] Color palettes are CVD-safe (viridis, Okabe-Ito)
+- [ ] Fonts are Arial/Helvetica/Times New Roman only
+- [ ] Axis labels are clear with units
+- [ ] Legends are collected/removed appropriately
+- [ ] Panels tagged (A), (B), (C)...
+- [ ] Overall title and subtitle present
+- [ ] Dimensions in mm/cm (not pixels)
+- [ ] PDF uses `cairo_pdf` for font embedding
+- [ ] Raster exports at 300 DPI minimum
+- [ ] Grayscale check passed
+- [ ] Code is reproducible (renv.lock committed)
+
+---
 
 ## Session information
+
 ::: {.callout-tip collapse="true"}
 ```{r}
 sessionInfo()

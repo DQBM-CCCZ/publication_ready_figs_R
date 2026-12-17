@@ -36,9 +36,7 @@ library(dplyr)
 ## Exploratory data analysis
 
 ```{r}
-data <- readRDS(gzcon(url(
-  "https://raw.githubusercontent.com/urppeia/publication_figs/main/data.rds"
-)))
+data <- readRDS("../assets/data/data.rds")
 
 rownames(data$counts) <- data$counts$Gene_ID
 data$counts <- data$counts[, -1]

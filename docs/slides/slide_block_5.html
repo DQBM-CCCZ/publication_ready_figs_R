@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.8.27">
 
   <meta name="author" content="Deepak Tanwar">
-  <title>Publication-Ready Figure Generation in R – Block 5</title>
+  <title>Publication-Ready Figure Generation in R – Block 5: Publication Standards &amp; Export</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -193,7 +193,7 @@
     <div class="slides">
 
 <section id="title-slide" data-background-opacity="0.8" data-background-size="contain" class="quarto-title-block center">
-  <h1 class="title">Block 5</h1>
+  <h1 class="title">Block 5: Publication Standards &amp; Export</h1>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -204,19 +204,47 @@ Deepak Tanwar
 </div>
 
 </section>
-<section id="recap-of-block-4" class="slide level2">
-<h2>Recap of Block 4</h2>
+<section id="learning-objectives" class="slide level2">
+<h2>Learning Objectives</h2>
+<aside class="notes">
+<p>Ask participants to calculate the pixel width of an 85 mm panel at 300 dpi. Compare the exported figure at final size with the RStudio preview.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<p>Upon completing this block, you will be able to:</p>
 <ul>
-<li class="fragment"><strong>Statistical Summaries</strong>: We learned to add regression lines and confidence intervals using <code>geom_smooth()</code>.</li>
-<li class="fragment"><strong><code>ggpubr</code> Package</strong>: We used <code>stat_cor()</code> to add correlation coefficients and <code>stat_compare_means()</code> to add p-values from statistical tests.</li>
-<li class="fragment"><strong>Advanced Annotations</strong>: We explored how to label specific points on plots using <code>ggrepel</code> to avoid overlapping text.</li>
+<li><strong>Create</strong> reusable custom theme functions for consistent publication styling</li>
+<li><strong>Build</strong> publication-ready tables with the <code>gt</code> package</li>
+<li><strong>Compose</strong> multi-panel figures combining plots and tables with <code>patchwork</code></li>
+<li><strong>Export</strong> figures in journal-compliant formats (PDF, TIFF, PNG) with proper dimensions</li>
+<li><strong>Verify</strong> font embedding and resolution requirements</li>
 </ul>
 </section>
-<section id="advanced-theming" class="slide level2">
-<h2>Advanced Theming</h2>
-<p>Creating a consistent and professional look for all your plots is key for publication. Instead of customizing each plot individually, you can create a reusable theme object.</p>
+<section id="recap-of-block-4b" class="slide level2">
+<h2>Recap of Block 4b</h2>
+<ul>
+<li class="fragment"><strong>Color Theory</strong>: Perceptually uniform palettes (viridis, cividis) for continuous data</li>
+</ul>
+<ul>
+<li class="fragment"><strong>Accessibility</strong>: CVD-safe qualitative palettes (Okabe-Ito, ColorBrewer Set2)</li>
+</ul>
+<ul>
+<li class="fragment"><strong>Verification</strong>: Test with <code>colorblindr</code>, check grayscale, use redundant encoding</li>
+</ul>
+</section>
+<section id="advanced-theming-reusable-publication-themes" class="slide level2">
+<h2>Advanced Theming: Reusable Publication Themes</h2>
+<p>Creating a consistent, professional look across all figures is essential for publications. Define a reusable theme function:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="co"># Define a universal theme</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="co"># Define a universal publication theme</span></span>
 <span id="cb1-2"><a></a>theme_publication <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
 <span id="cb1-3"><a></a>  <span class="fu">theme_bw</span>(<span class="at">base_size =</span> <span class="dv">12</span>) <span class="sc">+</span></span>
 <span id="cb1-4"><a></a>    <span class="fu">theme</span>(</span>
@@ -229,49 +257,88 @@ Deepak Tanwar
 <span id="cb1-11"><a></a>    )</span>
 <span id="cb1-12"><a></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<blockquote>
+<p><strong>Pro tip</strong>: Save this function in a <code>themes.R</code> file and <code>source("themes.R")</code> in all scripts for consistency.</p>
+</blockquote>
 </section>
-<section class="slide level2">
-
-
-<img data-src="https://i0.wp.com/cmdlinetips.com/wp-content/uploads/2021/06/ggplot2_theme_rectangle_tips.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section class="slide level2">
-
-
-<img data-src="https://i0.wp.com/cmdlinetips.com/wp-content/uploads/2021/05/ggplot2_theme_element_text_tricks.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section class="slide level2">
-
-
-<img data-src="https://i0.wp.com/cmdlinetips.com/wp-content/uploads/2021/05/ggplot2_element_line_tips.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section class="slide level2">
-
-
-<img data-src="https://i0.wp.com/cmdlinetips.com/wp-content/uploads/2021/06/ggplot2_theme_element_blank_tips.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section class="slide level2">
-
-
-<img data-src="https://bookdown.org/alapo/learnr/images/ggplot_elements2.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<section id="theme-element-reference" class="slide level2">
+<h2>Theme Element Reference</h2>
+<p>Key <code>theme()</code> elements for publication customization:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 31%">
+<col style="width: 34%">
+<col style="width: 34%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Element</th>
+<th>Function</th>
+<th>Controls</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>plot.title</code></td>
+<td><code>element_text()</code></td>
+<td>Title formatting</td>
+</tr>
+<tr class="even">
+<td><code>axis.title</code></td>
+<td><code>element_text()</code></td>
+<td>Axis label formatting</td>
+</tr>
+<tr class="odd">
+<td><code>axis.text</code></td>
+<td><code>element_text()</code></td>
+<td>Tick label formatting</td>
+</tr>
+<tr class="even">
+<td><code>axis.line</code></td>
+<td><code>element_line()</code></td>
+<td>Axis line style</td>
+</tr>
+<tr class="odd">
+<td><code>axis.ticks</code></td>
+<td><code>element_line()</code></td>
+<td>Tick mark style</td>
+</tr>
+<tr class="even">
+<td><code>panel.grid.major</code></td>
+<td><code>element_line()</code></td>
+<td>Major grid lines</td>
+</tr>
+<tr class="odd">
+<td><code>panel.grid.minor</code></td>
+<td><code>element_line()</code></td>
+<td>Minor grid lines</td>
+</tr>
+<tr class="even">
+<td><code>legend.position</code></td>
+<td><code>"bottom"</code>, <code>"right"</code>, <code>"none"</code></td>
+<td>Legend placement</td>
+</tr>
+<tr class="odd">
+<td><code>strip.text</code></td>
+<td><code>element_text()</code></td>
+<td>Facet label formatting</td>
+</tr>
+<tr class="even">
+<td><code>strip.background</code></td>
+<td><code>element_rect()</code></td>
+<td>Facet background</td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="introduction-to-gt-for-publication-tables" class="slide level2">
 <h2>Introduction to <code>gt</code> for Publication Tables</h2>
-
-<img data-src="https://gt.rstudio.com/reference/figures/gt_parts_of_a_table.svg" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section id="introduction-to-gt-for-publication-tables-1" class="slide level2">
-<h2>Introduction to <code>gt</code> for Publication Tables</h2>
-<p>Figures aren’t just plots; they can also be tables. The <code>gt</code> package uses a “grammar of tables” philosophy to build beautiful, publication-ready tables from data frames.</p>
-<ul>
-<li>Start with <code>gt()</code> to create a basic table.</li>
-<li>Add layers of formatting and styling.</li>
-<li>Functions like <code>tab_header()</code>, <code>fmt_number()</code>, and <code>cols_label()</code> give you full control.</li>
-</ul>
-</section>
-<section id="example-creating-a-gt-table" class="slide level2">
-<h2>Example: Creating a <code>gt</code> Table</h2>
-<p>Let’s create a table of the top 5 most significant genes at 24h.</p>
-<div class="columns">
-<div class="column" style="width:50%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">library</span>(gt)</span>
+<p>Figures aren’t just plots; they can also be tables. The <code>gt</code> package uses a “grammar of tables” philosophy.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">library</span>(gt)</span>
 <span id="cb2-2"><a></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb2-3"><a></a></span>
-<span id="cb2-4"><a></a><span class="co"># Prepare data</span></span>
+<span id="cb2-4"><a></a><span class="co"># Prepare data: top 5 most significant genes at 24h</span></span>
 <span id="cb2-5"><a></a>top_genes_table <span class="ot">&lt;-</span> data<span class="sc">$</span>diff <span class="sc">%&gt;%</span></span>
 <span id="cb2-6"><a></a>  <span class="fu">filter</span>(sucrose_24h_pval <span class="sc">&lt;</span> <span class="fl">0.05</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb2-7"><a></a>  <span class="fu">arrange</span>(sucrose_24h_pval) <span class="sc">%&gt;%</span></span>
@@ -289,33 +356,33 @@ Deepak Tanwar
 <span id="cb2-19"><a></a>    <span class="at">sucrose_24h_pval =</span> <span class="st">"P-value"</span></span>
 <span id="cb2-20"><a></a>  ) <span class="sc">%&gt;%</span></span>
 <span id="cb2-21"><a></a>  <span class="fu">fmt_number</span>(</span>
-<span id="cb2-22"><a></a>    <span class="at">columns =</span> <span class="fu">vars</span>(sucrose_24h_lfc),</span>
+<span id="cb2-22"><a></a>    <span class="at">columns =</span> <span class="fu">c</span>(sucrose_24h_lfc),</span>
 <span id="cb2-23"><a></a>    <span class="at">decimals =</span> <span class="dv">2</span></span>
 <span id="cb2-24"><a></a>  ) <span class="sc">%&gt;%</span></span>
 <span id="cb2-25"><a></a>  <span class="fu">fmt_scientific</span>(</span>
-<span id="cb2-26"><a></a>    <span class="at">columns =</span> <span class="fu">vars</span>(sucrose_24h_pval),</span>
+<span id="cb2-26"><a></a>    <span class="at">columns =</span> <span class="fu">c</span>(sucrose_24h_pval),</span>
 <span id="cb2-27"><a></a>    <span class="at">decimals =</span> <span class="dv">2</span></span>
-<span id="cb2-28"><a></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div><div class="column" style="width:50%;">
-<div class="cell" data-layout-align="center">
+<span id="cb2-28"><a></a>  )</span>
+<span id="cb2-29"><a></a></span>
+<span id="cb2-30"><a></a>gt_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div id="pgdjhemzqb" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#pgdjhemzqb table {
+<div id="rqrasyxezd" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#rqrasyxezd table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#pgdjhemzqb thead, #pgdjhemzqb tbody, #pgdjhemzqb tfoot, #pgdjhemzqb tr, #pgdjhemzqb td, #pgdjhemzqb th {
+#rqrasyxezd thead, #rqrasyxezd tbody, #rqrasyxezd tfoot, #rqrasyxezd tr, #rqrasyxezd td, #rqrasyxezd th {
   border-style: none;
 }
 
-#pgdjhemzqb p {
+#rqrasyxezd p {
   margin: 0;
   padding: 0;
 }
 
-#pgdjhemzqb .gt_table {
+#rqrasyxezd .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -341,12 +408,12 @@ Deepak Tanwar
   border-left-color: #D3D3D3;
 }
 
-#pgdjhemzqb .gt_caption {
+#rqrasyxezd .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#pgdjhemzqb .gt_title {
+#rqrasyxezd .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -358,7 +425,7 @@ Deepak Tanwar
   border-bottom-width: 0;
 }
 
-#pgdjhemzqb .gt_subtitle {
+#rqrasyxezd .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -370,7 +437,7 @@ Deepak Tanwar
   border-top-width: 0;
 }
 
-#pgdjhemzqb .gt_heading {
+#rqrasyxezd .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -382,13 +449,13 @@ Deepak Tanwar
   border-right-color: #D3D3D3;
 }
 
-#pgdjhemzqb .gt_bottom_border {
+#rqrasyxezd .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#pgdjhemzqb .gt_col_headings {
+#rqrasyxezd .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -403,7 +470,7 @@ Deepak Tanwar
   border-right-color: #D3D3D3;
 }
 
-#pgdjhemzqb .gt_col_heading {
+#rqrasyxezd .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -423,7 +490,7 @@ Deepak Tanwar
   overflow-x: hidden;
 }
 
-#pgdjhemzqb .gt_column_spanner_outer {
+#rqrasyxezd .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -435,15 +502,15 @@ Deepak Tanwar
   padding-right: 4px;
 }
 
-#pgdjhemzqb .gt_column_spanner_outer:first-child {
+#rqrasyxezd .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#pgdjhemzqb .gt_column_spanner_outer:last-child {
+#rqrasyxezd .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#pgdjhemzqb .gt_column_spanner {
+#rqrasyxezd .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -455,11 +522,11 @@ Deepak Tanwar
   width: 100%;
 }
 
-#pgdjhemzqb .gt_spanner_row {
+#rqrasyxezd .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#pgdjhemzqb .gt_group_heading {
+#rqrasyxezd .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -485,7 +552,7 @@ Deepak Tanwar
   text-align: left;
 }
 
-#pgdjhemzqb .gt_empty_group_heading {
+#rqrasyxezd .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -500,15 +567,15 @@ Deepak Tanwar
   vertical-align: middle;
 }
 
-#pgdjhemzqb .gt_from_md > :first-child {
+#rqrasyxezd .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#pgdjhemzqb .gt_from_md > :last-child {
+#rqrasyxezd .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#pgdjhemzqb .gt_row {
+#rqrasyxezd .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -527,7 +594,7 @@ Deepak Tanwar
   overflow-x: hidden;
 }
 
-#pgdjhemzqb .gt_stub {
+#rqrasyxezd .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -540,7 +607,7 @@ Deepak Tanwar
   padding-right: 5px;
 }
 
-#pgdjhemzqb .gt_stub_row_group {
+#rqrasyxezd .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -554,15 +621,15 @@ Deepak Tanwar
   vertical-align: top;
 }
 
-#pgdjhemzqb .gt_row_group_first td {
+#rqrasyxezd .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#pgdjhemzqb .gt_row_group_first th {
+#rqrasyxezd .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#pgdjhemzqb .gt_summary_row {
+#rqrasyxezd .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -572,16 +639,16 @@ Deepak Tanwar
   padding-right: 5px;
 }
 
-#pgdjhemzqb .gt_first_summary_row {
+#rqrasyxezd .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#pgdjhemzqb .gt_first_summary_row.thick {
+#rqrasyxezd .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#pgdjhemzqb .gt_last_summary_row {
+#rqrasyxezd .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -591,7 +658,7 @@ Deepak Tanwar
   border-bottom-color: #D3D3D3;
 }
 
-#pgdjhemzqb .gt_grand_summary_row {
+#rqrasyxezd .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -601,7 +668,7 @@ Deepak Tanwar
   padding-right: 5px;
 }
 
-#pgdjhemzqb .gt_first_grand_summary_row {
+#rqrasyxezd .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -611,7 +678,7 @@ Deepak Tanwar
   border-top-color: #D3D3D3;
 }
 
-#pgdjhemzqb .gt_last_grand_summary_row_top {
+#rqrasyxezd .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -621,11 +688,11 @@ Deepak Tanwar
   border-bottom-color: #D3D3D3;
 }
 
-#pgdjhemzqb .gt_striped {
+#rqrasyxezd .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#pgdjhemzqb .gt_table_body {
+#rqrasyxezd .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -634,7 +701,7 @@ Deepak Tanwar
   border-bottom-color: #D3D3D3;
 }
 
-#pgdjhemzqb .gt_footnotes {
+#rqrasyxezd .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -648,7 +715,7 @@ Deepak Tanwar
   border-right-color: #D3D3D3;
 }
 
-#pgdjhemzqb .gt_footnote {
+#rqrasyxezd .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -657,7 +724,7 @@ Deepak Tanwar
   padding-right: 5px;
 }
 
-#pgdjhemzqb .gt_sourcenotes {
+#rqrasyxezd .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -671,7 +738,7 @@ Deepak Tanwar
   border-right-color: #D3D3D3;
 }
 
-#pgdjhemzqb .gt_sourcenote {
+#rqrasyxezd .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -679,72 +746,72 @@ Deepak Tanwar
   padding-right: 5px;
 }
 
-#pgdjhemzqb .gt_left {
+#rqrasyxezd .gt_left {
   text-align: left;
 }
 
-#pgdjhemzqb .gt_center {
+#rqrasyxezd .gt_center {
   text-align: center;
 }
 
-#pgdjhemzqb .gt_right {
+#rqrasyxezd .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#pgdjhemzqb .gt_font_normal {
+#rqrasyxezd .gt_font_normal {
   font-weight: normal;
 }
 
-#pgdjhemzqb .gt_font_bold {
+#rqrasyxezd .gt_font_bold {
   font-weight: bold;
 }
 
-#pgdjhemzqb .gt_font_italic {
+#rqrasyxezd .gt_font_italic {
   font-style: italic;
 }
 
-#pgdjhemzqb .gt_super {
+#rqrasyxezd .gt_super {
   font-size: 65%;
 }
 
-#pgdjhemzqb .gt_footnote_marks {
+#rqrasyxezd .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#pgdjhemzqb .gt_asterisk {
+#rqrasyxezd .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#pgdjhemzqb .gt_indent_1 {
+#rqrasyxezd .gt_indent_1 {
   text-indent: 5px;
 }
 
-#pgdjhemzqb .gt_indent_2 {
+#rqrasyxezd .gt_indent_2 {
   text-indent: 10px;
 }
 
-#pgdjhemzqb .gt_indent_3 {
+#rqrasyxezd .gt_indent_3 {
   text-indent: 15px;
 }
 
-#pgdjhemzqb .gt_indent_4 {
+#rqrasyxezd .gt_indent_4 {
   text-indent: 20px;
 }
 
-#pgdjhemzqb .gt_indent_5 {
+#rqrasyxezd .gt_indent_5 {
   text-indent: 25px;
 }
 
-#pgdjhemzqb .katex-display {
+#rqrasyxezd .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#pgdjhemzqb div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#rqrasyxezd div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -792,18 +859,15 @@ Deepak Tanwar
 </div>
 </div>
 </div>
-</div></div>
+<blockquote>
+<p><strong>See also</strong>: <a href="../qmd/export_cheatsheet.html">Export Cheatsheet</a> for complete format decision matrix and device comparison.</p>
+</blockquote>
 </section>
-<section id="composing-plots-and-tables" class="slide level2">
-<h2>Composing Plots and Tables</h2>
-<p><code>patchwork</code> is designed for <code>ggplot</code> objects, but it can compose with other elements (like <code>gt</code> tables) if they are converted to “grobs” (grid graphical objects).</p>
-</section>
-<section id="example-ggplot-gt" class="slide level2">
-<h2>Example: <code>ggplot</code> + <code>gt</code></h2>
-<p>Let’s combine a scatter plot with our table into a single figure.</p>
-<div class="columns">
-<div class="column" style="width:50%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a><span class="fu">library</span>(patchwork)</span>
+<section id="composing-plots-and-tables-with-patchwork" class="slide level2">
+<h2>Composing Plots and Tables with <code>patchwork</code></h2>
+<p><code>patchwork</code> composes <code>ggplot</code> objects. For <code>gt</code> tables, convert to grob first:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a><span class="fu">library</span>(patchwork)</span>
 <span id="cb3-2"><a></a></span>
 <span id="cb3-3"><a></a><span class="co"># Create a ggplot</span></span>
 <span id="cb3-4"><a></a>p_scatter <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(data<span class="sc">$</span>diff, <span class="fu">aes</span>(<span class="at">x =</span> sucrose_24h_lfc, <span class="at">y =</span> <span class="sc">-</span><span class="fu">log10</span>(sucrose_24h_pval))) <span class="sc">+</span></span>
@@ -811,23 +875,106 @@ Deepak Tanwar
 <span id="cb3-6"><a></a>  <span class="fu">theme_publication</span>() <span class="sc">+</span></span>
 <span id="cb3-7"><a></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Volcano Plot 24h"</span>)</span>
 <span id="cb3-8"><a></a></span>
-<span id="cb3-9"><a></a><span class="co"># Combine with patchwork</span></span>
-<span id="cb3-10"><a></a>p_scatter <span class="sc">/</span> table_grob</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div><div class="column" style="width:50%;">
-<div class="cell" data-layout-align="center">
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="slide_block_5_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center" width="3000"></p>
-</figure>
+<span id="cb3-9"><a></a><span class="co"># Convert gt table to grob</span></span>
+<span id="cb3-10"><a></a>table_grob <span class="ot">&lt;-</span> gt<span class="sc">::</span><span class="fu">as_gtable</span>(gt_table)</span>
+<span id="cb3-11"><a></a></span>
+<span id="cb3-12"><a></a><span class="co"># Combine with patchwork</span></span>
+<span id="cb3-13"><a></a>p_scatter <span class="sc">/</span> table_grob</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+
 </div>
-</div>
-</div>
-</div></div>
+<img data-src="slide_block_5_files/figure-revealjs/unnamed-chunk-4-1.png" width="960" class="r-stretch"><blockquote>
+<p><strong>Operators</strong>: <code>+</code> (side by side), <code>/</code> (stacked), <code>|</code> (side by side), <code>plot_layout()</code> for complex arrangements.</p>
+</blockquote>
+</section>
+<section id="export-for-publication-quick-reference" class="slide level2">
+<h2>Export for Publication: Quick Reference</h2>
+<p><strong>Complete details</strong>: <a href="../qmd/export_cheatsheet.html">Export Cheatsheet</a></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Format</th>
+<th>Type</th>
+<th>Best For</th>
+<th>Device</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>PDF</strong></td>
+<td>Vector</td>
+<td>Print journals (preferred)</td>
+<td><code>cairo_pdf</code></td>
+</tr>
+<tr class="even">
+<td><strong>SVG</strong></td>
+<td>Vector</td>
+<td>Web, editing in Illustrator</td>
+<td><code>svglite::svglite</code></td>
+</tr>
+<tr class="odd">
+<td><strong>PNG</strong></td>
+<td>Raster</td>
+<td>Web, presentations</td>
+<td><code>ragg::agg_png</code></td>
+</tr>
+<tr class="even">
+<td><strong>TIFF</strong></td>
+<td>Raster</td>
+<td>Print (if vector rejected)</td>
+<td><code>ragg::agg_tiff</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="key-rules">Key Rules</h3>
+<ol type="1">
+<li><strong>Vector (PDF) preferred</strong> for publications — infinite resolution</li>
+<li><strong>300 DPI minimum</strong> for raster (PNG, TIFF)</li>
+<li><strong>Dimensions in mm/cm/in</strong> — not pixels — for print</li>
+<li><strong>Font embedding</strong> requires <code>cairo_pdf</code> (not default <code>pdf()</code>)</li>
+<li><strong>Safe fonts</strong>: Arial, Helvetica, Times New Roman only</li>
+</ol>
+<h3 id="ggsave-template"><code>ggsave()</code> Template</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a><span class="fu">ggsave</span>(</span>
+<span id="cb4-2"><a></a>  <span class="st">"figure.pdf"</span>,</span>
+<span id="cb4-3"><a></a>  <span class="at">plot =</span> <span class="fu">last_plot</span>(),</span>
+<span id="cb4-4"><a></a>  <span class="at">width =</span> <span class="dv">180</span>, <span class="at">height =</span> <span class="dv">120</span>,  <span class="co"># mm (standard column width)</span></span>
+<span id="cb4-5"><a></a>  <span class="at">units =</span> <span class="st">"mm"</span>,</span>
+<span id="cb4-6"><a></a>  <span class="at">dpi =</span> <span class="dv">300</span>,</span>
+<span id="cb4-7"><a></a>  <span class="at">device =</span> cairo_pdf,</span>
+<span id="cb4-8"><a></a>  <span class="at">bg =</span> <span class="st">"white"</span></span>
+<span id="cb4-9"><a></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="font-embedding-critical-for-publication" class="slide level2">
+<h2>Font Embedding: Critical for Publication</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a><span class="co"># ❌ Default pdf() — fonts often missing on publisher systems</span></span>
+<span id="cb5-2"><a></a><span class="fu">ggsave</span>(<span class="st">"fig.pdf"</span>, <span class="at">device =</span> pdf)</span>
+<span id="cb5-3"><a></a></span>
+<span id="cb5-4"><a></a><span class="co"># ✅ cairo_pdf — embeds fonts (Linux/macOS)</span></span>
+<span id="cb5-5"><a></a><span class="fu">ggsave</span>(<span class="st">"fig.pdf"</span>, <span class="at">device =</span> cairo_pdf)</span>
+<span id="cb5-6"><a></a></span>
+<span id="cb5-7"><a></a><span class="co"># ✅ ragg — modern, cross-platform</span></span>
+<span id="cb5-8"><a></a><span class="fu">ggsave</span>(<span class="st">"fig.pdf"</span>, <span class="at">device =</span> ragg<span class="sc">::</span>agg_pdf)</span>
+<span id="cb5-9"><a></a></span>
+<span id="cb5-10"><a></a><span class="co"># ✅ Windows explicit</span></span>
+<span id="cb5-11"><a></a><span class="fu">ggsave</span>(<span class="st">"fig.pdf"</span>, <span class="at">device =</span> grDevices<span class="sc">::</span>cairo_pdf)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<blockquote>
+<p><strong>Never use Calibri, Roboto, or custom fonts</strong> — they won’t embed/render on publisher systems.</p>
+</blockquote>
 </section>
 <section id="lets-practice" class="slide level2">
 <h2>Let’s Practice!</h2>
-<p>Now, let’s apply these concepts in the exercise for Block 5.</p>
+<p>Apply these concepts in <strong>Exercise Block 5</strong>.</p>
+</section>
+<section id="key-takeaways" class="slide level2">
+<h2>Key Takeaways</h2>
+<ol type="1">
+<li><strong>Reusable theme function</strong> = consistent styling across all figures</li>
+<li><strong><code>gt</code> package</strong> = grammar of tables for publication-ready tables</li>
+<li><strong><code>patchwork</code></strong> = compose plots + tables into multi-panel figures</li>
+<li><strong>Vector PDF via <code>cairo_pdf</code></strong> = gold standard for journal submission</li>
+<li><strong>Font embedding</strong> requires <code>cairo_pdf</code> or <code>ragg::agg_pdf</code></li>
+<li><strong>Export Cheatsheet</strong> has complete format matrix and journal presets</li>
+</ol>
 
 
 </section>

@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.8.27">
 
   <meta name="author" content="Deepak Tanwar">
-  <title>Publication-Ready Figure Generation in R – Block 7</title>
+  <title>Publication-Ready Figure Generation in R – Block 7: Advanced Topics &amp; Capstone</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -193,7 +193,7 @@
     <div class="slides">
 
 <section id="title-slide" data-background-opacity="0.8" data-background-size="contain" class="quarto-title-block center">
-  <h1 class="title">Block 7</h1>
+  <h1 class="title">Block 7: Advanced Topics &amp; Capstone</h1>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -204,132 +204,388 @@ Deepak Tanwar
 </div>
 
 </section>
+<section id="learning-objectives" class="slide level2">
+<h2>Learning Objectives</h2>
+<aside class="notes">
+<p>Use the guided session to prepare individual panels. At 16:15 switch to assembly and export. At 16:50 ask pairs to review one figure against the rubric.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<p>Upon completing this block, you will be able to:</p>
+<ul>
+<li><strong>Create</strong> complex heatmaps with <code>ComplexHeatmap</code> (Bioconductor)</li>
+<li><strong>Combine</strong> plots from different graphics systems using <code>grid</code> graphics</li>
+<li><strong>Build</strong> interactive visualizations with <code>plotly</code> for exploration</li>
+<li><strong>Animate</strong> data with <code>gganimate</code> for dynamic storytelling</li>
+<li><strong>Apply</strong> reproducibility best practices (renv, git, script organization)</li>
+<li><strong>Synthesize</strong> all course skills in a capstone publication figure</li>
+</ul>
+</section>
 <section id="recap-of-block-6" class="slide level2">
 <h2>Recap of Block 6</h2>
 <ul>
-<li class="fragment"><strong><code>ComplexHeatmap</code></strong>: We learned how to create and annotate complex heatmaps to visualize large data matrices effectively.</li>
-<li class="fragment"><strong>Customization</strong>: We explored how to customize heatmaps with annotations and colors to reveal patterns in the data.</li>
-<li class="fragment"><strong>Cross-System Composition</strong>: We discussed the need for the <code>grid</code> graphics system to combine plots from different systems like <code>ComplexHeatmap</code> and <code>ggplot2</code>.</li>
+<li class="fragment"><strong>patchwork</strong>: Combine <code>ggplot</code> objects with <code>+</code>, <code>/</code>, <code>|</code>, <code>plot_layout()</code></li>
+</ul>
+<ul>
+<li class="fragment"><strong>Annotations</strong>: <code>plot_annotation()</code> for titles, tags (A, B, C), themes</li>
+</ul>
+<ul>
+<li class="fragment"><strong>Mixed content</strong>: <code>wrap_elements()</code> for tables, images, text; <code>inset_element()</code> for insets</li>
 </ul>
 </section>
-<section id="finalizing-figures-for-publication" class="slide level2">
-<h2>Finalizing Figures for Publication</h2>
-<p>You’ve created a beautiful plot. Now, how do you get it into your manuscript correctly?</p>
+<section id="advanced-heatmaps-with-complexheatmap" class="slide level2">
+<h2>Advanced Heatmaps with <code>ComplexHeatmap</code></h2>
+<p><code>ComplexHeatmap</code> (Bioconductor) is the gold standard for genomic heatmaps:</p>
 <ul>
-<li><strong>Vector vs.&nbsp;Raster Formats</strong>:
+<li><strong>Rich annotations</strong>: Row/column annotations with custom graphics</li>
+<li><strong>Splitting</strong>: Split by clusters, categories, or custom functions</li>
+<li><strong>Multiple heatmaps</strong>: <code>ht_list</code> for side-by-side heatmaps with shared legends</li>
+<li><strong>OncoPrint</strong>: Mutation landscape visualization</li>
+</ul>
+<blockquote>
+<p><strong>Note</strong>: Requires Bioconductor installation — not on CRAN.</p>
+</blockquote>
+</section>
+<section id="annotated-heatmap-example" class="slide level2">
+<h2>Annotated Heatmap Example</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="fu">library</span>(ComplexHeatmap)</span>
+<span id="cb1-2"><a></a><span class="fu">library</span>(circlize)</span>
+<span id="cb1-3"><a></a></span>
+<span id="cb1-4"><a></a><span class="co"># Prepare data</span></span>
+<span id="cb1-5"><a></a>mat <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(data<span class="sc">$</span>counts)</span>
+<span id="cb1-6"><a></a>mat_scaled <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">scale</span>(<span class="fu">t</span>(mat)))</span>
+<span id="cb1-7"><a></a>gene_vars <span class="ot">&lt;-</span> <span class="fu">apply</span>(mat, <span class="dv">1</span>, var, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-8"><a></a>top_genes <span class="ot">&lt;-</span> <span class="fu">names</span>(<span class="fu">sort</span>(gene_vars, <span class="at">decreasing =</span> <span class="cn">TRUE</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>])</span>
+<span id="cb1-9"><a></a>mat_top <span class="ot">&lt;-</span> mat_scaled[top_genes, ]</span>
+<span id="cb1-10"><a></a></span>
+<span id="cb1-11"><a></a><span class="co"># Column annotation</span></span>
+<span id="cb1-12"><a></a>col_anno <span class="ot">&lt;-</span> <span class="fu">HeatmapAnnotation</span>(</span>
+<span id="cb1-13"><a></a>  <span class="at">compound =</span> data<span class="sc">$</span>anno<span class="sc">$</span>compound,</span>
+<span id="cb1-14"><a></a>  <span class="at">time =</span> data<span class="sc">$</span>anno<span class="sc">$</span>time,</span>
+<span id="cb1-15"><a></a>  <span class="at">col =</span> <span class="fu">list</span>(</span>
+<span id="cb1-16"><a></a>    <span class="at">compound =</span> <span class="fu">c</span>(<span class="st">"none"</span> <span class="ot">=</span> <span class="st">"steelblue"</span>, <span class="st">"sucrose"</span> <span class="ot">=</span> <span class="st">"tomato"</span>),</span>
+<span id="cb1-17"><a></a>    <span class="at">time =</span> <span class="fu">c</span>(<span class="st">"3 hour"</span> <span class="ot">=</span> <span class="st">"lightgrey"</span>, <span class="st">"24 hour"</span> <span class="ot">=</span> <span class="st">"darkgrey"</span>)</span>
+<span id="cb1-18"><a></a>  ),</span>
+<span id="cb1-19"><a></a>  <span class="at">annotation_legend_param =</span> <span class="fu">list</span>(</span>
+<span id="cb1-20"><a></a>    <span class="at">compound =</span> <span class="fu">list</span>(<span class="at">title =</span> <span class="st">"Compound"</span>),</span>
+<span id="cb1-21"><a></a>    <span class="at">time =</span> <span class="fu">list</span>(<span class="at">title =</span> <span class="st">"Time"</span>)</span>
+<span id="cb1-22"><a></a>  )</span>
+<span id="cb1-23"><a></a>)</span>
+<span id="cb1-24"><a></a></span>
+<span id="cb1-25"><a></a><span class="co"># Row annotation: LFC values</span></span>
+<span id="cb1-26"><a></a>lfc_data <span class="ot">&lt;-</span> data<span class="sc">$</span>diff[top_genes, <span class="fu">c</span>(<span class="st">"sucrose_3h_lfc"</span>, <span class="st">"sucrose_24h_lfc"</span>)]</span>
+<span id="cb1-27"><a></a><span class="fu">rownames</span>(lfc_data) <span class="ot">&lt;-</span> top_genes</span>
+<span id="cb1-28"><a></a></span>
+<span id="cb1-29"><a></a>row_anno <span class="ot">&lt;-</span> <span class="fu">rowAnnotation</span>(</span>
+<span id="cb1-30"><a></a>  <span class="st">"3h LFC"</span> <span class="ot">=</span> <span class="fu">anno_barplot</span>(lfc_data[, <span class="dv">1</span>], <span class="at">gp =</span> <span class="fu">gpar</span>(<span class="at">fill =</span> <span class="st">"tomato"</span>)),</span>
+<span id="cb1-31"><a></a>  <span class="st">"24h LFC"</span> <span class="ot">=</span> <span class="fu">anno_barplot</span>(lfc_data[, <span class="dv">2</span>], <span class="at">gp =</span> <span class="fu">gpar</span>(<span class="at">fill =</span> <span class="st">"steelblue"</span>)),</span>
+<span id="cb1-32"><a></a>  <span class="at">width =</span> <span class="fu">unit</span>(<span class="dv">4</span>, <span class="st">"cm"</span>)</span>
+<span id="cb1-33"><a></a>)</span>
+<span id="cb1-34"><a></a></span>
+<span id="cb1-35"><a></a><span class="co"># Draw heatmap</span></span>
+<span id="cb1-36"><a></a><span class="fu">Heatmap</span>(mat_top,</span>
+<span id="cb1-37"><a></a>  <span class="at">name =</span> <span class="st">"Z-Score"</span>,</span>
+<span id="cb1-38"><a></a>  <span class="at">top_annotation =</span> col_anno,</span>
+<span id="cb1-39"><a></a>  <span class="at">right_annotation =</span> row_anno,</span>
+<span id="cb1-40"><a></a>  <span class="at">show_row_names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb1-41"><a></a>  <span class="at">column_title =</span> <span class="st">"Top 50 Variable Genes"</span></span>
+<span id="cb1-42"><a></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="cross-system-composition-grid-graphics" class="slide level2">
+<h2>Cross-System Composition: <code>grid</code> Graphics</h2>
+<p><code>patchwork</code> only works with <code>ggplot</code>. For <code>ComplexHeatmap</code>, <code>base</code> graphics, or mixed systems → use <strong><code>grid</code></strong>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">library</span>(grid)</span>
+<span id="cb2-2"><a></a></span>
+<span id="cb2-3"><a></a><span class="co"># 1. Draw ComplexHeatmap and capture as grob</span></span>
+<span id="cb2-4"><a></a>ht <span class="ot">&lt;-</span> <span class="fu">Heatmap</span>(mat_top, <span class="at">name =</span> <span class="st">"Z-Score"</span>, <span class="at">top_annotation =</span> col_anno)</span>
+<span id="cb2-5"><a></a>ht_grob <span class="ot">&lt;-</span> <span class="fu">grid.grabExpr</span>(<span class="fu">draw</span>(ht))</span>
+<span id="cb2-6"><a></a></span>
+<span id="cb2-7"><a></a><span class="co"># 2. Create ggplot</span></span>
+<span id="cb2-8"><a></a>p_scatter <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(data<span class="sc">$</span>diff, <span class="fu">aes</span>(sucrose_3h_lfc, sucrose_24h_lfc)) <span class="sc">+</span></span>
+<span id="cb2-9"><a></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span> <span class="fu">theme_minimal</span>()</span>
+<span id="cb2-10"><a></a></span>
+<span id="cb2-11"><a></a><span class="co"># 3. Combine on grid canvas</span></span>
+<span id="cb2-12"><a></a><span class="fu">grid.newpage</span>()</span>
+<span id="cb2-13"><a></a><span class="fu">pushViewport</span>(<span class="fu">viewport</span>(<span class="at">layout =</span> <span class="fu">grid.layout</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="at">widths =</span> <span class="fu">unit</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">1.5</span>), <span class="st">"null"</span>))))</span>
+<span id="cb2-14"><a></a></span>
+<span id="cb2-15"><a></a><span class="co"># Left: ggplot</span></span>
+<span id="cb2-16"><a></a><span class="fu">pushViewport</span>(<span class="fu">viewport</span>(<span class="at">layout.pos.col =</span> <span class="dv">1</span>))</span>
+<span id="cb2-17"><a></a><span class="fu">print</span>(p_scatter, <span class="at">newpage =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-18"><a></a><span class="fu">popViewport</span>()</span>
+<span id="cb2-19"><a></a></span>
+<span id="cb2-20"><a></a><span class="co"># Right: ComplexHeatmap</span></span>
+<span id="cb2-21"><a></a><span class="fu">pushViewport</span>(<span class="fu">viewport</span>(<span class="at">layout.pos.col =</span> <span class="dv">2</span>))</span>
+<span id="cb2-22"><a></a><span class="fu">grid.draw</span>(ht_grob)</span>
+<span id="cb2-23"><a></a><span class="fu">popViewport</span>()</span>
+<span id="cb2-24"><a></a></span>
+<span id="cb2-25"><a></a><span class="fu">popViewport</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="interactive-exploration-with-plotly" class="slide level2">
+<h2>Interactive Exploration with <code>plotly</code></h2>
+<p>For exploration (not publication), <code>plotly</code> adds interactivity:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a><span class="fu">library</span>(plotly)</span>
+<span id="cb3-2"><a></a></span>
+<span id="cb3-3"><a></a>p <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(data<span class="sc">$</span>diff, <span class="fu">aes</span>(sucrose_3h_lfc, sucrose_24h_lfc,</span>
+<span id="cb3-4"><a></a>                           <span class="at">text =</span> <span class="fu">paste</span>(<span class="st">"Gene:"</span>, Gene_ID),</span>
+<span id="cb3-5"><a></a>                           <span class="at">color =</span> sucrose_24h_pval <span class="sc">&lt;</span> <span class="fl">0.05</span>)) <span class="sc">+</span></span>
+<span id="cb3-6"><a></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span> <span class="fu">theme_minimal</span>()</span>
+<span id="cb3-7"><a></a></span>
+<span id="cb3-8"><a></a><span class="fu">ggplotly</span>(p, <span class="at">tooltip =</span> <span class="st">"text"</span>)</span>
+<span id="cb3-9"><a></a></span>
+<span id="cb3-10"><a></a><span class="co"># Customize</span></span>
+<span id="cb3-11"><a></a><span class="fu">ggplotly</span>(p, <span class="at">tooltip =</span> <span class="fu">c</span>(<span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"text"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb3-12"><a></a>  <span class="fu">layout</span>(<span class="at">showlegend =</span> <span class="cn">FALSE</span>, <span class="at">hovermode =</span> <span class="st">"closest"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>Use cases</strong>: Exploratory analysis, Shiny apps, HTML reports <strong>Not for</strong>: Journal submissions (static only)</p>
+</section>
+<section id="animated-visualizations-with-gganimate" class="slide level2">
+<h2>Animated Visualizations with <code>gganimate</code></h2>
+<p>Show temporal dynamics or transitions:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a><span class="fu">library</span>(gganimate)</span>
+<span id="cb4-2"><a></a></span>
+<span id="cb4-3"><a></a><span class="co"># Animate expression changes over time</span></span>
+<span id="cb4-4"><a></a>plot_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb4-5"><a></a>  <span class="at">expression =</span> <span class="fu">as.numeric</span>(data<span class="sc">$</span>counts[top_genes[<span class="dv">1</span>], ]),</span>
+<span id="cb4-6"><a></a>  <span class="at">compound =</span> data<span class="sc">$</span>anno<span class="sc">$</span>compound,</span>
+<span id="cb4-7"><a></a>  <span class="at">time =</span> data<span class="sc">$</span>anno<span class="sc">$</span>time</span>
+<span id="cb4-8"><a></a>)</span>
+<span id="cb4-9"><a></a></span>
+<span id="cb4-10"><a></a>p <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(plot_data, <span class="fu">aes</span>(<span class="at">x =</span> compound, <span class="at">y =</span> expression, <span class="at">fill =</span> time)) <span class="sc">+</span></span>
+<span id="cb4-11"><a></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span></span>
+<span id="cb4-12"><a></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb4-13"><a></a>  <span class="fu">transition_states</span>(time, <span class="at">transition_length =</span> <span class="dv">2</span>, <span class="at">state_length =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb4-14"><a></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Time: {closest_state}"</span>)</span>
+<span id="cb4-15"><a></a></span>
+<span id="cb4-16"><a></a><span class="fu">animate</span>(p, <span class="at">nframes =</span> <span class="dv">30</span>, <span class="at">fps =</span> <span class="dv">10</span>, <span class="at">width =</span> <span class="dv">600</span>, <span class="at">height =</span> <span class="dv">400</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>Export</strong>: <code>anim_save("animation.gif")</code> or <code>animate(..., renderer = av_renderer())</code> for MP4</p>
+</section>
+<section id="reproducibility-the-foundation-of-science" class="slide level2">
+<h2>Reproducibility: The Foundation of Science</h2>
+<blockquote>
+<p>“A figure is only as good as the code that produced it.”</p>
+</blockquote>
+<h3 id="script-organization">1. Script Organization</h3>
+<pre><code>project/
+├── R/
+│   ├── 01_load_data.R
+│   ├── 02_clean_data.R
+│   ├── 03_analysis.R
+│   └── 04_figures.R
+├── data/
+│   └── tomato.rds
+├── figures/
+│   ├── Figure1.pdf
+│   └── Figure2.tiff
+├── renv.lock
+└── publication_ready_figs_R.Rproj</code></pre>
 <ul>
-<li><strong>Vector (PDF, SVG, EPS)</strong>: Infinitely scalable. Lines and text are stored as mathematical equations. <strong>This is the preferred format for most journals.</strong></li>
-<li><strong>Raster (PNG, TIFF, JPG)</strong>: Pixel-based. Can become blurry when resized. Necessary for images with complex color gradients like photos.</li>
-</ul></li>
+<li><strong>Separate</strong> data loading, cleaning, analysis, and figure generation</li>
+<li><strong>Comments</strong> explain <em>why</em>, not <em>what</em></li>
+<li><strong>Functions</strong> for repeated operations</li>
+</ul>
+<h3 id="environment-management-with-renv">2. Environment Management with <code>renv</code></h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a><span class="co"># Initialize (once)</span></span>
+<span id="cb6-2"><a></a>renv<span class="sc">::</span><span class="fu">init</span>()</span>
+<span id="cb6-3"><a></a></span>
+<span id="cb6-4"><a></a><span class="co"># Install packages (records in renv.lock)</span></span>
+<span id="cb6-5"><a></a>renv<span class="sc">::</span><span class="fu">install</span>(<span class="st">"ggplot2"</span>)</span>
+<span id="cb6-6"><a></a>renv<span class="sc">::</span><span class="fu">install</span>(<span class="st">"patchwork"</span>)</span>
+<span id="cb6-7"><a></a></span>
+<span id="cb6-8"><a></a><span class="co"># Snapshot (save exact versions)</span></span>
+<span id="cb6-9"><a></a>renv<span class="sc">::</span><span class="fu">snapshot</span>()</span>
+<span id="cb6-10"><a></a></span>
+<span id="cb6-11"><a></a><span class="co"># Restore (on new machine/CI)</span></span>
+<span id="cb6-12"><a></a>renv<span class="sc">::</span><span class="fu">restore</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<h3 id="version-control-with-git">3. Version Control with <code>git</code></h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a></a><span class="fu">git</span> init</span>
+<span id="cb7-2"><a></a><span class="fu">git</span> add .</span>
+<span id="cb7-3"><a></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Initial commit: data, analysis, figures"</span></span>
+<span id="cb7-4"><a></a></span>
+<span id="cb7-5"><a></a><span class="co"># Branching for experiments</span></span>
+<span id="cb7-6"><a></a><span class="fu">git</span> checkout <span class="at">-b</span> try-new-palette</span>
+<span id="cb7-7"><a></a><span class="co"># ... make changes ...</span></span>
+<span id="cb7-8"><a></a><span class="fu">git</span> commit <span class="at">-am</span> <span class="st">"Try viridis palette"</span></span>
+<span id="cb7-9"><a></a><span class="fu">git</span> checkout main</span>
+<span id="cb7-10"><a></a><span class="fu">git</span> merge try-new-palette</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="capstone-publication-ready-multi-panel-figure" class="slide level2">
+<h2>Capstone: Publication-Ready Multi-Panel Figure</h2>
+<p>Combine everything: heatmap, volcano, boxplot, table → single figure.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb8-2"><a></a><span class="fu">library</span>(patchwork)</span>
+<span id="cb8-3"><a></a><span class="fu">library</span>(gt)</span>
+<span id="cb8-4"><a></a><span class="fu">library</span>(ComplexHeatmap)</span>
+<span id="cb8-5"><a></a><span class="fu">library</span>(grid)</span>
+<span id="cb8-6"><a></a></span>
+<span id="cb8-7"><a></a><span class="co"># 1. Component A: Heatmap (ComplexHeatmap)</span></span>
+<span id="cb8-8"><a></a>ht <span class="ot">&lt;-</span> <span class="fu">Heatmap</span>(mat_top, <span class="at">name =</span> <span class="st">"Z-Score"</span>, <span class="at">top_annotation =</span> col_anno)</span>
+<span id="cb8-9"><a></a>ht_grob <span class="ot">&lt;-</span> <span class="fu">grid.grabExpr</span>(<span class="fu">draw</span>(ht))</span>
+<span id="cb8-10"><a></a></span>
+<span id="cb8-11"><a></a><span class="co"># 2. Component B: Volcano plot (ggplot)</span></span>
+<span id="cb8-12"><a></a>p_volcano <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(data<span class="sc">$</span>diff, <span class="fu">aes</span>(sucrose_24h_lfc, <span class="sc">-</span><span class="fu">log10</span>(sucrose_24h_pval))) <span class="sc">+</span></span>
+<span id="cb8-13"><a></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> significant), <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb8-14"><a></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"grey"</span>, <span class="st">"red"</span>)) <span class="sc">+</span></span>
+<span id="cb8-15"><a></a>  <span class="fu">theme_publication</span>() <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Volcano (24h)"</span>)</span>
+<span id="cb8-16"><a></a></span>
+<span id="cb8-17"><a></a><span class="co"># 3. Component C: Boxplot (ggplot)</span></span>
+<span id="cb8-18"><a></a>p_box <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(gene_data, <span class="fu">aes</span>(compound, expr, <span class="at">fill =</span> time)) <span class="sc">+</span></span>
+<span id="cb8-19"><a></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span> <span class="fu">theme_publication</span>() <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Top DE Gene"</span>)</span>
+<span id="cb8-20"><a></a></span>
+<span id="cb8-21"><a></a><span class="co"># 4. Component D: Table (gt)</span></span>
+<span id="cb8-22"><a></a>gt_table <span class="ot">&lt;-</span> <span class="fu">gt</span>(top_genes_table) <span class="sc">%&gt;%</span> ...</span>
+<span id="cb8-23"><a></a>table_grob <span class="ot">&lt;-</span> gt<span class="sc">::</span><span class="fu">as_gtable</span>(gt_table)</span>
+<span id="cb8-24"><a></a></span>
+<span id="cb8-25"><a></a><span class="co"># 5. Assemble with grid (mixed systems)</span></span>
+<span id="cb8-26"><a></a><span class="fu">grid.newpage</span>()</span>
+<span id="cb8-27"><a></a><span class="fu">pushViewport</span>(<span class="fu">viewport</span>(<span class="at">layout =</span> <span class="fu">grid.layout</span>(<span class="dv">2</span>, <span class="dv">2</span>)))</span>
+<span id="cb8-28"><a></a><span class="fu">pushViewport</span>(<span class="fu">viewport</span>(<span class="at">layout.pos.row =</span> <span class="dv">1</span>, <span class="at">layout.pos.col =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>))</span>
+<span id="cb8-29"><a></a><span class="fu">grid.draw</span>(ht_grob); <span class="fu">popViewport</span>()</span>
+<span id="cb8-30"><a></a><span class="fu">pushViewport</span>(<span class="fu">viewport</span>(<span class="at">layout.pos.row =</span> <span class="dv">2</span>, <span class="at">layout.pos.col =</span> <span class="dv">1</span>))</span>
+<span id="cb8-31"><a></a><span class="fu">print</span>(p_volcano, <span class="at">newpage =</span> <span class="cn">FALSE</span>); <span class="fu">popViewport</span>()</span>
+<span id="cb8-32"><a></a><span class="fu">pushViewport</span>(<span class="fu">viewport</span>(<span class="at">layout.pos.row =</span> <span class="dv">2</span>, <span class="at">layout.pos.col =</span> <span class="dv">2</span>))</span>
+<span id="cb8-33"><a></a><span class="fu">print</span>(p_box, <span class="at">newpage =</span> <span class="cn">FALSE</span>); <span class="fu">popViewport</span>()</span>
+<span id="cb8-34"><a></a></span>
+<span id="cb8-35"><a></a><span class="co"># 6. Export</span></span>
+<span id="cb8-36"><a></a><span class="fu">ggsave</span>(<span class="st">"capstone.pdf"</span>, <span class="at">device =</span> cairo_pdf, <span class="at">width =</span> <span class="dv">180</span>, <span class="at">height =</span> <span class="dv">160</span>, <span class="at">units =</span> <span class="st">"mm"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="lets-practice" class="slide level2">
+<h2>Let’s Practice!</h2>
+<p>Apply all course skills in <strong>Exercise Block 7 (Capstone)</strong>.</p>
+</section>
+<section id="course-summary-what-weve-learned" class="slide level2">
+<h2>Course Summary: What We’ve Learned</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 29%">
+<col style="width: 25%">
+<col style="width: 44%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Module</th>
+<th>Topic</th>
+<th>Key Skills</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>1</strong></td>
+<td>Visualization Principles</td>
+<td>Data-ink ratio, chart selection, perception</td>
+</tr>
+<tr class="even">
+<td><strong>2</strong></td>
+<td>Base R Graphics</td>
+<td><code>plot()</code>, <code>barplot()</code>, <code>hist()</code>, customization</td>
+</tr>
+<tr class="odd">
+<td><strong>3</strong></td>
+<td>ggplot2 Fundamentals</td>
+<td>Grammar of Graphics, geoms, facets, scales, themes</td>
+</tr>
+<tr class="even">
+<td><strong>4a</strong></td>
+<td>Themes &amp; Statistical Annotations</td>
+<td>Custom themes, <code>geom_smooth()</code>, <code>ggpubr</code> stats</td>
+</tr>
+<tr class="odd">
+<td><strong>4b</strong></td>
+<td>Color Theory &amp; Accessibility</td>
+<td>Viridis, Okabe-Ito, CVD testing, grayscale check</td>
+</tr>
+<tr class="even">
+<td><strong>5</strong></td>
+<td>Publication Standards &amp; Export</td>
+<td><code>gt</code> tables, <code>patchwork</code>, <code>cairo_pdf</code>, font embedding</td>
+</tr>
+<tr class="odd">
+<td><strong>6</strong></td>
+<td>Multi-panel with patchwork</td>
+<td>Layouts, design strings, guides, insets, mixed content</td>
+</tr>
+<tr class="even">
+<td><strong>7</strong></td>
+<td>Advanced Topics</td>
+<td>ComplexHeatmap, grid, plotly, gganimate, reproducibility</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="resources-for-continued-learning" class="slide level2">
+<h2>Resources for Continued Learning</h2>
+<ul>
+<li><strong>Books</strong>: <em>R for Data Science</em> (Wickham), <em>ggplot2: Elegant Graphics</em> (Wickham)</li>
+<li><strong>Cheat Sheets</strong>: <a href="../qmd/ggplot2_cheatsheet.html">ggplot2</a>, <a href="../qmd/patchwork_cheatsheet.html">patchwork</a>, <a href="../qmd/export_cheatsheet.html">Export</a></li>
+<li><strong>Rubric</strong>: <a href="../qmd/final_project_rubric.html">Final Project Rubric</a></li>
+<li><strong>Packages</strong>: <code>ggplot2</code>, <code>patchwork</code>, <code>gt</code>, <code>ComplexHeatmap</code>, <code>plotly</code>, <code>gganimate</code>, <code>renv</code></li>
+<li><strong>Communities</strong>: RStudio Community, Stack Overflow, #rstats on Twitter/Bluesky</li>
 </ul>
 </section>
-<section id="finalizing-figures-for-publication-1" class="slide level2">
-<h2>Finalizing Figures for Publication</h2>
-<ul>
-<li><strong>Resolution (DPI)</strong>: For raster images, journals typically require <strong>300 DPI</strong> for color/grayscale and <strong>600-1200 DPI</strong> for line art.</li>
-</ul>
+<section id="thank-you" class="slide level2">
+<h2>Thank You!</h2>
+<p><strong>Questions?</strong></p>
+<p><strong>Course materials</strong>: https://github.com/DQBM-CCCZ/publication_ready_figs_R</p>
+<p><strong>Contact</strong>: Deepak Tanwar</p>
 </section>
-<section id="mastering-ggsave" class="slide level2">
-<h2>Mastering <code>ggsave()</code></h2>
-<p><code>ggsave()</code> is your best friend for exporting <code>ggplot2</code> plots.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a>my_ggplot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(mtcars, <span class="fu">aes</span>(wt, mpg)) <span class="sc">+</span> <span class="fu">geom_point</span>()</span>
-<span id="cb1-2"><a></a></span>
-<span id="cb1-3"><a></a><span class="co"># Save as a PDF (vector)</span></span>
-<span id="cb1-4"><a></a><span class="fu">ggsave</span>(<span class="st">"my_plot.pdf"</span>, <span class="at">plot =</span> my_ggplot, <span class="at">width =</span> <span class="dv">180</span>, <span class="at">height =</span> <span class="dv">100</span>, <span class="at">units =</span> <span class="st">"mm"</span>)</span>
-<span id="cb1-5"><a></a></span>
-<span id="cb1-6"><a></a><span class="co"># Save as a high-resolution TIFF (raster)</span></span>
-<span id="cb1-7"><a></a><span class="fu">ggsave</span>(<span class="st">"my_plot.tiff"</span>, <span class="at">plot =</span> my_ggplot, <span class="at">width =</span> <span class="dv">180</span>, <span class="at">height =</span> <span class="dv">100</span>, <span class="at">units =</span> <span class="st">"mm"</span>, <span class="at">dpi =</span> <span class="dv">300</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Key Parameters</strong>:</p>
-<ul>
-<li><p><code>width</code>, <code>height</code>, <code>units</code>: Always specify the physical size required by the journal.</p></li>
-<li><p><code>dpi</code>: Crucial for raster formats.</p></li>
-</ul>
-</section>
-<section id="the-importance-of-reproducibility" class="slide level2">
-<h2>The Importance of Reproducibility</h2>
-<p><strong>“Can you just re-run the analysis with this one small change?”</strong></p>
-<p>A publication-ready figure is not just about aesthetics; it’s about scientific integrity. A figure is only as good as the code that produced it.</p>
-<p><strong>Reproducibility means that someone else (or you, 6 months from now) can run your code and get the exact same result.</strong></p>
-</section>
-<section id="best-practices-for-reproducibility" class="slide level2">
-<h2>Best Practices for Reproducibility</h2>
-<ol type="1">
-<li><strong>Structure Your Code</strong>:
-<ul>
-<li>Keep your code in R scripts (<code>.R</code>), not just in your R console history.</li>
-<li>Use comments to explain the <em>why</em>, not the <em>what</em>.</li>
-<li>Organize scripts logically: data loading, data cleaning, analysis, figure generation.</li>
-</ul></li>
-</ol>
-</section>
-<section id="best-practices-for-reproducibility-1" class="slide level2">
-<h2>Best Practices for Reproducibility</h2>
-<ol start="2" type="1">
-<li><strong>Manage Your Environment</strong>:
-<ul>
-<li>The <code>renv</code> package (which this course uses!) saves the versions of all packages you use. This is critical for long-term reproducibility.</li>
-<li>Always run <code>renv::snapshot()</code> to save the state of your project.</li>
-</ul></li>
-</ol>
-</section>
-<section id="best-practices-for-reproducibility-2" class="slide level2">
-<h2>Best Practices for Reproducibility</h2>
-<ol start="3" type="1">
-<li><strong>Use Version Control</strong>:
-<ul>
-<li>Tools like <code>git</code> track every change you make to your code.</li>
-<li>It’s like a “lab notebook” for your analysis, allowing you to go back in time and understand how your analysis evolved.</li>
-</ul></li>
-</ol>
-</section>
-<section id="course-review-what-weve-learned" class="slide level2">
-<h2>Course Review: What We’ve Learned</h2>
-<ul>
-<li><strong>Block 1</strong>: Principles of effective data visualization and base R graphics.</li>
-</ul>
-</section>
-<section id="course-review-what-weve-learned-1" class="slide level2">
-<h2>Course Review: What We’ve Learned</h2>
-<ul>
-<li><strong>Block 2</strong>: The “Grammar of Graphics” and building plots with <code>ggplot2</code>.</li>
-</ul>
-</section>
-<section id="course-review-what-weve-learned-2" class="slide level2">
-<h2>Course Review: What We’ve Learned</h2>
-<ul>
-<li><strong>Block 3</strong>: Advanced <code>ggplot2</code> (faceting, themes, colors).</li>
-</ul>
-</section>
-<section id="course-review-what-weve-learned-3" class="slide level2">
-<h2>Course Review: What We’ve Learned</h2>
-<ul>
-<li><strong>Block 4</strong>: Adding statistical annotations and summaries.</li>
-</ul>
-</section>
-<section id="course-review-what-weve-learned-4" class="slide level2">
-<h2>Course Review: What We’ve Learned</h2>
-<ul>
-<li><strong>Block 5</strong>: Creating universal themes and assembling multi-panel <code>ggplot</code> figures with <code>patchwork</code>.</li>
-</ul>
-</section>
-<section id="course-review-what-weve-learned-5" class="slide level2">
-<h2>Course Review: What We’ve Learned</h2>
-<ul>
-<li><strong>Block 6</strong>: Building complex heatmaps and combining them with <code>ggplot</code> objects.</li>
-</ul>
-</section>
-<section id="course-review-what-weve-learned-6" class="slide level2">
-<h2>Course Review: What We’ve Learned</h2>
-<ul>
-<li><strong>Block 7</strong>: Finalizing figures for publication and ensuring reproducibility.</li>
-</ul>
-</section>
-<section id="capstone-project-a-walkthrough" class="slide level2">
-<h2>Capstone Project: A Walkthrough</h2>
-<p>Let’s apply everything we’ve learned to create a final, publication-ready, multi-panel figure.</p>
-</section>
-<section id="thank-you-final-qa" class="slide level2">
-<h2>Thank You &amp; Final Q&amp;A</h2>
+<section id="session-information" class="slide level2">
+<h2>Session information</h2>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Tip</strong></p>
+</div>
+<div class="callout-content">
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>R version 4.6.2 (2026-10-29)
+Platform: aarch64-apple-darwin23
+Running under: macOS Golden Gate 27.2.1
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+
+time zone: Europe/Zurich
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices datasets  utils     methods   base     
+
+loaded via a namespace (and not attached):
+ [1] BiocManager_1.30.27 compiler_4.6.2      fastmap_1.2.0      
+ [4] cli_3.6.6           htmltools_0.5.9     tools_4.6.2        
+ [7] otel_0.3.0          yaml_2.3.12         rmarkdown_2.32     
+[10] knitr_1.52          jsonlite_2.0.0      xfun_0.62          
+[13] digest_0.6.39       rlang_1.3.0         renv_1.3.1         
+[16] evaluate_1.0.5     </code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
 
 
 </section>
@@ -548,6 +804,44 @@ Deepak Tanwar
         ]
       });
     </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")

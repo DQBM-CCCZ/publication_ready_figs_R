@@ -22,6 +22,8 @@ Swiss Institute of Bioinformatics (SIB) / University of Zurich (UZH) / Universit
 
 ## About This Course
 
+[Schedule](qmd/schedule.qmd) · [Starter scripts and worked solutions](solutions/index.qmd)
+
 This is a hands-on 2 half-day workshop (13:00–17:00 each day) for researchers who want to create publication-ready figures in R. By the end of the course you will understand visualization principles, master both base R and ggplot2 graphics, and produce high-quality figures ready for journal submission.
 
 No prior experience with ggplot2 is required, but basic R programming skills are essential. See [Pre-course Setup](qmd/precourse_preparation.qmd) for prerequisites.
@@ -49,7 +51,11 @@ No prior experience with ggplot2 is required, but basic R programming skills are
   - **Apply** `geoms`, `aesthetics`, and `scales` to create polished figures
   - **Create** reproducible and reusable plotting code
 
-### Module 4 — Styling & Themes
+### Module 4a — Themes & statistical annotations
+
+- Style a scatter plot and explain what its correlation coefficient measures.
+
+### Module 4b — Color & accessibility
 
 - **Master figure styling and visual design:**
   - **Apply** themes, color palettes, and annotations effectively
@@ -96,9 +102,11 @@ graph TD
     
     D --> E3["📝 Exercise 3"]
     
-    E3 --> E["Module 4: Styling & Themes"]
+    E3 --> E["Module 4a: Themes & annotations"]
     
-    E --> E4["📝 Exercise 4"]
+    E --> E4a["📝 Exercise 4a"]
+    E4a --> Color["Module 4b: Color & accessibility"]
+    Color --> E4["📝 Exercise 4b"]
     
     E4 --> DAY1["✅ Half-Day 1 Complete"]
     

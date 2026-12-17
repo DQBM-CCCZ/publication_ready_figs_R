@@ -1,0 +1,18 @@
+---
+title: Starter scripts and worked solutions
+---
+
+Open the course RStudio project and run each script from the project root. Try the task before opening the collapsible answer in the worksheet. The worksheets load the same [tomato dataset](../assets/data/data.rds) from their own directory.
+
+| Block | Starter | Worked examples |
+|---|---|---|
+| 1 | [R script](../starters/block_1.R) | [Rotate sample labels and compare outlier display](../exercises/exercise_block_1.qmd#practice) |
+| 2 | [R script](../starters/block_2.R) | [Map treatment to boxplot fill](../exercises/exercise_block_2.qmd#practice) |
+| 3 | [R script](../starters/block_3.R) | [Stack the 3 h and 24 h contrasts and facet by time](../exercises/exercise_block_3.qmd#practice) |
+| 4a | [R script](../starters/block_4a.R) | [Add a fitted line and report the correlation](../exercises/exercise_block_4a.qmd#practice) |
+| 4b | [R script](../starters/block_4b.R) | [Compare rainbow and viridis on the same gene subset](../exercises/exercise_block_4b.qmd#practice) |
+| 5 | [R script](../starters/block_5.R) | [Create a reusable theme and export the plot at journal size](../exercises/exercise_block_5.qmd#practice) |
+| 6 | [R script](../starters/block_6.R) | [Add a third panel and a shared figure title](../exercises/exercise_block_6.qmd#practice) |
+| 7 | [R script](../starters/block_7.R) | [Assemble a heatmap, volcano plot, boxplot and gene table](../exercises/exercise_block_7.qmd#practice) |
+
+[Check the final figure against the rubric](../qmd/final_project_rubric.qmd).

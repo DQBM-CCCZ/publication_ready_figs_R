@@ -32,9 +32,7 @@ library(dplyr)
 ## Exploratory data analysis
 
 ```{r}
-data <- readRDS(gzcon(url(
-  "https://raw.githubusercontent.com/urppeia/publication_figs/main/data.rds"
-)))
+data <- readRDS("../assets/data/data.rds")
 
 rownames(data$counts) <- data$counts$Gene_ID
 data$counts <- data$counts[, -1]
@@ -42,7 +40,7 @@ data$counts <- data$counts[, -1]
 
 ---
 
-## Exercise 1: Create a Universal Theme
+## Exercise 1: Create a Universal Theme {#practice}
 
 To ensure a consistent style across all our figures, let's create a custom theme function.
 
@@ -201,8 +199,7 @@ Now let's combine the plot from Exercise 2 and the table from Exercise 3 into a 
 ### Solution
 ```{r}
 # A & B: Combine plot and table
-# Note: patchwork can work directly with gt objects
-final_figure <- p_boxplot / gt_up_genes
+final_figure <- p_boxplot / wrap_elements(full = gt::as_gtable(gt_up_genes))
 
 # C: Adjust layout
 final_figure <- final_figure + plot_layout(heights = c(2, 1))

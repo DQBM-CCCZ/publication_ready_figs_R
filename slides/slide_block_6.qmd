@@ -1,5 +1,5 @@
 ---
-title: "Block 6"
+title: "Block 6: Multi-panel Figures with patchwork"
 author: "Deepak Tanwar"
 editor: visual
 format:
@@ -14,141 +14,239 @@ editor_options:
   chunk_output_type: console
 ---
 
+## Learning Objectives
+
+::: {.notes}
+Demonstrate a spanning panel and a shared legend. Have pairs sketch the layout before coding it. Stop at 15:00; reserve insets for independent practice.
+:::
+
+Upon completing this block, you will be able to:
+
+- **Combine** multiple `ggplot` objects into complex layouts using `patchwork`
+- **Control** panel sizing, alignment, and spacing with `plot_layout()`
+- **Annotate** multi-panel figures with titles, subtitles, and tags (A, B, C)
+- **Collect** guides (legends) for cleaner layouts
+- **Nest** layouts for complex arrangements
+- **Mix** plots with tables, images, and text using `wrap_elements()`
+
+---
+
 ## Recap of Block 5
 
-::: incremental
--   **Advanced Theming**: We learned how to create a reusable "universal" theme object in `ggplot2` for consistent plot styling.
--   **`patchwork` for Layouts**: We explored advanced features of `patchwork` to combine multiple `ggplot2` plots into complex, multi-panel figures.
--   **Plot Annotation**: We used `plot_annotation()` to add titles and tags to entire compositions.
+::: {.incremental}
+
+- **Custom Themes**: Reusable `theme_publication()` for consistent styling
 :::
 
-## Introduction to Heatmaps
+::: {.incremental}
 
-Heatmaps are essential for visualizing large matrices, such as gene expression data across many samples. They are powerful for identifying patterns, clusters, and relationships in the data.
-
-## Why `ComplexHeatmap`?
-
-::: incremental
--   It's a highly flexible and powerful package for creating publication-quality heatmaps.
--   It allows for extensive customization, including annotations, splitting, and combining multiple heatmaps.
--   It's part of the Bioconductor ecosystem, a standard for bioinformatics in R.
+- **`gt` Tables**: Grammar of tables for publication-ready tables
 :::
 
-## A Simple Heatmap
+::: {.incremental}
 
-Let's create a basic heatmap of the most variable genes from our dataset.
+- **Export**: Vector PDF via `cairo_pdf`, 300 DPI raster, font embedding
+:::
 
-```{r, echo=FALSE, fig.height=6}
-# Load data and packages
-library(ComplexHeatmap)
-library(circlize)
-data <- readRDS(gzcon(url(
-  "https://raw.githubusercontent.com/urppeia/publication_figs/main/data.rds"
-)))
-rownames(data$counts) <- data$counts$Gene_ID
-data$counts <- data$counts[, -1]
+---
 
-# Select top 50 most variable genes
-mat <- as.matrix(data$counts)
-mat_scaled <- t(scale(t(mat)))
-gene_vars <- apply(mat_scaled, 1, var)
-top_genes <- names(sort(gene_vars, decreasing = TRUE)[1:50])
-mat_top <- mat_scaled[top_genes, ]
+## Why `patchwork`?
+
+`patchwork` is the **standard** for combining `ggplot` objects:
+
+- **Intuitive syntax**: `p1 + p2`, `p1 / p2`, `p1 | p2`
+- **Automatic alignment**: Axes align across panels
+- **Shared guides**: Collect legends with `plot_layout(guides = "collect")`
+- **Flexible annotation**: `plot_annotation()` for titles, tags, themes
+- **Pure `ggplot`**: Works with any `ggplot` object, no grid gymnastics
+
+```{r, eval=FALSE}
+install.packages("patchwork")  # or renv::install("patchwork")
+library(patchwork)
 ```
 
-::::: columns
-::: {.column width="40%"}
-``` r
-library(ComplexHeatmap)
+---
 
-# Select top 50 most variable genes
-mat <- as.matrix(data$counts)
-mat_scaled <- t(scale(t(mat))) # Scale data
-gene_vars <- apply(mat_scaled, 1, var)
-top_genes <- names(sort(gene_vars, decreasing = TRUE)[1:50])
-mat_top <- mat_scaled[top_genes, ]
+## Basic Operators
 
-# Create the heatmap
-Heatmap(mat_top)
+| Operator | Description | Example |
+|----------|-------------|---------|
+| `+` | Place side by side | `p1 + p2` |
+| `/` | Stack vertically | `p1 / p2` |
+| `|` | Place side by side (explicit) | `p1 \| p2` |
+| `()` | Group for precedence | `(p1 + p2) / p3` |
+
+```{r, echo=FALSE, fig.height=4}
+library(ggplot2)
+library(patchwork)
+
+p1 <- ggplot(mtcars, aes(wt, mpg)) + geom_point() + labs(title = "p1") + theme_minimal()
+p2 <- ggplot(mtcars, aes(hp, mpg)) + geom_point() + labs(title = "p2") + theme_minimal()
+p3 <- ggplot(mtcars, aes(disp, mpg)) + geom_point() + labs(title = "p3") + theme_minimal()
+
+# Basic layouts
+p1 + p2          # side by side
+p1 / p2          # stacked
+(p1 + p2) / p3   # grouped
 ```
-:::
 
-::: {.column width="60%"}
-```{r, echo=FALSE, fig.align="center", fig.height=9, dpi=300}
-Heatmap(mat_top, name = "Expression")
+---
+
+## `plot_layout()`: Control the Grid
+
+```{r, echo=TRUE, eval=FALSE}
+# Control number of columns
+p1 + p2 + p3 + plot_layout(ncol = 2)
+
+# Control widths/heights
+p1 + p2 + plot_layout(widths = c(2, 1))
+
+# Collect legends (remove duplicates)
+p1 + p2 + plot_layout(guides = "collect")
+
+# Add spacing
+p1 + p2 + plot_spacer() + plot_layout(design = "ACB", widths = grid::unit(c(1, 20, 1), c("null", "pt", "null")))
 ```
-:::
-:::::
 
-## Annotating Heatmaps
+### Design Strings (Visual Layout)
 
-The "complex" in `ComplexHeatmap` comes from its ability to add rich annotations.
+```{r, echo=TRUE, eval=FALSE}
+# Visual layout definition
+design <- "
+AA
+BC
+"
 
--   `HeatmapAnnotation()`: Create annotation layers for columns or rows.
--   We can annotate our heatmap with sample information like `compound` and `time`.
--   This helps in correlating visual patterns with experimental conditions.
+p1 + p2 + p3 + plot_layout(design = design)
+# A = p1 (spans 2 cols), B = p2 (spans 2 rows), C = p3
+```
 
-## Example: Annotated Heatmap
+---
 
-::::: columns
-::: {.column width="40%"}
-``` r
-# Create a column annotation
-col_anno <- HeatmapAnnotation(
-  compound = data$anno$compound,
-  time = data$anno$time,
-  col = list(
-    compound = c("none" = "blue", "sucrose" = "orange"),
-    time = c("3 hour" = "lightgrey", "24 hour" = "darkgrey")
+## `plot_annotation()`: Titles, Tags & Themes
+
+```{r, echo=TRUE, eval=FALSE}
+(p1 + p2) / p3 +
+  plot_annotation(
+    title = "Main Figure Title",
+    subtitle = "Subtitle describing the figure",
+    caption = "Source: Data XYZ",
+    tag_levels = "A",           # A, B, C...
+    tag_prefix = "(", tag_suffix = ")",  # (A), (B), (C)
+    theme = theme(plot.title = element_text(size = 16, face = "bold"))
   )
-)
-
-# Add annotation to the heatmap
-Heatmap(mat_top,
-        name = "Z-Score",
-        top_annotation = col_anno,
-        show_row_names = FALSE)
 ```
-:::
 
-::: {.column width="60%"}
-```{r, echo=FALSE, fig.align="center", fig.height=9, dpi=300}
-col_anno <- HeatmapAnnotation(
-  compound = data$anno$compound,
-  time = data$anno$time,
-  col = list(
-    compound = c("none" = "blue", "sucrose" = "orange"),
-    time = c("3 hour" = "lightgrey", "24 hour" = "darkgrey")
+**Tag levels**: `"A"` (uppercase), `"a"` (lowercase), `"1"` (numeric), `"i"` (roman)
+
+---
+
+## Nesting Layouts
+
+Complex arrangements via parentheses:
+
+```{r, echo=TRUE, eval=FALSE}
+# Left: p1 over p2; Right: p3
+(p1 / p2) | p3
+
+# Top row: p1 + p2; Bottom: p3 spanning both
+(p1 + p2) / (p3 + plot_spacer())
+
+# Using design strings for complex nested layouts
+design <- "
+AA#
+BBC
+BBC
+"
+p1 + p2 + p3 + p4 + plot_layout(design = design)
+```
+
+---
+
+## `wrap_elements()`: Mix Plots, Tables & Images
+
+Convert any grob to a patchwork-compatible element:
+
+```{r, echo=TRUE, eval=FALSE}
+library(gt)
+library(grid)
+
+# gt table -> grob -> patchwork element
+table_grob <- gt::as_gtable(my_gt_table)
+table_element <- wrap_elements(table_grob)
+
+# Image -> patchwork element
+img_element <- wrap_elements(~ grid::rasterGrob(png::readPNG("image.png")))
+
+# Text annotation
+text_element <- wrap_elements(~ grid::textGrob("Custom annotation", gp = gpar(fontsize = 14)))
+
+# Combine
+p1 + table_element + img_element
+```
+
+> **See also**: [patchwork Cheatsheet](../qmd/patchwork_cheatsheet.qmd) for complete operator reference, design strings, and advanced patterns.
+
+---
+
+## Advanced: Inset Plots with `inset_element()`
+
+Place a small plot inside a larger one:
+
+```{r, echo=TRUE, eval=FALSE}
+main_plot <- ggplot(mtcars, aes(wt, mpg)) + geom_point() + theme_minimal()
+inset_plot <- ggplot(mtcars, aes(mpg)) + geom_histogram(bins = 10) + theme_minimal()
+
+main_plot +
+  inset_element(inset_plot, left = 0.6, bottom = 0.6, right = 0.95, top = 0.95)
+```
+
+---
+
+## Complete Example: Publication Figure
+
+```{r, echo=TRUE, eval=FALSE}
+# 1. Create component plots
+p_volcano <- ggplot(diff_data, aes(lfc, -log10(pval), color = sig)) +
+  geom_point(alpha = 0.5) + theme_publication() + labs(title = "Volcano")
+
+p_box <- ggplot(gene_data, aes(condition, expr, fill = condition)) +
+  geom_boxplot() + theme_publication() + labs(title = "Top Gene")
+
+p_heatmap <- ggplot(heat_data, aes(sample, gene, fill = zscore)) +
+  geom_tile() + scale_fill_viridis_c() + theme_publication() + labs(title = "Heatmap")
+
+# 2. Assemble with design string
+design <- "
+AB
+CC
+"
+
+p_volcano + p_box + p_heatmap +
+  plot_layout(design = design, guides = "collect") +
+  plot_annotation(
+    title = "Figure 1: Differential Expression Analysis",
+    tag_levels = "A",
+    theme = theme(plot.title = element_text(size = 14, face = "bold"))
   )
-)
-Heatmap(mat_top, name = "Z-Score", top_annotation = col_anno, show_row_names = FALSE)
+
+# 3. Export
+ggsave("Figure1.pdf", width = 180, height = 160, units = "mm", device = cairo_pdf)
 ```
-:::
-:::::
 
-## Cross-System Plot Composition
-
-::: incremental
-What if you want to combine a `ComplexHeatmap` with a `ggplot`? `patchwork` is for `ggplot` objects, so we need a different approach.
-
--   **The Problem**: `ComplexHeatmap` and `ggplot2` use different underlying graphics systems.
--   **The Solution**: The `grid` graphics system. Both plot types can be converted into "Grid Graphical Objects" (grobs) and arranged on a blank canvas.
-
-This is an advanced technique that gives you maximum control.
-:::
-
-## Combining `ggplot` and `ComplexHeatmap`
-
-::: incremental
-1.  Create your `ggplot` object (`p`).
-2.  Create your `Heatmap` object (`ht`).
-3.  Draw the heatmap first, but get its layout information.
-4.  Use `grid` functions (`pushViewport`, `popViewport`) to define a region on the plot device.
-5.  Convert the `ggplot` object to a grob (`ggplotGrob`) and draw it in that region.
-:::
-
-*This requires careful coordination and is a powerful skill for creating complex final figures.*
+---
 
 ## Let's Practice!
 
-Now, let's apply these concepts in the exercise for Block 6.
+Apply these concepts in **Exercise Block 6**.
+
+---
+
+## Key Takeaways
+
+1. **`patchwork`** = the standard for combining `ggplot` objects
+2. **Operators**: `+`, `/`, `|`, `()` for layout control
+3. **`plot_layout()`**: `ncol`, `widths`, `heights`, `guides = "collect"`, `design`
+4. **`plot_annotation()`**: titles, tags (A, B, C), themes
+5. **`wrap_elements()`**: mix plots, tables, images, text
+6. **`inset_element()`**: embed small plots inside larger ones

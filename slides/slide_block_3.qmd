@@ -1,210 +1,301 @@
 ---
-title: "Block 3"
+title: "Block 3: ggplot2 Fundamentals"
 author: "Deepak Tanwar"
 editor: visual
 format:
-  revealjs: 
+  revealjs:
     controls-layout: bottom-right
     controls-tutorial: true
     footer: "Publication ready figures with `R`"
 title-slide-attributes:
   data-background-size: contain
   data-background-opacity: "0.8"
-editor_options: 
+editor_options:
   chunk_output_type: console
+---
+
+## Learning Objectives
+
+::: {.notes}
+Map a variable inside aes(), then set a constant outside it. Ask participants to predict when a legend will appear before running the code.
+:::
+
+Upon completing this block, you will be able to:
+
+- **Construct** plots using the Grammar of Graphics: data → aes → geom → scale → theme
+- **Apply** faceting to create small multiples for comparison
+- **Customize** plot appearance with built-in themes and `theme()`
+- **Save** plots in publication formats using `ggsave()`
+
 ---
 
 ## Recap of Block 2
 
 ::: {.incremental}
 
--   **Grammar of Graphics (`gg`)**: We were introduced to the Grammar of Graphics, a systematic way to describe and build plots.
+- **Base R Graphics**: We learned `plot()`, `barplot()`, `hist()` for quick exploratory plots.
 
 :::
 
 ::: {.incremental}
 
--   **`ggplot2` Components**: We learned that `ggplot2` is based on the idea that you can build any plot from the same components: a **data** set, a **coordinate system**, and **geoms** (visual marks that represent data points).
+- **Customization**: Titles, labels, legends, colors, line types in Base R.
 
 :::
 
 ::: {.incremental}
 
--   **Layers**: We build plots by adding **layers**.
-::: 
+- **Limitations**: Hard to layer, facet, or apply consistent themes — motivation for `ggplot2`.
+:::
 
-## Faceting the plots
+---
+
+## The Grammar of Graphics
+
+`ggplot2` builds plots from **independent components**:
+
+| Component | Function | Purpose |
+|-----------|----------|---------|
+| **Data** | `ggplot(data = df)` | Input data frame |
+| **Aesthetics** | `aes(x, y, color, fill...)` | Map variables to visual properties |
+| **Geometry** | `geom_point()`, `geom_line()` | Visual marks (points, lines, bars) |
+| **Statistics** | `stat_smooth()`, `stat_summary()` | Transformations (regression, bins) |
+| **Scales** | `scale_color_viridis_d()` | Map data values to visual values |
+| **Coordinates** | `coord_fixed()`, `coord_flip()` | Coordinate system |
+| **Facets** | `facet_wrap()`, `facet_grid()` | Small multiples |
+| **Theme** | `theme_minimal()`, `theme()` | Non-data appearance |
+
+---
+
+## Building a Plot Layer by Layer
+
+```r
+ggplot(data = df, mapping = aes(x = var1, y = var2, color = group)) +
+  geom_point() +                    # Layer: geometry
+  geom_smooth(method = "lm") +      # Layer: statistic
+  scale_color_viridis_d() +         # Scale: aesthetic mapping
+  labs(title = "Title", x = "X", y = "Y") +  # Labels
+  theme_minimal()                   # Theme: appearance
+```
+
+> **Key principle**: Each `+` adds a layer. Order matters for overlapping geoms.
+
+---
+
+## Essential Geoms
+
+| Geom | Use For | Example |
+|------|---------|---------|
+| `geom_point()` | Scatter plots | Two continuous variables |
+| `geom_line()` | Time series | Ordered x-axis |
+| `geom_col()` / `geom_bar()` | Bar charts | Categorical x, continuous y |
+| `geom_boxplot()` | Distribution by group | Continuous y, categorical x |
+| `geom_violin()` | Density + boxplot | Show full distribution |
+| `geom_histogram()` | Single variable distribution | Continuous x only |
+| `geom_density()` | Smoothed distribution | Continuous x only |
+| `geom_text()` / `geom_label()` | Annotations | Add labels to points |
+
+---
+
+## Faceting: Small Multiples
+
+```r
+# Single variable — wrap into grid
+facet_wrap(~ category, ncol = 3)
+
+# Two variables — grid layout
+facet_grid(rows ~ cols)
+
+# Free scales per panel
+facet_wrap(~ category, scales = "free_y")
+
+# Custom labeller
+facet_wrap(~ category, labeller = label_both)
+```
 
 ![](../assets/figs/08_facets.png){width="100%" fig-align="center"}
 
-## Themes
+---
+
+## Themes: Complete & Custom
+
+### Built-in Complete Themes
+
+```r
+theme_minimal()       # Clean, light (recommended for publications)
+theme_bw()            # Black & white, classic
+theme_classic()       # Traditional R look (no grid)
+theme_light()         # Light variant of minimal
+theme_void()          # No axes (maps, custom)
+```
+
+### Fine-tuning with `theme()`
+
+```r
+theme(
+  plot.title = element_text(size = 14, face = "bold", hjust = 0.5),
+  axis.text = element_text(size = 10),
+  axis.title = element_text(size = 11),
+  legend.position = "bottom",
+  legend.title = element_blank(),
+  panel.grid.minor = element_blank(),
+  strip.text = element_text(face = "bold"),
+  axis.line = element_line(color = "black", linewidth = 0.5),
+  panel.grid.major = element_line(color = "grey90", linewidth = 0.3)
+)
+```
 
 ![](../assets/figs/09_themes.png){width="100%" fig-align="center"}
 
-------------------------------------------------------------------------
+---
 
-![](../assets/figs/10_color.png){width="100%" fig-align="center"}
+## Scales: Control Aesthetic Mapping
 
-------------------------------------------------------------------------
+```r
+# Color (discrete) — CVD-safe
+scale_color_viridis_d(option = "D", end = 0.8)
+scale_color_brewer(palette = "Set2")
 
-## Simplified schematic of human color perception
+# Color (continuous) — CVD-safe
+scale_color_viridis_c(option = "cividis")  # Cividis best for CVD
 
-![](../assets/figs/11_eye.png){width="100%" fig-align="center"}
+# Fill
+scale_fill_viridis_d()
+scale_fill_brewer(palette = "Set1")
 
-## Rainbow colormap
-
-![](../assets/figs/14_rainbow.png){width="100%" fig-align="center"}
-
-## Perceptually non-uniform color spaces
-
-::::: columns
-::: {.column width="50%"}
-![](../assets/figs/15_rainbow_s.png){width="100%" fig-align="center" .fragment data-fragment-index="1"}
-
-![](../assets/figs/12_grblhue.png){width="100%" fig-align="center" .fragment data-fragment-index="2"}
-:::
-
-::: {.column width="50%"}
-![](../assets/figs/13_chroma.jpg){width="100%" fig-align="center" .fragment data-fragment-index="3"}
-:::
-:::::
-
-## Perceptually non-uniform color spaces
-
-This explains why a majority of the rectangles are green, and why we see a sudden shift towards blue at the end of the scale.
-
-## Perceptually uniform color spaces
-
-::::: columns
-::: {.column width="50%"}
-### <span class="fragment" data-fragment-index="1">Non-uniform</span>
-
-![](../assets/figs/12_grblhue.png){width="100%" fig-align="center" .fragment data-fragment-index="1"}
-:::
-
-::: {.column width="50%"}
-### <span class="fragment" data-fragment-index="2">Uniform</span>
-
-![](../assets/figs/16_proper_hue.png){width="100%" fig-align="center" .fragment data-fragment-index="2"}
-:::
-:::::
-
-**<span class="fragment" data-fragment-index="3">If we want to operate with color as it relates to the human vision, we need a color space built on these human measurements, and that is what perceptually uniform color spaces are.</span>**
-
-## Color selection is important
-
-![](../assets/figs/17_color_selection.png){width="100%" fig-align="center"}
-
-## Spot the difference
-
-::::: columns
-::: {.column width="50%"}
-![](../assets/figs/18_bad_space.png){width="100%" fig-align="center" .fragment data-fragment-index="1"}
-:::
-
-::: {.column width="50%"}
-![](../assets/figs/19_good_space.png){width="100%" fig-align="center" .fragment data-fragment-index="2"}
-:::
-:::::
-
-## Background of plots
-
-::::: columns
-::: {.column width="50%"}
-![](../assets/figs/20_bg_light.png){width="100%" fig-align="center" .fragment data-fragment-index="1"}
-:::
-
-::: {.column width="50%"}
-![](../assets/figs/21_bg_dark.png){width="100%" fig-align="center" .fragment data-fragment-index="2"}
-:::
-:::::
-
-# Incorrect use of colors could lead to the effective manipulation of data
-
-## Group exercise
-
-1.  Search on internet "the misuse of colour in science communication"
-
-2.  Go to the Figue 6 of the paper
-
-3.  **Group 1**: Top half of the figure <br> **Group 2**: Bottom half of the figure
-
-4.  Discuss the flowchart
-
-5.  Discuss about the color class type and combination for all the figures we have made in Exercises
-
-## Saving Plots for Publication
--   **`ggsave()`**: The easiest way to save a plot.
-
-::: {.incremental}
--   **Vector vs. Raster**:
-    -   **Vector (PDF, SVG)**: Best for publications. Scalable without losing quality.
-    -   **Raster (PNG, TIFF)**: Pixel-based. Good for web, but can lose quality when scaled.
-:::
-
-::: {.incremental}
--   **Resolution (DPI)**: Dots Per Inch. Journals often require 300 DPI or higher for raster images.
-:::
-
-## Saving Plots for Publication
-
-```{r, eval=FALSE, echo = T}
-my_plot <- ggplot(mtcars, aes(x = wt, y = mpg)) + geom_point()
-
-ggsave("my_plot.pdf", plot = my_plot, width = 6, height = 4)
-ggsave("my_plot.png", plot = my_plot, width = 6, height = 4, dpi = 300)
+# Axes
+scale_x_continuous(limits = c(0, 10), breaks = seq(0, 10, 2))
+scale_y_log10()  # Log transform
 ```
+
+---
+
+## Saving Plots for Publication
+
+### `ggsave()` — The Workhorse
+
+```r
+ggsave(
+  "figure.pdf",                 # Extension determines format
+  plot = last_plot(),           # Or assign: p <- ggplot(...); ggsave("fig.pdf", p)
+  width = 180, height = 120,    # Dimensions in mm
+  units = "mm",                 # "mm", "cm", "in", "px"
+  dpi = 300,                    # For raster formats (PNG, TIFF)
+  device = cairo_pdf,           # Embeds fonts (Linux/macOS)
+  bg = "white"                  # Not transparent
+)
+```
+
+### Format Decision
+
+| Format | Type | Use When | Device |
+|--------|------|----------|--------|
+| **PDF** | Vector | Print journals | `cairo_pdf` |
+| **SVG** | Vector | Web, editing | `svg` |
+| **PNG** | Raster | Web, slides | `ragg::agg_png` |
+| **TIFF** | Raster | Print (if vector rejected) | `ragg::agg_tiff` |
+
+> **Rule**: Vector (PDF) preferred for publications. Raster only if required.
+
+---
 
 ## Customizing Stylistic Elements
 
-::: {.incremental}
--   **`theme()`**: The powerhouse for customizing the non-data elements of your plot.
--   **Fonts**: Change font family, size, and face (bold, italic).
--   **Line Weights**: Adjust the thickness of axis lines, grid lines, and borders.
-:::
+### Fonts (Critical for Publications)
 
-```{r, eval=FALSE, echo = T}
-my_plot + 
-  theme(
-    text = element_text(family = "Times New Roman", size = 12),
-    axis.title = element_text(size = 14, face = "bold"),
-    axis.line = element_line(linewidth = 0.8),
-    panel.grid.major = element_line(linewidth = 0.2)
-  )
+```r
+theme_pub <- function(base_size = 11, base_family = "Arial") {
+  theme_minimal(base_size, base_family) %+replace%
+    theme(
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "grey90", linewidth = 0.3),
+      axis.line = element_line(color = "black", linewidth = 0.5),
+      axis.ticks = element_line(color = "black", linewidth = 0.5),
+      legend.key.size = unit(0.8, "lines"),
+      plot.margin = margin(10, 10, 10, 10)
+    )
+}
+
+# Use
+p + theme_pub(base_family = "Arial")
 ```
 
+> **Safe fonts**: Arial, Helvetica, Times New Roman (universally available).
+
+### Line Weights & Panel Elements
+
+```r
+theme(
+  axis.line = element_line(linewidth = 0.8),
+  axis.ticks = element_line(linewidth = 0.5),
+  panel.grid.major = element_line(linewidth = 0.3),
+  panel.grid.minor = element_blank(),
+  panel.border = element_rect(linewidth = 0.5, fill = NA),
+  strip.background = element_rect(fill = "grey90", linewidth = 0.5)
+)
+```
+
+---
+
 ## Interactive Plots with `ggplotly`
 
-- **`ggplotly()`**: A function from the `plotly` package that transforms a `ggplot` object into an interactive plot.
-- Great for exploring data, as you can hover over points to see values, zoom in and out, and pan around.
-
-## Interactive Plots with `ggplotly`
-
-```{r}
-#| fig.height: 6
-
-library(ggplot2)
+```r
 library(plotly)
-cars <- mtcars
-cars$gear <- as.factor(cars$gear) # factor looks nicer than character
-my_plot <- ggplot(cars, aes(x = wt, y = mpg, size = hp, color = gear, text = paste("Car:", rownames(cars), "\nHorsepower:", hp, "\nGear:", gear))) +
-  geom_point(alpha = 0.7) + # semi-transparent points
-  scale_color_brewer(palette = "Dark2") + # more distinct color palette
-  scale_size_continuous(range = c(5, 15)) + # larger range for better horsepower differentiation
-  labs(
-    title = "Fuel Efficiency vs Weight of Cars",
-    subtitle = "Size of points represents horsepower, color indicates gear",
-    x = "Weight (1000 lbs)",
-    y = "Miles per Gallon",
-    color = "Gear",
-    size = "Horsepower"
-  ) +
-  theme_minimal(base_size = 14) + # clean theme
-  theme(
-    plot.title = element_text(face = "bold"),
-    plot.subtitle = element_text(face = "italic"),
-    legend.position = "right"
-  )
-# Make interactive with plotly
-ggplotly(my_plot, tooltip = c("text", "x", "y", "size", "color"))
+
+my_plot <- ggplot(mtcars, aes(wt, mpg, color = factor(cyl))) +
+  geom_point() +
+  theme_minimal()
+
+ggplotly(my_plot, tooltip = c("x", "y", "color"))
 ```
+
+- Hover for values, zoom, pan
+- Great for exploration, **not for publications**
+- Use `tooltip` to control hover info
+
+```r
+ggplotly(my_plot, tooltip = c("text", "x", "y")) +
+  layout(showlegend = FALSE)
+```
+
+---
+
+## Layer-by-Layer Live Build
+
+**Watch the plot evolve:**
+
+```r
+# 1. Data + Aesthetics
+ggplot(mtcars, aes(wt, mpg, color = factor(cyl)))
+
+# 2. + Geometry
++ geom_point(size = 3, alpha = 0.7)
+
+# 3. + Scale
++ scale_color_viridis_d(name = "Cylinders")
+
+# 4. + Labels
++ labs(title = "Fuel Efficiency vs Weight",
+       x = "Weight (1000 lbs)", y = "MPG")
+
+# 5. + Theme
++ theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom")
+```
+
+---
+
+## Let's Practice!
+
+Apply these concepts in **Exercise Block 3**.
+
+---
+
+## Key Takeaways
+
+1. **Grammar of Graphics** = modular, composable plot building
+2. **Faceting** enables comparison across subsets
+3. **Themes** control all non-data appearance
+4. **`ggsave()` with `cairo_pdf`** = publication-ready vector output
+5. **Font embedding** requires `cairo_pdf` (not default `pdf()`)
+6. **Interactive plots** = exploration only; export static for papers

@@ -37,16 +37,14 @@ library(plotly)
 ## Exploratory data analysis
 
 ```{r}
-data <- readRDS(gzcon(url(
-  "https://raw.githubusercontent.com/urppeia/publication_figs/main/data.rds"
-)))
+data <- readRDS("../assets/data/data.rds")
 ```
 
 ## Faceting
 
 In Block 2, we created two separate volcano plots for the 3h and 24h timepoints. We can use faceting to create a single plot with two panels.
 
-### Exercise 1
+### Exercise 1 {#practice}
 
 Create a single volcano plot faceted by timepoint. Store the plot as an object named `p1`.
 
@@ -183,7 +181,7 @@ Let's save the faceted volcano plot from Exercise 2B (`p2b`).
 **A.** Save the plot as a PNG file with a width of 8 inches, a height of 4 inches, and a resolution of 300 dpi.
 
 ::: {.callout-tip collapse="true"}
-```{r}
+```{r, eval=FALSE}
 ggsave("volcano_plot.png", plot = p2b, width = 8, height = 4, dpi = 300)
 ```
 :::
@@ -191,7 +189,7 @@ ggsave("volcano_plot.png", plot = p2b, width = 8, height = 4, dpi = 300)
 **B.** Save the plot as a PDF file. PDF is a vector format, which is ideal for publications as it can be scaled without losing quality.
 
 ::: {.callout-tip collapse="true"}
-```{r}
+```{r, eval=FALSE}
 ggsave("volcano_plot.pdf", plot = p2b, width = 8, height = 4)
 ```
 :::
@@ -199,7 +197,7 @@ ggsave("volcano_plot.pdf", plot = p2b, width = 8, height = 4)
 **C.** Save the plot as a TIFF file.
 
 ::: {.callout-tip collapse="true"}
-```{r}
+```{r, eval=FALSE}
 ggsave("volcano_plot.tiff", plot = p2b, width = 8, height = 4, dpi = 300)
 ```
 :::
@@ -320,13 +318,13 @@ p7
 
 Let's take the volcano plot from Exercise 1 (`p1`) and make it interactive.
 
-```{r}
+```{r, eval=FALSE}
 ggplotly(p1)
 ```
 
 Now, let's try it on the scatter plot from Exercise 6b (`p6b`).
 
-```{r}
+```{r, eval=FALSE}
 ggplotly(p6b)
 ```
 
@@ -350,7 +348,7 @@ p8
 **B.** Now, use `ggplotly` to make the plot interactive.
 
 ::: {.callout-tip collapse="true"}
-```{r}
+```{r, eval=FALSE}
 ggplotly(p8)
 ```
 :::

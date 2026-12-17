@@ -1,0 +1,218 @@
+---
+title: "Block 4b: Color Theory & Accessibility"
+author: "Deepak Tanwar"
+editor: visual
+format:
+  revealjs:
+    controls-layout: bottom-right
+    controls-tutorial: true
+    footer: "Publication ready figures with `R`"
+title-slide-attributes:
+  data-background-size: contain
+  data-background-opacity: "0.8"
+editor_options:
+  chunk_output_type: console
+---
+
+## Learning Objectives
+
+::: {.notes}
+Spend 20 minutes comparing palettes. Ask participants to identify groups without color and add a second cue before finishing at 17:00.
+:::
+
+Upon completing this block, you will be able to:
+
+- **Explain** how human color perception affects data visualization choices
+- **Select** perceptually uniform color palettes for continuous and categorical data
+- **Apply** colorblind-safe palettes to ensure accessibility
+- **Evaluate** color choices for print vs. screen display
+
+---
+
+## Recap of Block 4a
+
+::: incremental
+
+- **Themes**: We learned to customize plot appearance using `theme()` and built-in themes.
+:::
+
+::: incremental
+
+- **Statistical Annotations**: We added regression lines (`geom_smooth()`), correlation coefficients (`stat_cor()`), and group comparisons (`stat_compare_means()`).
+:::
+
+::: incremental
+
+- **Styling**: We fine-tuned fonts, line weights, and panel elements for publication standards.
+:::
+
+---
+
+## Why Color Matters
+
+Color is not decoration — it encodes information. Poor color choices can:
+
+- **Mislead** readers (rainbow colormap creates false boundaries)
+- **Exclude** colorblind viewers (~8% of males, ~0.5% of females)
+- **Fail in print** (colors that work on screen may not separate in grayscale)
+
+---
+
+## Human Color Perception
+
+![](../assets/figs/11_eye.png){width="100%" fig-align="center"}
+
+Our vision is **non-uniform**:
+
+- Most sensitive to **green** wavelengths
+- Less sensitive to **blue** and **red** extremes
+- Perceived brightness ≠ numeric intensity
+
+---
+
+## The Rainbow Colormap Problem
+
+![](../assets/figs/14_rainbow.png){width="100%" fig-align="center"}
+
+::::: columns
+::: {.column width="50%"}
+![](../assets/figs/15_rainbow_s.png){width="100%" fig-align="center" .fragment data-fragment-index="1"}
+![](../assets/figs/12_grblhue.png){width="100%" fig-align="center" .fragment data-fragment-index="2"}
+:::
+::: {.column width="50%"}
+![](../assets/figs/13_chroma.jpg){width="100%" fig-align="center" .fragment data-fragment-index="3"}
+:::
+:::::
+
+**Issues:**
+- False perceptual boundaries (yellow/cyan transitions)
+- Not perceptually uniform — equal data steps ≠ equal perceived steps
+- **Never use for continuous data**
+
+---
+
+## Perceptually Uniform Color Spaces
+
+::::: columns
+::: {.column width="50%"}
+### Non-uniform (Rainbow)
+![](../assets/figs/12_grblhue.png){width="100%" fig-align="center" .fragment data-fragment-index="1"}
+:::
+
+::: {.column width="50%"}
+### Uniform (Viridis)
+![](../assets/figs/16_proper_hue.png){width="100%" fig-align="center" .fragment data-fragment-index="2"}
+:::
+:::::
+
+**Perceptually uniform spaces** (CIELAB, CIELUV, CAM02-UCS) are built on human vision measurements — equal data steps = equal perceived steps.
+
+> **Rule**: Use **viridis**, **cividis**, **magma**, **plasma**, **inferno** for continuous data.
+
+---
+
+## Colorblind-Safe Palettes
+
+![](../assets/figs/17_color_selection.png){width="100%" fig-align="center"}
+
+**~8% of males** have some form of color vision deficiency (CVD).
+
+### Test your palettes:
+```r
+colorspace::deutan(viridisLite::cividis(5))
+```
+
+### Safe choices:
+| Type | Palette | CVD-safe? |
+|------|---------|-----------|
+| Sequential | `viridis`, `cividis`, `magma` | ✅ |
+| Diverging | `scale_color_fermenter(type = "div")` | Mostly ✅ |
+| Qualitative | `Okabe-Ito`, `colorbrewer::Set2` | ✅ |
+
+---
+
+## Spot the Difference
+
+::::: columns
+::: {.column width="50%"}
+![](../assets/figs/18_bad_space.png){width="100%" fig-align="center" .fragment data-fragment-index="1"}
+**Rainbow** — false boundaries, CVD issues
+:::
+
+::: {.column width="50%"}
+![](../assets/figs/19_good_space.png){width="100%" fig-align="center" .fragment data-fragment-index="2"}
+**Viridis** — uniform, CVD-safe
+:::
+:::::
+
+---
+
+## Background & Contrast
+
+::::: columns
+::: {.column width="50%"}
+![](../assets/figs/20_bg_light.png){width="100%" fig-align="center" .fragment data-fragment-index="1"}
+**Light background** — print-friendly
+:::
+
+::: {.column width="50%"}
+![](../assets/figs/21_bg_dark.png){width="100%" fig-align="center" .fragment data-fragment-index="2"}
+**Dark background** — screen presentations
+:::
+:::::
+
+> **Publications**: Use light background (`theme_bw()`, `theme_minimal()`). Dark backgrounds waste ink and may not render in print.
+
+---
+
+## Practical Color Guidelines
+
+### For Continuous Data
+```r
+# Sequential
+scale_color_viridis_c(option = "D")     # Default viridis
+scale_color_viridis_c(option = "cividis")     # Cividis (best for CVD)
+scale_color_viridis_c(option = "A")     # Magma
+
+# Diverging
+scale_color_fermenter(palette = "RdBu") # Red-Blue diverging
+```
+
+### For Categorical Data
+```r
+# Qualitative - CVD safe
+scale_color_viridis_d(option = "D")     # Viridis discrete
+scale_color_brewer(palette = "Set2")    # ColorBrewer Set2
+scale_color_manual(values = c("#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00")) # Okabe-Ito
+```
+
+---
+
+## Misuse of Color in Science
+
+**Group Exercise:**
+
+1. Search: *"the misuse of colour in science communication"*
+2. Open Figure 6 of the paper
+3. **Group 1**: Top half — **Group 2**: Bottom half
+4. Discuss:
+   - What color issues are present?
+   - How do they mislead?
+   - What would you change?
+
+---
+
+## Let's Practice!
+
+Apply these concepts in **Exercise Block 4b**.
+
+---
+
+## Key Takeaways
+
+1. **Color encodes data** — treat it with same rigor as statistics
+2. **Rainbow = bad** for continuous data (false boundaries, non-uniform)
+3. **Use perceptually uniform** palettes (viridis family)
+4. **Test for colorblind safety** — 8% of your audience
+5. **Light backgrounds** for publications
+6. **Grayscale check** — print preview before submission

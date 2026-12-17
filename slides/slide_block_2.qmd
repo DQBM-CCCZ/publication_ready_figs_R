@@ -16,6 +16,10 @@ editor_options:
 
 ## Recap of Block 1
 
+::: {.notes}
+Build a plot without labels first. Ask the room which quantity and units are missing, then add them live. Stop for coffee at 15:00.
+:::
+
 -   **Data Types**: We learned about different data types (Numeric, Categorical, Time-series, etc.).
 -   **Chart Types**: We explored various chart types and when to use them (Bar, Pie, Histogram, Boxplot, Scatter, etc.).
 -   **Base R Plotting**: We used base R functions like `plot()`, `hist()`, and `boxplot()` to create basic visualizations.

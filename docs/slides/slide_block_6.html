@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.8.27">
 
   <meta name="author" content="Deepak Tanwar">
-  <title>Publication-Ready Figure Generation in R – Block 6</title>
+  <title>Publication-Ready Figure Generation in R – Block 6: Multi-panel Figures with patchwork</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -193,7 +193,7 @@
     <div class="slides">
 
 <section id="title-slide" data-background-opacity="0.8" data-background-size="contain" class="quarto-title-block center">
-  <h1 class="title">Block 6</h1>
+  <h1 class="title">Block 6: Multi-panel Figures with patchwork</h1>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -204,117 +204,252 @@ Deepak Tanwar
 </div>
 
 </section>
+<section id="learning-objectives" class="slide level2">
+<h2>Learning Objectives</h2>
+<aside class="notes">
+<p>Demonstrate a spanning panel and a shared legend. Have pairs sketch the layout before coding it. Stop at 15:00; reserve insets for independent practice.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<p>Upon completing this block, you will be able to:</p>
+<ul>
+<li><strong>Combine</strong> multiple <code>ggplot</code> objects into complex layouts using <code>patchwork</code></li>
+<li><strong>Control</strong> panel sizing, alignment, and spacing with <code>plot_layout()</code></li>
+<li><strong>Annotate</strong> multi-panel figures with titles, subtitles, and tags (A, B, C)</li>
+<li><strong>Collect</strong> guides (legends) for cleaner layouts</li>
+<li><strong>Nest</strong> layouts for complex arrangements</li>
+<li><strong>Mix</strong> plots with tables, images, and text using <code>wrap_elements()</code></li>
+</ul>
+</section>
 <section id="recap-of-block-5" class="slide level2">
 <h2>Recap of Block 5</h2>
 <ul>
-<li class="fragment"><strong>Advanced Theming</strong>: We learned how to create a reusable “universal” theme object in <code>ggplot2</code> for consistent plot styling.</li>
-<li class="fragment"><strong><code>patchwork</code> for Layouts</strong>: We explored advanced features of <code>patchwork</code> to combine multiple <code>ggplot2</code> plots into complex, multi-panel figures.</li>
-<li class="fragment"><strong>Plot Annotation</strong>: We used <code>plot_annotation()</code> to add titles and tags to entire compositions.</li>
+<li class="fragment"><strong>Custom Themes</strong>: Reusable <code>theme_publication()</code> for consistent styling</li>
 </ul>
-</section>
-<section id="introduction-to-heatmaps" class="slide level2">
-<h2>Introduction to Heatmaps</h2>
-<p>Heatmaps are essential for visualizing large matrices, such as gene expression data across many samples. They are powerful for identifying patterns, clusters, and relationships in the data.</p>
-</section>
-<section id="why-complexheatmap" class="slide level2">
-<h2>Why <code>ComplexHeatmap</code>?</h2>
 <ul>
-<li class="fragment">It’s a highly flexible and powerful package for creating publication-quality heatmaps.</li>
-<li class="fragment">It allows for extensive customization, including annotations, splitting, and combining multiple heatmaps.</li>
-<li class="fragment">It’s part of the Bioconductor ecosystem, a standard for bioinformatics in R.</li>
+<li class="fragment"><strong><code>gt</code> Tables</strong>: Grammar of tables for publication-ready tables</li>
+</ul>
+<ul>
+<li class="fragment"><strong>Export</strong>: Vector PDF via <code>cairo_pdf</code>, 300 DPI raster, font embedding</li>
 </ul>
 </section>
-<section id="a-simple-heatmap" class="slide level2">
-<h2>A Simple Heatmap</h2>
-<p>Let’s create a basic heatmap of the most variable genes from our dataset.</p>
-<div class="columns">
-<div class="column" style="width:40%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="fu">library</span>(ComplexHeatmap)</span>
-<span id="cb1-2"><a></a></span>
-<span id="cb1-3"><a></a><span class="co"># Select top 50 most variable genes</span></span>
-<span id="cb1-4"><a></a>mat <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(data<span class="sc">$</span>counts)</span>
-<span id="cb1-5"><a></a>mat_scaled <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">scale</span>(<span class="fu">t</span>(mat))) <span class="co"># Scale data</span></span>
-<span id="cb1-6"><a></a>gene_vars <span class="ot">&lt;-</span> <span class="fu">apply</span>(mat_scaled, <span class="dv">1</span>, var)</span>
-<span id="cb1-7"><a></a>top_genes <span class="ot">&lt;-</span> <span class="fu">names</span>(<span class="fu">sort</span>(gene_vars, <span class="at">decreasing =</span> <span class="cn">TRUE</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>])</span>
-<span id="cb1-8"><a></a>mat_top <span class="ot">&lt;-</span> mat_scaled[top_genes, ]</span>
+<section id="why-patchwork" class="slide level2">
+<h2>Why <code>patchwork</code>?</h2>
+<p><code>patchwork</code> is the <strong>standard</strong> for combining <code>ggplot</code> objects:</p>
+<ul>
+<li><strong>Intuitive syntax</strong>: <code>p1 + p2</code>, <code>p1 / p2</code>, <code>p1 | p2</code></li>
+<li><strong>Automatic alignment</strong>: Axes align across panels</li>
+<li><strong>Shared guides</strong>: Collect legends with <code>plot_layout(guides = "collect")</code></li>
+<li><strong>Flexible annotation</strong>: <code>plot_annotation()</code> for titles, tags, themes</li>
+<li><strong>Pure <code>ggplot</code></strong>: Works with any <code>ggplot</code> object, no grid gymnastics</li>
+</ul>
+</section>
+<section id="basic-operators" class="slide level2">
+<h2>Basic Operators</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Operator</th>
+<th>Description</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>+</code></td>
+<td>Place side by side</td>
+<td><code>p1 + p2</code></td>
+</tr>
+<tr class="even">
+<td><code>/</code></td>
+<td>Stack vertically</td>
+<td><code>p1 / p2</code></td>
+</tr>
+<tr class="odd">
+<td><code>|</code></td>
+<td>Place side by side (explicit)</td>
+<td><code>p1 \| p2</code></td>
+</tr>
+<tr class="even">
+<td><code>()</code></td>
+<td>Group for precedence</td>
+<td><code>(p1 + p2) / p3</code></td>
+</tr>
+</tbody>
+</table>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="slide_block_6_files/figure-revealjs/unnamed-chunk-2-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="slide_block_6_files/figure-revealjs/unnamed-chunk-2-2.png" width="960"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="slide_block_6_files/figure-revealjs/unnamed-chunk-2-3.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="plot_layout-control-the-grid" class="slide level2">
+<h2><code>plot_layout()</code>: Control the Grid</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="co"># Control number of columns</span></span>
+<span id="cb1-2"><a></a>p1 <span class="sc">+</span> p2 <span class="sc">+</span> p3 <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">ncol =</span> <span class="dv">2</span>)</span>
+<span id="cb1-3"><a></a></span>
+<span id="cb1-4"><a></a><span class="co"># Control widths/heights</span></span>
+<span id="cb1-5"><a></a>p1 <span class="sc">+</span> p2 <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">widths =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>))</span>
+<span id="cb1-6"><a></a></span>
+<span id="cb1-7"><a></a><span class="co"># Collect legends (remove duplicates)</span></span>
+<span id="cb1-8"><a></a>p1 <span class="sc">+</span> p2 <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">guides =</span> <span class="st">"collect"</span>)</span>
 <span id="cb1-9"><a></a></span>
-<span id="cb1-10"><a></a><span class="co"># Create the heatmap</span></span>
-<span id="cb1-11"><a></a><span class="fu">Heatmap</span>(mat_top)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div><div class="column" style="width:60%;">
-<div class="cell" data-layout-align="center">
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="slide_block_6_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center" width="3000"></p>
-</figure>
+<span id="cb1-10"><a></a><span class="co"># Add spacing</span></span>
+<span id="cb1-11"><a></a>p1 <span class="sc">+</span> p2 <span class="sc">+</span> <span class="fu">plot_spacer</span>() <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">design =</span> <span class="st">"ACB"</span>, <span class="at">widths =</span> grid<span class="sc">::</span><span class="fu">unit</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">20</span>, <span class="dv">1</span>), <span class="fu">c</span>(<span class="st">"null"</span>, <span class="st">"pt"</span>, <span class="st">"null"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<h3 id="design-strings-visual-layout">Design Strings (Visual Layout)</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="co"># Visual layout definition</span></span>
+<span id="cb2-2"><a></a>design <span class="ot">&lt;-</span> <span class="st">"</span></span>
+<span id="cb2-3"><a></a><span class="st">AA</span></span>
+<span id="cb2-4"><a></a><span class="st">BC</span></span>
+<span id="cb2-5"><a></a><span class="st">"</span></span>
+<span id="cb2-6"><a></a></span>
+<span id="cb2-7"><a></a>p1 <span class="sc">+</span> p2 <span class="sc">+</span> p3 <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">design =</span> design)</span>
+<span id="cb2-8"><a></a><span class="co"># A = p1 (spans 2 cols), B = p2 (spans 2 rows), C = p3</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</div>
-</div></div>
 </section>
-<section id="annotating-heatmaps" class="slide level2">
-<h2>Annotating Heatmaps</h2>
-<p>The “complex” in <code>ComplexHeatmap</code> comes from its ability to add rich annotations.</p>
-<ul>
-<li><code>HeatmapAnnotation()</code>: Create annotation layers for columns or rows.</li>
-<li>We can annotate our heatmap with sample information like <code>compound</code> and <code>time</code>.</li>
-<li>This helps in correlating visual patterns with experimental conditions.</li>
-</ul>
-</section>
-<section id="example-annotated-heatmap" class="slide level2">
-<h2>Example: Annotated Heatmap</h2>
-<div class="columns">
-<div class="column" style="width:40%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="co"># Create a column annotation</span></span>
-<span id="cb2-2"><a></a>col_anno <span class="ot">&lt;-</span> <span class="fu">HeatmapAnnotation</span>(</span>
-<span id="cb2-3"><a></a>  <span class="at">compound =</span> data<span class="sc">$</span>anno<span class="sc">$</span>compound,</span>
-<span id="cb2-4"><a></a>  <span class="at">time =</span> data<span class="sc">$</span>anno<span class="sc">$</span>time,</span>
-<span id="cb2-5"><a></a>  <span class="at">col =</span> <span class="fu">list</span>(</span>
-<span id="cb2-6"><a></a>    <span class="at">compound =</span> <span class="fu">c</span>(<span class="st">"none"</span> <span class="ot">=</span> <span class="st">"blue"</span>, <span class="st">"sucrose"</span> <span class="ot">=</span> <span class="st">"orange"</span>),</span>
-<span id="cb2-7"><a></a>    <span class="at">time =</span> <span class="fu">c</span>(<span class="st">"3 hour"</span> <span class="ot">=</span> <span class="st">"lightgrey"</span>, <span class="st">"24 hour"</span> <span class="ot">=</span> <span class="st">"darkgrey"</span>)</span>
-<span id="cb2-8"><a></a>  )</span>
-<span id="cb2-9"><a></a>)</span>
-<span id="cb2-10"><a></a></span>
-<span id="cb2-11"><a></a><span class="co"># Add annotation to the heatmap</span></span>
-<span id="cb2-12"><a></a><span class="fu">Heatmap</span>(mat_top,</span>
-<span id="cb2-13"><a></a>        <span class="at">name =</span> <span class="st">"Z-Score"</span>,</span>
-<span id="cb2-14"><a></a>        <span class="at">top_annotation =</span> col_anno,</span>
-<span id="cb2-15"><a></a>        <span class="at">show_row_names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div><div class="column" style="width:60%;">
-<div class="cell" data-layout-align="center">
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="slide_block_6_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center" width="3000"></p>
-</figure>
+<section id="plot_annotation-titles-tags-themes" class="slide level2">
+<h2><code>plot_annotation()</code>: Titles, Tags &amp; Themes</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a>(p1 <span class="sc">+</span> p2) <span class="sc">/</span> p3 <span class="sc">+</span></span>
+<span id="cb3-2"><a></a>  <span class="fu">plot_annotation</span>(</span>
+<span id="cb3-3"><a></a>    <span class="at">title =</span> <span class="st">"Main Figure Title"</span>,</span>
+<span id="cb3-4"><a></a>    <span class="at">subtitle =</span> <span class="st">"Subtitle describing the figure"</span>,</span>
+<span id="cb3-5"><a></a>    <span class="at">caption =</span> <span class="st">"Source: Data XYZ"</span>,</span>
+<span id="cb3-6"><a></a>    <span class="at">tag_levels =</span> <span class="st">"A"</span>,           <span class="co"># A, B, C...</span></span>
+<span id="cb3-7"><a></a>    <span class="at">tag_prefix =</span> <span class="st">"("</span>, <span class="at">tag_suffix =</span> <span class="st">")"</span>,  <span class="co"># (A), (B), (C)</span></span>
+<span id="cb3-8"><a></a>    <span class="at">theme =</span> <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">16</span>, <span class="at">face =</span> <span class="st">"bold"</span>))</span>
+<span id="cb3-9"><a></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</div>
-</div>
-</div></div>
+<p><strong>Tag levels</strong>: <code>"A"</code> (uppercase), <code>"a"</code> (lowercase), <code>"1"</code> (numeric), <code>"i"</code> (roman)</p>
 </section>
-<section id="cross-system-plot-composition" class="slide level2">
-<h2>Cross-System Plot Composition</h2>
-<p>What if you want to combine a <code>ComplexHeatmap</code> with a <code>ggplot</code>? <code>patchwork</code> is for <code>ggplot</code> objects, so we need a different approach.</p>
-<ul>
-<li class="fragment"><strong>The Problem</strong>: <code>ComplexHeatmap</code> and <code>ggplot2</code> use different underlying graphics systems.</li>
-<li class="fragment"><strong>The Solution</strong>: The <code>grid</code> graphics system. Both plot types can be converted into “Grid Graphical Objects” (grobs) and arranged on a blank canvas.</li>
-</ul>
-<p>This is an advanced technique that gives you maximum control.</p>
+<section id="nesting-layouts" class="slide level2">
+<h2>Nesting Layouts</h2>
+<p>Complex arrangements via parentheses:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a><span class="co"># Left: p1 over p2; Right: p3</span></span>
+<span id="cb4-2"><a></a>(p1 <span class="sc">/</span> p2) <span class="sc">|</span> p3</span>
+<span id="cb4-3"><a></a></span>
+<span id="cb4-4"><a></a><span class="co"># Top row: p1 + p2; Bottom: p3 spanning both</span></span>
+<span id="cb4-5"><a></a>(p1 <span class="sc">+</span> p2) <span class="sc">/</span> (p3 <span class="sc">+</span> <span class="fu">plot_spacer</span>())</span>
+<span id="cb4-6"><a></a></span>
+<span id="cb4-7"><a></a><span class="co"># Using design strings for complex nested layouts</span></span>
+<span id="cb4-8"><a></a>design <span class="ot">&lt;-</span> <span class="st">"</span></span>
+<span id="cb4-9"><a></a><span class="st">AA#</span></span>
+<span id="cb4-10"><a></a><span class="st">BBC</span></span>
+<span id="cb4-11"><a></a><span class="st">BBC</span></span>
+<span id="cb4-12"><a></a><span class="st">"</span></span>
+<span id="cb4-13"><a></a>p1 <span class="sc">+</span> p2 <span class="sc">+</span> p3 <span class="sc">+</span> p4 <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">design =</span> design)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </section>
-<section id="combining-ggplot-and-complexheatmap" class="slide level2">
-<h2>Combining <code>ggplot</code> and <code>ComplexHeatmap</code></h2>
-<ol type="1">
-<li class="fragment">Create your <code>ggplot</code> object (<code>p</code>).</li>
-<li class="fragment">Create your <code>Heatmap</code> object (<code>ht</code>).</li>
-<li class="fragment">Draw the heatmap first, but get its layout information.</li>
-<li class="fragment">Use <code>grid</code> functions (<code>pushViewport</code>, <code>popViewport</code>) to define a region on the plot device.</li>
-<li class="fragment">Convert the <code>ggplot</code> object to a grob (<code>ggplotGrob</code>) and draw it in that region.</li>
-</ol>
-<p><em>This requires careful coordination and is a powerful skill for creating complex final figures.</em></p>
+<section id="wrap_elements-mix-plots-tables-images" class="slide level2">
+<h2><code>wrap_elements()</code>: Mix Plots, Tables &amp; Images</h2>
+<p>Convert any grob to a patchwork-compatible element:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a><span class="fu">library</span>(gt)</span>
+<span id="cb5-2"><a></a><span class="fu">library</span>(grid)</span>
+<span id="cb5-3"><a></a></span>
+<span id="cb5-4"><a></a><span class="co"># gt table -&gt; grob -&gt; patchwork element</span></span>
+<span id="cb5-5"><a></a>table_grob <span class="ot">&lt;-</span> gt<span class="sc">::</span><span class="fu">as_gtable</span>(my_gt_table)</span>
+<span id="cb5-6"><a></a>table_element <span class="ot">&lt;-</span> <span class="fu">wrap_elements</span>(table_grob)</span>
+<span id="cb5-7"><a></a></span>
+<span id="cb5-8"><a></a><span class="co"># Image -&gt; patchwork element</span></span>
+<span id="cb5-9"><a></a>img_element <span class="ot">&lt;-</span> <span class="fu">wrap_elements</span>(<span class="sc">~</span> grid<span class="sc">::</span><span class="fu">rasterGrob</span>(png<span class="sc">::</span><span class="fu">readPNG</span>(<span class="st">"image.png"</span>)))</span>
+<span id="cb5-10"><a></a></span>
+<span id="cb5-11"><a></a><span class="co"># Text annotation</span></span>
+<span id="cb5-12"><a></a>text_element <span class="ot">&lt;-</span> <span class="fu">wrap_elements</span>(<span class="sc">~</span> grid<span class="sc">::</span><span class="fu">textGrob</span>(<span class="st">"Custom annotation"</span>, <span class="at">gp =</span> <span class="fu">gpar</span>(<span class="at">fontsize =</span> <span class="dv">14</span>)))</span>
+<span id="cb5-13"><a></a></span>
+<span id="cb5-14"><a></a><span class="co"># Combine</span></span>
+<span id="cb5-15"><a></a>p1 <span class="sc">+</span> table_element <span class="sc">+</span> img_element</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<blockquote>
+<p><strong>See also</strong>: <a href="../qmd/patchwork_cheatsheet.html">patchwork Cheatsheet</a> for complete operator reference, design strings, and advanced patterns.</p>
+</blockquote>
+</section>
+<section id="advanced-inset-plots-with-inset_element" class="slide level2">
+<h2>Advanced: Inset Plots with <code>inset_element()</code></h2>
+<p>Place a small plot inside a larger one:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a>main_plot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(mtcars, <span class="fu">aes</span>(wt, mpg)) <span class="sc">+</span> <span class="fu">geom_point</span>() <span class="sc">+</span> <span class="fu">theme_minimal</span>()</span>
+<span id="cb6-2"><a></a>inset_plot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(mtcars, <span class="fu">aes</span>(mpg)) <span class="sc">+</span> <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">10</span>) <span class="sc">+</span> <span class="fu">theme_minimal</span>()</span>
+<span id="cb6-3"><a></a></span>
+<span id="cb6-4"><a></a>main_plot <span class="sc">+</span></span>
+<span id="cb6-5"><a></a>  <span class="fu">inset_element</span>(inset_plot, <span class="at">left =</span> <span class="fl">0.6</span>, <span class="at">bottom =</span> <span class="fl">0.6</span>, <span class="at">right =</span> <span class="fl">0.95</span>, <span class="at">top =</span> <span class="fl">0.95</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="complete-example-publication-figure" class="slide level2">
+<h2>Complete Example: Publication Figure</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a><span class="co"># 1. Create component plots</span></span>
+<span id="cb7-2"><a></a>p_volcano <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(diff_data, <span class="fu">aes</span>(lfc, <span class="sc">-</span><span class="fu">log10</span>(pval), <span class="at">color =</span> sig)) <span class="sc">+</span></span>
+<span id="cb7-3"><a></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span> <span class="fu">theme_publication</span>() <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Volcano"</span>)</span>
+<span id="cb7-4"><a></a></span>
+<span id="cb7-5"><a></a>p_box <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(gene_data, <span class="fu">aes</span>(condition, expr, <span class="at">fill =</span> condition)) <span class="sc">+</span></span>
+<span id="cb7-6"><a></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span> <span class="fu">theme_publication</span>() <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Top Gene"</span>)</span>
+<span id="cb7-7"><a></a></span>
+<span id="cb7-8"><a></a>p_heatmap <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(heat_data, <span class="fu">aes</span>(sample, gene, <span class="at">fill =</span> zscore)) <span class="sc">+</span></span>
+<span id="cb7-9"><a></a>  <span class="fu">geom_tile</span>() <span class="sc">+</span> <span class="fu">scale_fill_viridis_c</span>() <span class="sc">+</span> <span class="fu">theme_publication</span>() <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Heatmap"</span>)</span>
+<span id="cb7-10"><a></a></span>
+<span id="cb7-11"><a></a><span class="co"># 2. Assemble with design string</span></span>
+<span id="cb7-12"><a></a>design <span class="ot">&lt;-</span> <span class="st">"</span></span>
+<span id="cb7-13"><a></a><span class="st">AB</span></span>
+<span id="cb7-14"><a></a><span class="st">CC</span></span>
+<span id="cb7-15"><a></a><span class="st">"</span></span>
+<span id="cb7-16"><a></a></span>
+<span id="cb7-17"><a></a>p_volcano <span class="sc">+</span> p_box <span class="sc">+</span> p_heatmap <span class="sc">+</span></span>
+<span id="cb7-18"><a></a>  <span class="fu">plot_layout</span>(<span class="at">design =</span> design, <span class="at">guides =</span> <span class="st">"collect"</span>) <span class="sc">+</span></span>
+<span id="cb7-19"><a></a>  <span class="fu">plot_annotation</span>(</span>
+<span id="cb7-20"><a></a>    <span class="at">title =</span> <span class="st">"Figure 1: Differential Expression Analysis"</span>,</span>
+<span id="cb7-21"><a></a>    <span class="at">tag_levels =</span> <span class="st">"A"</span>,</span>
+<span id="cb7-22"><a></a>    <span class="at">theme =</span> <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">14</span>, <span class="at">face =</span> <span class="st">"bold"</span>))</span>
+<span id="cb7-23"><a></a>  )</span>
+<span id="cb7-24"><a></a></span>
+<span id="cb7-25"><a></a><span class="co"># 3. Export</span></span>
+<span id="cb7-26"><a></a><span class="fu">ggsave</span>(<span class="st">"Figure1.pdf"</span>, <span class="at">width =</span> <span class="dv">180</span>, <span class="at">height =</span> <span class="dv">160</span>, <span class="at">units =</span> <span class="st">"mm"</span>, <span class="at">device =</span> cairo_pdf)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </section>
 <section id="lets-practice" class="slide level2">
 <h2>Let’s Practice!</h2>
-<p>Now, let’s apply these concepts in the exercise for Block 6.</p>
+<p>Apply these concepts in <strong>Exercise Block 6</strong>.</p>
+</section>
+<section id="key-takeaways" class="slide level2">
+<h2>Key Takeaways</h2>
+<ol type="1">
+<li><strong><code>patchwork</code></strong> = the standard for combining <code>ggplot</code> objects</li>
+<li><strong>Operators</strong>: <code>+</code>, <code>/</code>, <code>|</code>, <code>()</code> for layout control</li>
+<li><strong><code>plot_layout()</code></strong>: <code>ncol</code>, <code>widths</code>, <code>heights</code>, <code>guides = "collect"</code>, <code>design</code></li>
+<li><strong><code>plot_annotation()</code></strong>: titles, tags (A, B, C), themes</li>
+<li><strong><code>wrap_elements()</code></strong>: mix plots, tables, images, text</li>
+<li><strong><code>inset_element()</code></strong>: embed small plots inside larger ones</li>
+</ol>
 
 
 </section>

@@ -9,9 +9,7 @@ editor_options:
 ## Data for the course
 
 ```{r}
-data <- readRDS(gzcon(url(
-  "https://raw.githubusercontent.com/urppeia/publication_figs/main/data.rds"
-)))
+data <- readRDS("../assets/data/data.rds")
 ```
 
 ```{r}
@@ -91,7 +89,7 @@ boxplot(data$counts)
 ```
 
 
-### Exercise 1
+### Exercise 1 {#practice}
 
 **A.** Sample names are not properly readable. Rotate them to make perpendicular to the x-axis.
 

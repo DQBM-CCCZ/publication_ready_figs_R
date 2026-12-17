@@ -4,12 +4,15 @@ project:
   render:
     - "*.qmd"
     - "qmd/*.qmd"
+    - "solutions/index.qmd"
     - "slides/*.qmd"
     - "exercises/*.qmd"
+    - "!exercises/exercise_block_4.qmd"
     - "!assets/**"
 
 resources:
   - "assets/**"
+  - "starters/*.R"
 
 website:
   title: "Publication-Ready Figure Generation in R"
@@ -29,12 +32,14 @@ website:
             text: "Module 2: Base R Graphics"
           - href: slides/slide_block_3.qmd
             text: "Module 3: ggplot2 Fundamentals"
-          - href: slides/slide_block_4.qmd
-            text: "Module 4: Styling & Themes"
+          - href: slides/slide_block_4a.qmd
+            text: "Module 4a: Themes, Styling & Statistical Annotations"
+          - href: slides/slide_block_4b.qmd
+            text: "Module 4b: Color Theory & Accessibility"
           - href: slides/slide_block_5.qmd
-            text: "Module 5: Publication Standards"
+            text: "Module 5: Publication Standards & Export"
           - href: slides/slide_block_6.qmd
-            text: "Module 6: Multi-panel Figures"
+            text: "Module 6: Multi-panel Figures with patchwork"
           - href: slides/slide_block_7.qmd
             text: "Module 7: Advanced Topics"
       - text: Exercises
@@ -45,14 +50,16 @@ website:
             text: "Module 2"
           - href: exercises/exercise_block_3.qmd
             text: "Module 3"
-          - href: exercises/exercise_block_4.qmd
-            text: "Module 4"
+          - href: exercises/exercise_block_4a.qmd
+            text: "Module 4a: Themes & Statistical Annotations"
+          - href: exercises/exercise_block_4b.qmd
+            text: "Module 4b: Color & Accessibility"
           - href: exercises/exercise_block_5.qmd
-            text: "Module 5"
+            text: "Module 5: Publication Standards"
           - href: exercises/exercise_block_6.qmd
-            text: "Module 6"
+            text: "Module 6: patchwork Multi-panel"
           - href: exercises/exercise_block_7.qmd
-            text: "Module 7"
+            text: "Module 7: Capstone"
       - text: Cheat Sheets
         menu:
           - href: qmd/ggplot2_cheatsheet.qmd
