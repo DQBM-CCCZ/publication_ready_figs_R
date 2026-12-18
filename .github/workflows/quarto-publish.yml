@@ -22,7 +22,7 @@ jobs:
       R_VERSION: "4.6.2"
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -54,7 +54,7 @@ jobs:
           version: 1.6.42
 
       - name: Cache renv
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.local/share/renv
@@ -74,7 +74,7 @@ jobs:
       - name: Render Quarto site
         run: quarto render --output-dir _render
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: render
           path: _render
@@ -86,16 +86,16 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: gh-pages
           path: archive
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: render
           path: rendered
@@ -110,11 +110,26 @@ jobs:
             git -C archive push origin HEAD:gh-pages
           fi
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: published
 
+  # Tags archive the release. Only main can deploy to the protected environment.
+  publish-release:
+    if: github.event_name == 'release'
+    needs: assemble
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Publish archived editions from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run quarto-publish.yml --repo "$GITHUB_REPOSITORY" --ref main
+
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: assemble
     permissions:
       pages: write
@@ -126,4 +141,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

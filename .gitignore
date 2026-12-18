@@ -1,5 +1,9 @@
 /.quarto/
 /_site/
+/_preview/
+/_decks/
+/_render/
+/data/tomato.rds
 .Rproj.user
 .Rhistory
 **/*.quarto_ipynb
