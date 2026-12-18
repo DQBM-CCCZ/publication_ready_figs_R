@@ -1,266 +1,292 @@
 ---
-title: "Block 1" 
-author: "Deepak Tanwar"
-editor: visual
-format:
-  revealjs: 
-    controls-layout: bottom-right
-    controls-tutorial: true
-    footer: "Publication ready figures with `R`"
-title-slide-attributes:
-  data-background-size: contain
-  data-background-opacity: "0.8"
-editor_options: 
-  chunk_output_type: console
+pagetitle: "What should a figure tell us?"
+footer: "Publication-ready figures in R · Block 1"
 ---
 
-## Introduction
+```{r}
+#| include: false
+local({
+  old <- setwd('..')
+  on.exit(setwd(old))
+  source('assets/toolkit/examples.R', local = knitr::knit_global())
+})
+```
+
+## What should a figure tell us? {.opening}
+
+[Block 1 · 45 min]{.cue}
+
+Choose a question, identify the observation and critique a figure before changing the code.
+
+Deepak Tanwar · CCCZ
+
+[Example setup](../assets/toolkit/examples.R) · [Workshop ZIP](../assets/workshop.zip)
 
 ::: {.notes}
-Ask for a research question before discussing chart types. Have pairs explain what hiding outliers changes about the message, not the data.
+**1 min.** Use the opening comparison during the welcome. Ask what participants want a reviewer to understand within five seconds. Begin the main discussion at 13:15. Use S for the speaker view. Stop at the core closing slide unless the group has finished early.
 :::
 
--   Name
--   Research group
--   Topic of research
--   Datasets for your research
--   Why are you attending this course?
+## How many observations can you see?
 
-------------------------------------------------------------------------
+:::: {.columns}
+::: {.column width="44%"}
+Estimate the number of genes. What information is missing?
+:::
+::: {.column width="54%"}
+![](../assets/toolkit/draft.png){height=410 fig-alt="Draft with overlapping points and axes labelled x and y"}
+:::
+::::
 
-## Quiz 1
-
-Questions 1 to 4
-
-------------------------------------------------------------------------
-
-![](https://ninjatables.com/wp-content/uploads/2022/12/2-1.png){width="100%" fig-align="center"}
-
-## Why choosing the right chart matters?
-
--   Effective visualizations communicate data clearly and efficiently.
--   The wrong chart can mislead or confuse your audience.
--   Good visualizations highlight patterns, trends, and outliers.
-
-## Types of data
-
--   **Categorical**: Names or labels (e.g., Region, Product Type)
--   **Numeric**: Quantitative values (e.g., Sales, Temperature)
--   **Time**: Dates or time intervals (e.g., Monthly Revenue)
--   **Geographic**: Locations (e.g., Country, Coordinates)
-
-# What to use for each type?
-
-## Categorical Data
-
--   Use **bar charts** to compare categories
-
-```{r}
-# Bar plot for categorical data
-counts <- table(c("A", "B", "A", "C", "B", "A"))
-barplot(counts, main="Bar Plot Example", col="lightblue",
-        xlab="Category", ylab="Frequency")
-
-```
-
-## Categorical Data
-
--   Use **pie charts** to show proportions
-
-```{r}
-# Pie chart for proportions
-slices <- c(10, 20, 30, 40)
-labels <- c("A", "B", "C", "D")
-pie(slices, labels=labels, main="Pie Chart Example", col=rainbow(length(slices)))
-```
-
-## Numeric Data
-
--   Use **histograms** to show distributions
-
-```{r}
-# Histogram for numeric distribution
-data <- rnorm(100, mean=50, sd=10)
-hist(data, main="Histogram Example", col="lightgreen",
-     xlab="Value", ylab="Frequency", breaks=10)
-```
-
-## Numeric Data
-
--   Use **boxplots** to show spread and outliers
-
-```{r}
-# Boxplot for spread and outliers
-values <- rnorm(50)
-boxplot(values, main="Boxplot Example", col="orange")
-```
-
-## Relational Data
-
--   Use **scatter plots** to show relationships between two numeric variables
-
-```{r}
-# Scatter plot for two numeric variables
-x <- rnorm(50)
-y <- rnorm(50)
-plot(x, y, main="Scatter Plot Example", xlab="X", ylab="Y",
-     col="blue", pch=19)
-```
-
-## Time Series Data
-
--   Use **line charts** to show trends over time
-
-```{r}
-# Line chart for time series
-time <- 1:12
-sales <- c(200, 220, 250, 270, 300, 320, 310, 330, 350, 370, 390, 400)
-plot(time, sales, type="o", col="purple", main="Monthly Sales",
-     xlab="Month", ylab="Sales")
-
-```
-
-## Geographic Data
-
--   Use **choropleth maps** to show values by region
-
-```{r}
-# Simple world map outline
-library(maps)
-map("world", fill=TRUE, col="lightgray")
-```
-
-## Conclusion: Choosing the Right Visualization
-
--   There is no single “correct” chart for a given dataset. For example, numeric data can be shown as:
-    -   Histogram (distribution)
-    -   Boxplot (spread and outliers)
-    -   Density plot (smooth distribution)
-
-## Conclusion: Choosing the Right Visualization
-
--   The best choice depends on:
-    -   Your goal: Compare, show distribution, highlight relationships?
-    -   Audience: Technical vs. non-technical
-    -   Clarity: Which chart communicates the message most clearly?
-
-------------------------------------------------------------------------
-
-::::: columns
-::: {.column width="40%"}
-```{r}
-library(VennDiagram)
-
-A <- c("apple","banana","cherry","date","kiwi","orange","pear","plum","mango","papaya")
-B <- c("banana","date","kiwi","orange","pear","fig","grape","melon","peach","apricot")
-C <- c("kiwi","fig","lemon","mango","berry","pear","coconut","guava","papaya","plum")
-
-dt <- data.frame(A = A, B = B, C = C)
-rownames(dt) <- NULL
-  
-dt
-```
+::: {.notes}
+**1–2 min.** Wait for estimates. Do not give the answer until someone mentions overlap. The labels hide both time points.
 :::
 
-::: {.column width="60%"}
-```{r, fig.height=7, fig.width=7, fig.align='center'}
-venn.plot <- draw.triple.venn(
-  area1 = length(A),
-  area2 = length(B),
-  area3 = length(C),
-  n12 = length(intersect(A, B)),
-  n23 = length(intersect(B, C)),
-  n13 = length(intersect(A, C)),
-  n123 = length(Reduce(intersect, list(A, B, C))),
-  category = c("A", "B", "C"),
-  fill = c("skyblue", "pink", "lightgreen")
-)
+## The same observations, two questions
 
-grid.draw(venn.plot)
+![](../assets/toolkit/panels.png){height=405 fig-alt="Circle area shows shared coordinates; the histogram shows gene counts at 24 h"}
 
-```
+::: {.notes}
+**1–2 min.** Point to a circle, then a bar. A asks about paired values, B about frequency. Ask why the second panel cannot tell us which genes changed direction.
 :::
-:::::
 
-------------------------------------------------------------------------
+## Start with the comparison
 
-::::: columns
-::: {.column width="40%"}
+Do genes with positive changes at 3 h also show positive changes at 24 h?
+
+::: {.fragment}
+Pair the two values for each gene. Keep the same sign convention on both axes.
+:::
+
+::: {.notes}
+**1–2 min.** Ask what a point below the horizontal zero line would mean. It indicates a negative reported 24 h change, not necessarily significance.
+:::
+
+## What counts as a replicate?
+
+Two treatments × two times × three samples.
+
+::: {.fragment}
+12 samples. The 1,642 gene rows describe features measured across those samples.
+:::
+
+::: {.notes}
+**1–2 min.** Have the room compute n before revealing it. A common error is to use the gene count as replication for a treatment comparison.
+:::
+
+## Where did the other genes go?
+
+:::: {.columns}
+::: {.column width="44%"}
+```r
+paired + geom_point()
+```
+
+1,642 genes share just 32 distinct pairs of reported values.
+:::
+::: {.column width="54%"}
 ```{r}
-library(eulerr)
-
-fit <- euler(c(
-  A = length(A),
-  B = length(B),
-  C = length(C),
-  "A&B" = length(intersect(A, B)),
-  "A&C" = length(intersect(A, C)),
-  "B&C" = length(intersect(B, C)),
-  "A&B&C" = length(Reduce(intersect, list(A, B, C)))
-))
-
-dt
+#| fig-alt: "Where did the other genes go? 1,642 genes share just 32 distinct pairs of reported values."
+paired + geom_point()
 ```
 :::
+::::
 
-::: {.column width="60%"}
-```{r, fig.height=7, fig.width=7, fig.align='center'}
-plot(fit, fills = c("skyblue", "pink", "lightgreen"), labels = TRUE)
-```
+::: {.notes}
+**1–2 min.** Ask why smaller points alone cannot recover exact duplicates. Run nrow(unique(d[c("sucrose_3h_lfc", "sucrose_24h_lfc")])) to verify 32.
 :::
-:::::
 
-------------------------------------------------------------------------
+## Count points at the same position
 
-::::: columns
-::: {.column width="40%"}
+:::: {.columns}
+::: {.column width="44%"}
+```r
+paired + geom_count()
+```
+
+Circle area represents frequency. Read the key before estimating a count.
+:::
+::: {.column width="54%"}
 ```{r}
-library(UpSetR)
-
-listInput <- list(
-  A = A,
-  B = B,
-  C = C
-)
-
-dt
+#| fig-alt: "Count points at the same position. Circle area represents frequency. Read the key before estimating a count."
+paired + geom_count()
 ```
 :::
+::::
 
-::: {.column width="60%"}
-```{r, fig.height=7, fig.width=7, fig.align='center'}
-upset(fromList(listInput), order.by = "freq")
+::: {.notes}
+**1–2 min.** Point out that this key counts genes, not expression. Ask which information is still unavailable: individual gene identity.
+:::
+
+## What does equal change look like?
+
+:::: {.columns}
+::: {.column width="44%"}
+```r
+comparison
+```
+
+The dashed line represents equal reported changes. A fitted trend answers another question.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "What does equal change look like? The dashed line represents equal reported changes. A fitted trend answers another question."
+comparison
 ```
 :::
-:::::
+::::
 
-# Tip: Start with the simplest chart that answers the question.
+::: {.notes}
+**1–2 min.** Trace a point above the line. Its 24 h change is greater than its 3 h change; this is not a statistical test.
+:::
 
-## From data to visualization
+## Ask about one time at a time
 
-![](https://www.data-to-viz.com/img/logo/tree-s.png){width="10%" fig-align="center"}
+:::: {.columns}
+::: {.column width="44%"}
+```r
+distribution
+```
 
-### Only resource you need: [data-to-viz.com](https://www.data-to-viz.com/)
+A histogram counts genes within intervals. The central bin includes 724 genes.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Ask about one time at a time. A histogram counts genes within intervals. The central bin includes 724 genes."
+distribution
+```
+:::
+::::
 
-------------------------------------------------------------------------
+::: {.notes}
+**1–2 min.** Ask what was lost when collapsing to one axis: the pairing with the early measurement. Discuss the gaps in the supplied values.
+:::
 
-## ![](../assets/figs/01_poster.png)
+## A mean can hide all three samples
 
-## Exercise: Read and discuss content
+:::: {.columns}
+::: {.column width="44%"}
+```r
+ggplot(short, aes(compound, value)) +
+  stat_summary(fun = mean,
+               geom = "col")
+```
 
-**Group 1:** [bin_size](https://www.data-to-viz.com/caveat/bin_size.html)
+For the first gene at 3 h, what does each group mean leave out?
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "A mean can hide all three samples. For the first gene at 3 h, what does each group mean leave out?"
+ggplot(short, aes(compound, value)) +
+  stat_summary(fun = mean,
+               geom = "col")
+```
+:::
+::::
 
-**Group 2:** [consistency](https://www.data-to-viz.com/caveat/consistency.html)
+::: {.notes}
+**1–2 min.** Explain that bars start at zero, but equal-looking bars do not establish equivalence. Ask to see the actual points.
+:::
 
-**Group 3:** [simpson](https://www.data-to-viz.com/caveat/simpson.html)
+## Show the observations
 
-**Group 4:** [boxplot](https://www.data-to-viz.com/caveat/boxplot.html)
+:::: {.columns}
+::: {.column width="44%"}
+```r
+ggplot(short, aes(compound, value)) +
+  geom_point(size = 4)
+```
 
-1.  What is the main problem or risk highlighted by this caveat?
-2.  Why does this issue occur?
-3.  What are the potential consequences of ignoring this caveat?
-4.  How can we detect or avoid this problem in practice?
+Each point is a sample. Some values may coincide even within a group.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Show the observations. Each point is a sample. Some values may coincide even within a group."
+ggplot(short, aes(compound, value)) +
+  geom_point(size = 4)
+```
+:::
+::::
 
-## Quiz 2
+::: {.notes}
+**1–2 min.** Read the y-axis limits aloud. The narrower range emphasizes small differences. Ask why a truncated bar would be misleading whereas a labelled dot plot is defensible.
+:::
 
-Questions 5 to 12
+## Which chart would you choose?
+
+Relationship, distribution or a sequence in time?
+
+::: {.fragment}
+Use paired positions, bins or an ordered trajectory. Connect observations only when the connection has meaning.
+:::
+
+::: {.notes}
+**1–2 min.** Ask whether these sample IDs form trajectories. No: different runs at each time are not evidence of repeated observations of the same individual.
+:::
+
+## Read the sample labels {.practice}
+
+[Your turn · 8 min]{.cue}
+
+Complete Exercise 1. Rotate labels, then hide the outlier symbols. State what changed and what did not.
+
+[Open the activity](../exercises/exercise_block_1.qmd#core)
+
+::: {.notes}
+**8 min.** Demonstrate las = 2. Hiding a symbol does not remove a row. Ask participants to keep a version with the observations shown. Give a two-minute warning. Ask early finishers to check their answer before attempting optional material.
+:::
+
+## Critique the draft in pairs {.practice}
+
+[Your turn · 15 min]{.cue}
+
+Spend 5 minutes identifying ambiguities. Swap interpretations, then sketch three improvements in 10 minutes.
+
+[Open the activity](../qmd/workshop.qmd#draft)
+
+::: {.notes}
+**15 min.** Start at 13:45. Listen for units, overlap and an equality reference. Ask each pair to justify one change rather than vote for a prettier plot. Give a two-minute warning. Ask early finishers to check their answer before attempting optional material.
+:::
+
+## Check your reasoning
+
+Can 32 visible positions represent 1,642 rows?
+
+::: {.fragment}
+Yes. Different genes can have identical reported coordinates.
+:::
+
+::: {.notes}
+**1–2 min.** Ask how to check without plotting: compare row count with the number of unique coordinate pairs.
+:::
+
+## Before you move on
+
+State the question and the unit of observation before choosing the mark.
+
+At 14:00, inspect the source tables.
+
+[Schedule](../qmd/schedule.qmd) · [Advanced practice](../exercises/exercise_block_1.qmd#advanced)
+
+::: {.notes}
+**1 min.** Ask one person to restate the takeaway in their own words. At 14:00, inspect the source tables. Stop here for the scheduled transition; the remaining slides are optional.
+:::
+
+## Audit a published chart {.extra}
+
+[Advanced · early finishers only]{.cue}
+
+Choose a [bin size](https://www.data-to-viz.com/caveat/bin_size.html), [boxplot](https://www.data-to-viz.com/caveat/boxplot.html) or [aggregation](https://www.data-to-viz.com/caveat/simpson.html) example. Sketch an alternative and identify which conclusion might change.
+
+::: {.notes}
+**Optional · 3–5 min.** Ask for a specific failure mode. For aggregation, check whether subgroup and pooled patterns have opposite signs.
+:::
+
+## Overlapping sets {.extra}
+
+[Advanced · early finishers only]{.cue}
+
+For two gene lists, count the intersection and each exclusive set. Try a Venn diagram, then explain when an UpSet plot becomes easier to read.
+
+::: {.notes}
+**Optional · 3–5 min.** Show intersect(A, B) versus setdiff(A, B). Do not enter inclusive totals as mutually exclusive regions.
+:::

@@ -1,252 +1,336 @@
 ---
-title: "Block 6: Multi-panel Figures with patchwork"
-author: "Deepak Tanwar"
-editor: visual
-format:
-  revealjs:
-    controls-layout: bottom-right
-    controls-tutorial: true
-    footer: "Publication ready figures with `R`"
-title-slide-attributes:
-  data-background-size: contain
-  data-background-opacity: "0.8"
-editor_options:
-  chunk_output_type: console
+pagetitle: "Give each panel a job"
+footer: "Publication-ready figures in R · Block 6"
 ---
 
-## Learning Objectives
+```{r}
+#| include: false
+local({
+  old <- setwd('..')
+  on.exit(setwd(old))
+  source('assets/toolkit/examples.R', local = knitr::knit_global())
+})
+```
+
+## Give each panel a job {.opening}
+
+[Block 6 · 40 min]{.cue}
+
+Sketch the layout, assemble the plots and write a caption a reader can use without the code.
+
+Deepak Tanwar · CCCZ
+
+[Example setup](../assets/toolkit/examples.R) · [Workshop ZIP](../assets/workshop.zip)
 
 ::: {.notes}
-Demonstrate a spanning panel and a shared legend. Have pairs sketch the layout before coding it. Begin the legend lab at 14:40; reserve insets for independent practice.
+**1 min.** Start at 14:00. Reserve the 14:40–15:00 slot for captions and image integrity. The complex layouts are optional. Use S for the speaker view. Stop at the core closing slide unless the group has finished early.
 :::
 
-Upon completing this block, you will be able to:
+## What would be lost without panel B?
 
-- **Combine** multiple `ggplot` objects into complex layouts using `patchwork`
-- **Control** panel sizing, alignment, and spacing with `plot_layout()`
-- **Annotate** multi-panel figures with titles, subtitles, and tags (A, B, C)
-- **Collect** guides (legends) for cleaner layouts
-- **Nest** layouts for complex arrangements
-- **Mix** plots with tables, images, and text using `wrap_elements()`
+![](../assets/toolkit/panels.png){height=405 fig-alt="Circle area shows shared coordinates; the histogram shows gene counts at 24 h"}
 
----
-
-## Recap of Block 5
-
-::: {.incremental}
-
-- **Custom Themes**: Reusable `theme_publication()` for consistent styling
+::: {.notes}
+**1–2 min.** Cover B with your hand. The marginal frequency at 24 h is difficult to recover from A. Ask if B provides independent evidence. It uses the same genes.
 :::
 
-::: {.incremental}
+## A · Paired changes
 
-- **`gt` Tables**: Grammar of tables for publication-ready tables
-:::
-
-::: {.incremental}
-
-- **Export**: Vector PDF via `cairo_pdf`, 300 DPI raster, font embedding
-:::
-
----
-
-## Why `patchwork`?
-
-`patchwork` is the **standard** for combining `ggplot` objects:
-
-- **Intuitive syntax**: `p1 + p2`, `p1 / p2`, `p1 | p2`
-- **Automatic alignment**: Axes align across panels
-- **Shared guides**: Collect legends with `plot_layout(guides = "collect")`
-- **Flexible annotation**: `plot_annotation()` for titles, tags, themes
-- **Pure `ggplot`**: Works with any `ggplot` object, no grid gymnastics
-
-```{r, eval=FALSE}
-install.packages("patchwork")  # or renv::install("patchwork")
-library(patchwork)
+:::: {.columns}
+::: {.column width="44%"}
+```r
+comparison
 ```
 
----
+Where is each gene relative to equal response?
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "A \u00b7 Paired changes. Where is each gene relative to equal response?"
+comparison
+```
+:::
+::::
 
-## Basic Operators
+::: {.notes}
+**1–2 min.** Ask for one point above and one below the diagonal. Keep both axes in the same units.
+:::
 
-| Operator | Description | Example |
-|----------|-------------|---------|
-| `+` | Place side by side | `p1 + p2` |
-| `/` | Stack vertically | `p1 / p2` |
-| `|` | Place side by side (explicit) | `p1 \| p2` |
-| `()` | Group for precedence | `(p1 + p2) / p3` |
+## B · Frequency at 24 h
 
-```{r, echo=FALSE, fig.height=4}
-library(ggplot2)
-library(patchwork)
-
-p1 <- ggplot(mtcars, aes(wt, mpg)) + geom_point() + labs(title = "p1") + theme_minimal()
-p2 <- ggplot(mtcars, aes(hp, mpg)) + geom_point() + labs(title = "p2") + theme_minimal()
-p3 <- ggplot(mtcars, aes(disp, mpg)) + geom_point() + labs(title = "p3") + theme_minimal()
-
-# Basic layouts
-p1 + p2          # side by side
-p1 / p2          # stacked
-(p1 + p2) / p3   # grouped
+:::: {.columns}
+::: {.column width="44%"}
+```r
+distribution
 ```
 
----
+Which values occur most often at 24 h?
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "B \u00b7 Frequency at 24 h. Which values occur most often at 24 h?"
+distribution
+```
+:::
+::::
 
-## `plot_layout()`: Control the Grid
+::: {.notes}
+**1–2 min.** Point to the central bin. Ask why it is not evidence that exactly those genes have no biological response.
+:::
 
-```{r, echo=TRUE, eval=FALSE}
-# Control number of columns
-p1 + p2 + p3 + plot_layout(ncol = 2)
+## Name the plots before arranging them
 
-# Control widths/heights
-p1 + p2 + plot_layout(widths = c(2, 1))
-
-# Collect legends (remove duplicates)
-p1 + p2 + plot_layout(guides = "collect")
-
-# Add spacing
-p1 + p2 + plot_spacer() + plot_layout(design = "ACB", widths = grid::unit(c(1, 20, 1), c("null", "pt", "null")))
+```r
+source("assets/toolkit/figure_template.R")
+a <- comparison
+b <- distribution
+c <- ggplot(d, aes(sucrose_3h_lfc)) +
+  geom_histogram(binwidth = 0.2, center = 0) +
+  labs(x = "3 h log2 fold change", y = "Genes") +
+  theme_publication()
 ```
 
-### Design Strings (Visual Layout)
+::: {.notes}
+**1–2 min.** Run this once from the project root. Ask for a pencil sketch before writing operators. In a narrow panel, moving a legend may help.
+:::
 
-```{r, echo=TRUE, eval=FALSE}
-# Visual layout definition
-design <- "
+```{r}
+a <- comparison + theme(legend.position="bottom")
+b <- distribution
+c <- ggplot(d,aes(sucrose_3h_lfc)) + geom_histogram(binwidth=0.2,center=0) + labs(x="3 h log2 fold change",y="Genes") + theme_publication()
+```
+
+## Side by side
+
+:::: {.columns}
+::: {.column width="44%"}
+```r
+a | b
+```
+
+Read left to right.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Side by side. Read left to right."
+a | b
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Compare the widths of the two plotting regions. Ask whether the fixed aspect ratio leaves room for labels.
+:::
+
+## One above the other
+
+:::: {.columns}
+::: {.column width="44%"}
+```r
+a / b
+```
+
+Use the page width twice.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "One above the other. Use the page width twice."
+a / b
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Ask whether the aspect ratio now wastes space. Try a taller output device before changing text size.
+:::
+
+## Let one panel span the bottom
+
+:::: {.columns}
+::: {.column width="44%"}
+```r
+(a | b) / c
+```
+
+Parentheses make the upper row a unit.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Let one panel span the bottom. Parentheses make the upper row a unit."
+(a | b) / c
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Trace the top row first. Ask which panel receives more width and whether it merits that prominence.
+:::
+
+## Give the comparison more height
+
+:::: {.columns}
+::: {.column width="44%"}
+```r
+a | (b / c)
+```
+
+Stack the distributions on the right.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Give the comparison more height. Stack the distributions on the right."
+a | (b / c)
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Look at the ranges of the two histograms. A shared position is not a guarantee of identical scale limits.
+:::
+
+## Allocate width deliberately
+
+:::: {.columns}
+::: {.column width="44%"}
+```r
+a + b + plot_layout(
+  widths = c(3, 2)
+)
+```
+
+Relative widths affect panel space, not font size.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Allocate width deliberately. Relative widths affect panel space, not font size."
+a + b + plot_layout(
+  widths = c(3, 2)
+)
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Show the competing demands of equal aspect and relative width. Ask which labels get more room.
+:::
+
+## Tag panels after assembly
+
+:::: {.columns}
+::: {.column width="44%"}
+```r
+(a | b) + plot_annotation(
+  tag_levels = "A"
+)
+```
+
+Use the same letter order in the caption.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Tag panels after assembly. Use the same letter order in the caption."
+(a | b) + plot_annotation(
+  tag_levels = "A"
+)
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Ask participants to swap the two panel objects and inspect the tags. A manual caption must also be changed.
+:::
+
+## Should the legends be shared?
+
+One key counts genes by area. Another might identify treatment by hue.
+
+::: {.fragment}
+Collect equivalent guides only. One legend must not imply that unrelated encodings mean the same thing.
+:::
+
+::: {.notes}
+**1–2 min.** Ask when plot_layout(guides = "collect") removes duplicates. It compares the rendered guides, so match scales and themes first.
+:::
+
+## Sketch, assemble, label {.practice}
+
+[Your turn · 18 min]{.cue}
+
+Complete Exercise 1. Arrange `comparison` and `distribution`, add A/B tags and inspect the exported size.
+
+[Open the activity](../exercises/exercise_block_6.qmd#core)
+
+::: {.notes}
+**18 min.** Begin around 14:20. If the plot objects fail, source the template rather than borrowing an advanced solution. Check that both tags are visible. Give a two-minute warning. Ask early finishers to check their answer before attempting optional material.
+:::
+
+## Check your reasoning
+
+Are A and B two independent experiments?
+
+::: {.fragment}
+No. Both views summarize the same gene rows.
+:::
+
+::: {.notes}
+**1–2 min.** Ask what B loses: individual pairing with the early time point.
+:::
+
+## Before you move on
+
+A second panel should add a different view, not inflate the evidence.
+
+At 14:40, open the caption lab on the next slide.
+
+[Schedule](../qmd/schedule.qmd) · [Advanced practice](../exercises/exercise_block_6.qmd#advanced)
+
+::: {.notes}
+**1 min.** Ask one person to restate the takeaway in their own words. At 14:40, open the caption lab on the next slide. Continue to the required caption lab before the break.
+:::
+
+## Write a legend, then audit the image {.practice}
+
+[Your turn · 20 min]{.cue}
+
+10 min: explain marks, units, sample size and the diagonal.
+
+10 min: distinguish trimming blank margins from removing evidence. Document every transformation.
+
+[Open the activity](../qmd/workshop.qmd#legend)
+
+::: {.notes}
+**20 min.** Ask a partner to read the legend without the code. Do not move data in a vector editor. Keep raw images, mark splices and disclose edits. Stop for coffee at 15:00. Give a two-minute warning. Ask early finishers to check their answer before attempting optional material.
+:::
+
+## Draw a layout with letters {.extra}
+
+[Advanced · early finishers only]{.cue}
+
+```r
+layout <- "
 AA
 BC
 "
-
-p1 + p2 + p3 + plot_layout(design = design)
-# A = p1 (spans 2 cols), B = p2 (spans 2 rows), C = p3
+a + b + c + plot_layout(design = layout)
 ```
 
----
+Which operator expression gives the same layout?
 
-## `plot_annotation()`: Titles, Tags & Themes
+::: {.notes}
+**Optional · 3–5 min.** Answer: a / (b | c). Each named region should form a rectangle. Use # for a blank cell.
+:::
 
-```{r, echo=TRUE, eval=FALSE}
-(p1 + p2) / p3 +
-  plot_annotation(
-    title = "Main Figure Title",
-    subtitle = "Subtitle describing the figure",
-    caption = "Source: Data XYZ",
-    tag_levels = "A",           # A, B, C...
-    tag_prefix = "(", tag_suffix = ")",  # (A), (B), (C)
-    theme = theme(plot.title = element_text(size = 16, face = "bold"))
-  )
+## Inset or separate panel? {.extra}
+
+[Advanced · early finishers only]{.cue}
+
+```r
+a + inset_element(b, left = .55, bottom = .55,
+                  right = .98, top = .98)
 ```
 
-**Tag levels**: `"A"` (uppercase), `"a"` (lowercase), `"1"` (numeric), `"i"` (roman)
+Identify the observations hidden by the inset.
 
----
-
-## Nesting Layouts
-
-Complex arrangements via parentheses:
-
-```{r, echo=TRUE, eval=FALSE}
-# Left: p1 over p2; Right: p3
-(p1 / p2) | p3
-
-# Top row: p1 + p2; Bottom: p3 spanning both
-(p1 + p2) / (p3 + plot_spacer())
-
-# Using design strings for complex nested layouts
-design <- "
-AA#
-BBC
-BBC
-"
-p1 + p2 + p3 + p4 + plot_layout(design = design)
-```
-
----
-
-## `wrap_elements()`: Mix Plots, Tables & Images
-
-Convert any grob to a patchwork-compatible element:
-
-```{r, echo=TRUE, eval=FALSE}
-library(gt)
-library(grid)
-
-# gt table -> grob -> patchwork element
-table_grob <- gt::as_gtable(my_gt_table)
-table_element <- wrap_elements(table_grob)
-
-# Image -> patchwork element
-img_element <- wrap_elements(~ grid::rasterGrob(png::readPNG("image.png")))
-
-# Text annotation
-text_element <- wrap_elements(~ grid::textGrob("Custom annotation", gp = gpar(fontsize = 14)))
-
-# Combine
-p1 + table_element + img_element
-```
-
-> **See also**: [patchwork Cheatsheet](../qmd/patchwork_cheatsheet.qmd) for complete operator reference, design strings, and advanced patterns.
-
----
-
-## Advanced: Inset Plots with `inset_element()`
-
-Place a small plot inside a larger one:
-
-```{r, echo=TRUE, eval=FALSE}
-main_plot <- ggplot(mtcars, aes(wt, mpg)) + geom_point() + theme_minimal()
-inset_plot <- ggplot(mtcars, aes(mpg)) + geom_histogram(bins = 10) + theme_minimal()
-
-main_plot +
-  inset_element(inset_plot, left = 0.6, bottom = 0.6, right = 0.95, top = 0.95)
-```
-
----
-
-## Complete Example: Publication Figure
-
-```{r, echo=TRUE, eval=FALSE}
-# 1. Create component plots
-p_volcano <- ggplot(diff_data, aes(lfc, -log10(pval), color = sig)) +
-  geom_point(alpha = 0.5) + theme_publication() + labs(title = "Volcano")
-
-p_box <- ggplot(gene_data, aes(condition, expr, fill = condition)) +
-  geom_boxplot() + theme_publication() + labs(title = "Top Gene")
-
-p_heatmap <- ggplot(heat_data, aes(sample, gene, fill = zscore)) +
-  geom_tile() + scale_fill_viridis_c() + theme_publication() + labs(title = "Heatmap")
-
-# 2. Assemble with design string
-design <- "
-AB
-CC
-"
-
-p_volcano + p_box + p_heatmap +
-  plot_layout(design = design, guides = "collect") +
-  plot_annotation(
-    title = "Figure 1: Differential Expression Analysis",
-    tag_levels = "A",
-    theme = theme(plot.title = element_text(size = 14, face = "bold"))
-  )
-
-# 3. Export
-ggsave("Figure1.pdf", width = 180, height = 160, units = "mm", device = cairo_pdf)
-```
-
----
-
-## Let's Practice!
-
-Apply these concepts in **Exercise Block 6**.
-
----
-
-## Key Takeaways
-
-1. **`patchwork`** = the standard for combining `ggplot` objects
-2. **Operators**: `+`, `/`, `|`, `()` for layout control
-3. **`plot_layout()`**: `ncol`, `widths`, `heights`, `guides = "collect"`, `design`
-4. **`plot_annotation()`**: titles, tags (A, B, C), themes
-5. **`wrap_elements()`**: mix plots, tables, images, text
-6. **`inset_element()`**: embed small plots inside larger ones
+::: {.notes}
+**Optional · 3–5 min.** Reject this placement if it hides points. Select a separate panel rather than sacrificing evidence. See the patchwork worksheet for mixing tables and images.
+:::

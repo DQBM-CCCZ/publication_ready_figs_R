@@ -76,13 +76,10 @@ No prior experience with ggplot2 is required, but basic R programming skills are
   - **Design** effective layouts with proper alignment
   - **Create** figures with shared legends and consistent styling
 
-### Module 7 — Advanced Topics
+### Module 7 — From Figure to Manuscript
 
-- **Implement advanced visualization techniques:**
-  - **Add** statistical summaries and confidence intervals
-  - **Apply** faceting for multi-faceted data display
-  - **Annotate** plots with p-values and statistical information
-  - **Produce** high-quality, reproducible figures from start to finish
+- Rebuild a two-panel figure in a clean session, write a standalone caption and revise it after peer review.
+- Explore heatmaps, grid graphics, interactivity and animation after the core work.
 
 ## Course Roadmap
 
@@ -118,7 +115,7 @@ graph TD
     
     G --> E6["📝 Exercise 6"]
     
-    E6 --> H["Module 7: Advanced Topics"]
+    E6 --> H["Module 7: From Figure to Manuscript"]
     
     H --> E7["📝 Exercise 7"]
     

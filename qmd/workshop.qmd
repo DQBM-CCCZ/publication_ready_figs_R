@@ -14,6 +14,8 @@ library(ggplot2)
 library(patchwork)
 ```
 
+For the slides, run `source("assets/toolkit/examples.R")` once from the extracted root. This defines the plot objects used in the demonstrations without writing any files.
+
 ## Figure gallery {#gallery}
 
 **Question:** Do the same genes show similar sucrose-versus-control changes at 3 h and 24 h? The supplied table has 1,642 gene rows. The experimental design has three samples per treatment and time, not 1,642 biological replicates.

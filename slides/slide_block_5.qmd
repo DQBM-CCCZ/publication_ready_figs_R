@@ -1,240 +1,216 @@
 ---
-title: "Block 5: Publication Standards & Export"
-author: "Deepak Tanwar"
-editor: visual
-format:
-  revealjs:
-    controls-layout: bottom-right
-    controls-tutorial: true
-    footer: "Publication ready figures with `R`"
-title-slide-attributes:
-  data-background-size: contain
-  data-background-opacity: "0.8"
-editor_options:
-  chunk_output_type: console
+pagetitle: "Will the file pass submission checks?"
+footer: "Publication-ready figures in R · Block 5"
 ---
-
-## Learning Objectives
-
-::: {.notes}
-Ask participants to calculate the pixel width of an 85 mm panel at 300 dpi. Compare the exported figure at final size with the RStudio preview.
-:::
-
-Upon completing this block, you will be able to:
-
-- **Create** reusable custom theme functions for consistent publication styling
-- **Build** publication-ready tables with the `gt` package
-- **Compose** multi-panel figures combining plots and tables with `patchwork`
-- **Export** figures in journal-compliant formats (PDF, TIFF, PNG) with proper dimensions
-- **Verify** font embedding and resolution requirements
-
----
-
-## Recap of Block 4b
-
-::: {.incremental}
-
-- **Color Theory**: Perceptually uniform palettes (viridis, cividis) for continuous data
-:::
-
-::: {.incremental}
-
-- **Accessibility**: CVD-safe qualitative palettes (Okabe-Ito, ColorBrewer Set2)
-:::
-
-::: {.incremental}
-
-- **Verification**: Test with `colorblindr`, check grayscale, use redundant encoding
-:::
-
----
-
-## Advanced Theming: Reusable Publication Themes
-
-Creating a consistent, professional look across all figures is essential for publications. Define a reusable theme function:
-
-```{r, echo=FALSE}
-# Load data and packages
-library(ggplot2)
-library(gt)
-library(patchwork)
-data <- readRDS("../assets/data/data.rds")
-rownames(data$counts) <- data$counts$Gene_ID
-data$counts <- data$counts[, -1]
-```
 
 ```{r}
-#| echo: true
-# Define a universal publication theme
-theme_publication <- function() {
-  theme_bw(base_size = 12) +
-    theme(
-      plot.title = element_text(face = "bold", size = 14, hjust = 0.5),
-      axis.title = element_text(face = "bold"),
-      axis.text = element_text(color = "black"),
-      panel.grid.major = element_line(color = "grey90"),
-      panel.grid.minor = element_blank(),
-      legend.position = "bottom"
-    )
+#| include: false
+local({
+  old <- setwd('..')
+  on.exit(setwd(old))
+  source('assets/toolkit/examples.R', local = knitr::knit_global())
+})
+```
+
+## Will the file pass submission checks? {.opening}
+
+[Block 5 · 50 min]{.cue}
+
+Choose a format, calculate pixel dimensions and inspect the exported file.
+
+Deepak Tanwar · CCCZ
+
+[Example setup](../assets/toolkit/examples.R) · [Workshop ZIP](../assets/workshop.zip)
+
+::: {.notes}
+**1 min.** Start after the recap at 13:10. Ask for an example of a rejected figure. Separate file compliance from scientific accuracy. Use S for the speaker view. Stop at the core closing slide unless the group has finished early.
+:::
+
+## Start with the destination
+
+![](../assets/toolkit/panels.png){height=405 fig-alt="Circle area shows shared coordinates; the histogram shows gene counts at 24 h"}
+
+::: {.notes}
+**1–2 min.** Which version should we send: this screen preview, a PDF or a TIFF? The journal decides. A screen capture is not the source artwork.
+:::
+
+## What survives a close zoom?
+
+Vector paths describe lines and text. A raster stores a rectangular array of pixels.
+
+::: {.fragment}
+A PDF can contain both. Renaming a PNG or putting it in a PDF adds no detail.
+:::
+
+::: {.notes}
+**1–2 min.** Zoom into a thin diagonal and the letter A. Ask why a photograph remains raster even inside vector artwork.
+:::
+
+## Choose the delivery format
+
+- **PDF** for scalable line work when accepted. Check embedded fonts.
+- **SVG** for editable vector exchange. Check font substitution.
+- **PNG** for lossless screen previews.
+- **TIFF** for a specified print grid. Confirm compression and color mode.
+
+::: {.notes}
+**1–2 min.** Ask which file a collaborator should edit. Keep the script as the authority even if an SVG is used for layout.
+:::
+
+## 85 mm or 180 mm?
+
+At single-column width, two panels compete for label space.
+
+::: {.fragment}
+Rebuild at the intended size. Shrinking a 180 mm image to 85 mm also shrinks its type.
+:::
+
+::: {.notes}
+**1–2 min.** Ask what happens to 10 pt lettering under proportional reduction: about 4.7 pt. This is why final-size inspection matters.
+:::
+
+## How many pixels are enough?
+
+Width in pixels = width in mm ÷ 25.4 × pixels per inch.
+
+::: {.fragment}
+85 mm at 600 ppi ≈ 2,008 pixels. At 300 ppi the same width needs about 1,004.
+:::
+
+::: {.notes}
+**1–2 min.** Have learners calculate before revealing. One pixel of rounding is fine. Explain why dpi is often used loosely in submission instructions.
+:::
+
+## The same 4 mm detail, magnified
+
+```{r}
+#| fig-alt: Four diagonal line samples, from 72 to 600 pixels per inch. The coarse steps become finer at higher resolutions.
+#| fig-width: 11
+#| fig-height: 3
+par(mfrow=c(1,4), mar=c(1,1,3,1))
+for (res in c(72,150,300,600)) {
+  n <- round(4 * res / 25.4)
+  z <- seq(0,1,length.out=n)
+  image(z,z,outer(z,z,function(x,y) abs(y-0.65*x-0.15)<0.065),
+        col=c("white","#162e40"),axes=FALSE, xlab="", ylab="",
+        main=paste(res,"ppi"), useRaster=TRUE)
+  box()
 }
 ```
 
-> **Pro tip**: Save this function in a `themes.R` file and `source("themes.R")` in all scripts for consistency.
+Simulated sampling grids, shown at equal display size.
 
----
+::: {.notes}
+**1–2 min.** Trace the stair steps. This illustration varies sampling, not the biology or the display size. Real anti-aliasing may soften the steps.
+:::
 
-## Theme Element Reference
+## Two journals, two decisions
 
-Key `theme()` elements for publication customization:
+| | PLOS ONE | JCI |
+|---|---|---|
+| Width | 66.8–190.5 mm | 90–180 mm |
+| Resolution | 300–600 dpi | 600 ppi |
+| Type size | 8–12 pt | 6–8 pt |
 
-| Element | Function | Controls |
-|---------|----------|----------|
-| `plot.title` | `element_text()` | Title formatting |
-| `axis.title` | `element_text()` | Axis label formatting |
-| `axis.text` | `element_text()` | Tick label formatting |
-| `axis.line` | `element_line()` | Axis line style |
-| `axis.ticks` | `element_line()` | Tick mark style |
-| `panel.grid.major` | `element_line()` | Major grid lines |
-| `panel.grid.minor` | `element_line()` | Minor grid lines |
-| `legend.position` | `"bottom"`, `"right"`, `"none"` | Legend placement |
-| `strip.text` | `element_text()` | Facet label formatting |
-| `strip.background` | `element_rect()` | Facet background |
+[Check the source instructions](../qmd/workshop.qmd#submission) before submitting.
 
----
+::: {.notes}
+**1–2 min.** Ask whether 85 mm passes both. It fails the JCI minimum. These are course examples, not permanent rules for all article types.
+:::
 
-## Introduction to `gt` for Publication Tables
+## Why did the labels shift?
 
-Figures aren't just plots; they can also be tables. The `gt` package uses a "grammar of tables" philosophy.
+The receiving system may replace a font that is not embedded.
 
-```{r}
-#| echo: true
-library(gt)
-library(dplyr)
+::: {.fragment}
+Open the PDF font properties. Look for embedded or embedded subset, then check symbols at actual size.
+:::
 
-# Prepare data: top 5 most significant genes at 24h
-top_genes_table <- data$diff %>%
-  filter(sucrose_24h_pval < 0.05) %>%
-  arrange(sucrose_24h_pval) %>%
-  head(5) %>%
-  select(Gene_ID, sucrose_24h_lfc, sucrose_24h_pval)
+::: {.notes}
+**1–2 min.** Demonstrate pdffonts if installed. A generic family such as sans is not a promise that a journal-approved font was used.
+:::
 
-# Create and style the table
-gt_table <- gt(top_genes_table) %>%
-  tab_header(
-    title = "Top 5 DE Genes at 24h"
-  ) %>%
-  cols_label(
-    Gene_ID = "Gene",
-    sucrose_24h_lfc = "log2FC",
-    sucrose_24h_pval = "P-value"
-  ) %>%
-  fmt_number(
-    columns = c(sucrose_24h_lfc),
-    decimals = 2
-  ) %>%
-  fmt_scientific(
-    columns = c(sucrose_24h_pval),
-    decimals = 2
-  )
+## Test a reusable theme {.practice}
 
-gt_table
-```
+[Your turn · 9 min]{.cue}
 
-> **See also**: [Export Cheatsheet](../qmd/export_cheatsheet.qmd) for complete format decision matrix and device comparison.
+Complete Exercise 1. Apply the theme at final size. Check the smallest tick label, not only the title.
 
----
+[Open the activity](../exercises/exercise_block_5.qmd#core)
 
-## Composing Plots and Tables with `patchwork`
+::: {.notes}
+**9 min.** Allow five minutes to edit theme elements and four to compare output. Show the toolkit fallback if font lookup fails. Give a two-minute warning. Ask early finishers to check their answer before attempting optional material.
+:::
 
-`patchwork` composes `ggplot` objects. For `gt` tables, convert to grob first:
-
-```{r}
-#| echo: true
-library(patchwork)
-
-# Create a ggplot
-p_scatter <- ggplot(data$diff, aes(x = sucrose_24h_lfc, y = -log10(sucrose_24h_pval))) +
-  geom_point(alpha = 0.5) +
-  theme_publication() +
-  labs(title = "Volcano Plot 24h")
-
-# Convert gt table to grob
-table_grob <- gt::as_gtable(gt_table)
-
-# Combine with patchwork
-p_scatter / table_grob
-```
-
-> **Operators**: `+` (side by side), `/` (stacked), `|` (side by side), `plot_layout()` for complex arrangements.
-
----
-
-## Export for Publication: Quick Reference
-
-**Complete details**: [Export Cheatsheet](../qmd/export_cheatsheet.qmd)
-
-| Format | Type | Best For | Device |
-|--------|------|----------|--------|
-| **PDF** | Vector | Print journals (preferred) | `cairo_pdf` |
-| **SVG** | Vector | Web, editing in Illustrator | `svglite::svglite` |
-| **PNG** | Raster | Web, presentations | `ragg::agg_png` |
-| **TIFF** | Raster | Print (if vector rejected) | `ragg::agg_tiff` |
-
-### Key Rules
-
-1. **Vector (PDF) preferred** for publications — infinite resolution
-2. **300 DPI minimum** for raster (PNG, TIFF)
-3. **Dimensions in mm/cm/in** — not pixels — for print
-4. **Font embedding** requires `cairo_pdf` (not default `pdf()`)
-5. **Safe fonts**: Arial, Helvetica, Times New Roman only
-
-### `ggsave()` Template
+## Export a named object
 
 ```r
-ggsave(
-  "figure.pdf",
-  plot = last_plot(),
-  width = 180, height = 120,  # mm (standard column width)
-  units = "mm",
-  dpi = 300,
-  device = cairo_pdf,
-  bg = "white"
-)
+source("assets/toolkit/figure_template.R")
+export_figure(comparison, "practice.tiff",
+              width_mm = 85, height_mm = 85, dpi = 600)
 ```
 
----
+Run from the extracted folder. Existing example exports are replaced.
 
-## Font Embedding: Critical for Publication
+::: {.notes}
+**1–2 min.** Show where figures are saved. Supplying the plot by name avoids exporting a different plot from the last graphics device.
+:::
+
+## Inspect the actual TIFF {.practice}
+
+[Your turn · 20 min]{.cue}
+
+Record width, height, ppi and the smallest text size. Decide whether the 85 mm mock submission meets both journals’ width rules.
+
+[Open the activity](../qmd/workshop.qmd#submission)
+
+::: {.notes}
+**20 min.** Start at 13:40. Use Preview or file properties. If metadata is missing, check Cairo support and rerender. Reserve the last minutes for the answer. Give a two-minute warning. Ask early finishers to check their answer before attempting optional material.
+:::
+
+## Check your reasoning
+
+Can you fix a 500-pixel file by changing its ppi tag?
+
+::: {.fragment}
+No. The image still contains 500 pixels across. Render again from source.
+:::
+
+::: {.notes}
+**1–2 min.** Have learners compare their measured grid with the expected 2,008 pixels.
+:::
+
+## Before you move on
+
+Verify the exported artifact, not just its filename.
+
+At 14:00, assemble the panels.
+
+[Schedule](../qmd/schedule.qmd) · [Advanced practice](../exercises/exercise_block_5.qmd#advanced)
+
+::: {.notes}
+**1 min.** Ask one person to restate the takeaway in their own words. At 14:00, assemble the panels. Stop here for the scheduled transition; the remaining slides are optional.
+:::
+
+## Tables in a figure {.extra}
+
+[Advanced · early finishers only]{.cue}
 
 ```r
-# ❌ Default pdf() — fonts often missing on publisher systems
-ggsave("fig.pdf", device = pdf)
-
-# ✅ cairo_pdf — embeds fonts (Linux/macOS)
-ggsave("fig.pdf", device = cairo_pdf)
-
-# ✅ ragg — modern, cross-platform
-ggsave("fig.pdf", device = ragg::agg_pdf)
-
-# ✅ Windows explicit
-ggsave("fig.pdf", device = grDevices::cairo_pdf)
+tab <- gt::gt(head(d[c("Gene_ID", "sucrose_24h_lfc")]))
+comparison / wrap_elements(full = gt::as_gtable(tab))
 ```
 
-> **Never use Calibri, Roboto, or custom fonts** — they won't embed/render on publisher systems.
+::: {.notes}
+**Optional · 3–5 min.** Ask whether a table helps the main comparison. Prefer a separate machine-readable supplement for long lists.
+:::
 
----
+## Check journal-specific details {.extra}
 
-## Let's Practice!
+[Advanced · early finishers only]{.cue}
 
-Apply these concepts in **Exercise Block 5**.
+Open the [export reference](../qmd/export_cheatsheet.qmd). Check background, compression and device settings against one actual author guide.
 
----
-
-## Key Takeaways
-
-1. **Reusable theme function** = consistent styling across all figures
-2. **`gt` package** = grammar of tables for publication-ready tables
-3. **`patchwork`** = compose plots + tables into multi-panel figures
-4. **Vector PDF via `cairo_pdf`** = gold standard for journal submission
-5. **Font embedding** requires `cairo_pdf` or `ragg::agg_pdf`
-6. **Export Cheatsheet** has complete format matrix and journal presets
+::: {.notes}
+**Optional · 3–5 min.** Ask participants to save the date and URL of the requirements alongside their script.
+:::

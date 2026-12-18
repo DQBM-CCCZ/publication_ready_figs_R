@@ -1,365 +1,263 @@
 ---
-title: "Block 7: Advanced Topics & Capstone"
-author: "Deepak Tanwar"
-editor: visual
-format:
-  revealjs:
-    controls-layout: bottom-right
-    controls-tutorial: true
-    footer: "Publication ready figures with `R`"
-title-slide-attributes:
-  data-background-size: contain
-  data-background-opacity: "0.8"
-editor_options:
-  chunk_output_type: console
+pagetitle: "From Figure to Manuscript"
+footer: "Publication-ready figures in R · Block 7"
 ---
 
-## Learning Objectives
+```{r}
+#| include: false
+local({
+  old <- setwd('..')
+  on.exit(setwd(old))
+  source('assets/toolkit/examples.R', local = knitr::knit_global())
+})
+```
+
+## From Figure to Manuscript {.opening}
+
+[Block 7 · 20 min]{.cue}
+
+Rebuild the figure, defend the caption and prepare a three-file submission.
+
+Deepak Tanwar · CCCZ
+
+[Example setup](../assets/toolkit/examples.R) · [Workshop ZIP](../assets/workshop.zip)
 
 ::: {.notes}
-Use the guided session to prepare individual panels. At 15:50 switch to assembly and export. At 16:35 ask pairs to review one figure against the rubric.
+**1 min.** Restart at 15:30. Spend 20 minutes on the demonstration, then 45 on the project, 15 on peer review and 10 on closing. Use S for the speaker view. Stop at the core closing slide unless the group has finished early.
 :::
 
-Upon completing this block, you will be able to:
+## Would this stand alone?
 
-- **Create** complex heatmaps with `ComplexHeatmap` (Bioconductor)
-- **Combine** plots from different graphics systems using `grid` graphics
-- **Build** interactive visualizations with `plotly` for exploration
-- **Animate** data with `gganimate` for dynamic storytelling
-- **Apply** reproducibility best practices (renv, git, script organization)
-- **Synthesize** all course skills in a capstone publication figure
+![](../assets/toolkit/panels.png){height=405 fig-alt="Circle area shows shared coordinates; the histogram shows gene counts at 24 h"}
 
----
-
-## Recap of Block 6
-
-::: {.incremental}
-
-- **patchwork**: Combine `ggplot` objects with `+`, `/`, `|`, `plot_layout()`
+::: {.notes}
+**1–2 min.** Hide the script and give participants 20 seconds to identify both axes, area and the diagonal. Use any disagreement to motivate the caption.
 :::
 
-::: {.incremental}
+## What belongs in the submission?
 
-- **Annotations**: `plot_annotation()` for titles, tags (A, B, C), themes
+A reader needs the figure and legend. A collaborator also needs the script.
+
+::: {.fragment}
+Deliver a PDF, a caption and an R script. Keep the data source and package versions with the project.
 :::
 
-::: {.incremental}
-
-- **Mixed content**: `wrap_elements()` for tables, images, text; `inset_element()` for insets
+::: {.notes}
+**1–2 min.** Ask how a collaborator would find the input table on another computer. Avoid personal absolute paths.
 :::
 
----
-
-## Reproducibility: The Foundation of Science
-
-> "A figure is only as good as the code that produced it."
-
-### 1. Script Organization
-
-```
-project/
-├── R/
-│   ├── 01_load_data.R
-│   ├── 02_clean_data.R
-│   ├── 03_analysis.R
-│   └── 04_figures.R
-├── data/
-│   └── tomato.rds
-├── figures/
-│   ├── Figure1.pdf
-│   └── Figure2.tiff
-├── renv.lock
-└── publication_ready_figs_R.Rproj
-```
-
-- **Separate** data loading, cleaning, analysis, and figure generation
-- **Comments** explain *why*, not *what*
-- **Functions** for repeated operations
-
-### 2. Environment Management with `renv`
+## Rebuild from a clean session
 
 ```r
-# Initialize (once)
-renv::init()
-
-# Install packages (records in renv.lock)
-renv::install("ggplot2")
-renv::install("patchwork")
-
-# Snapshot (save exact versions)
-renv::snapshot()
-
-# Restore (on new machine/CI)
-renv::restore()
-```
-
-### 3. Version Control with `git`
-
-```bash
-git init
-git add .
-git commit -m "Initial commit: data, analysis, figures"
-
-# Branching for experiments
-git checkout -b try-new-palette
-# ... make changes ...
-git commit -am "Try viridis palette"
-git checkout main
-git merge try-new-palette
-```
-
----
-
-## Capstone: Publication-Ready Multi-Panel Figure
-
-Combine everything: heatmap, volcano, boxplot, table → single figure.
-
-```{r, echo=TRUE, eval=FALSE}
-library(ggplot2)
-library(patchwork)
-library(gt)
-library(ComplexHeatmap)
-library(grid)
-
-# 1. Component A: Heatmap (ComplexHeatmap)
-ht <- Heatmap(mat_top, name = "Z-Score", top_annotation = col_anno)
-ht_grob <- grid.grabExpr(draw(ht))
-
-# 2. Component B: Volcano plot (ggplot)
-p_volcano <- ggplot(data$diff, aes(sucrose_24h_lfc, -log10(sucrose_24h_pval))) +
-  geom_point(aes(color = significant), alpha = 0.5) +
-  scale_color_manual(values = c("grey", "red")) +
-  theme_publication() + labs(title = "Volcano (24h)")
-
-# 3. Component C: Boxplot (ggplot)
-p_box <- ggplot(gene_data, aes(compound, expr, fill = time)) +
-  geom_boxplot() + theme_publication() + labs(title = "Top DE Gene")
-
-# 4. Component D: Table (gt)
-gt_table <- gt(top_genes_table) %>% ...
-table_grob <- gt::as_gtable(gt_table)
-
-# 5. Assemble with grid (mixed systems)
-grid.newpage()
-pushViewport(viewport(layout = grid.layout(2, 2)))
-pushViewport(viewport(layout.pos.row = 1, layout.pos.col = 1:2))
-grid.draw(ht_grob); popViewport()
-pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 1))
-print(p_volcano, newpage = FALSE); popViewport()
-pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 2))
-print(p_box, newpage = FALSE); popViewport()
-
-# 6. Export
-ggsave("capstone.pdf", device = cairo_pdf, width = 180, height = 160, units = "mm")
-```
-
----
-
-## Let's Practice!
-
-Apply all course skills in **Exercise Block 7 (Capstone)**.
-
----
-
-## Advanced only: after the core project and checks
-
-Skip these examples for peer review at 16:35.
-
-## Advanced Heatmaps with `ComplexHeatmap`
-
-`ComplexHeatmap` (Bioconductor) is the gold standard for genomic heatmaps:
-
-- **Rich annotations**: Row/column annotations with custom graphics
-- **Splitting**: Split by clusters, categories, or custom functions
-- **Multiple heatmaps**: `ht_list` for side-by-side heatmaps with shared legends
-- **OncoPrint**: Mutation landscape visualization
-
-```{r, eval=FALSE}
-if (!require("BiocManager")) install.packages("BiocManager")
-BiocManager::install("ComplexHeatmap")
-BiocManager::install("circlize")
-
-library(ComplexHeatmap)
-library(circlize)
-```
-
-> **Note**: Requires Bioconductor installation — not on CRAN.
-
----
-
-## Annotated Heatmap Example
-
-```{r, echo=TRUE, eval=FALSE}
-library(ComplexHeatmap)
-library(circlize)
-
-# Prepare data
-mat <- as.matrix(data$counts)
-mat_scaled <- t(scale(t(mat)))
-gene_vars <- apply(mat, 1, var, na.rm = TRUE)
-top_genes <- names(sort(gene_vars, decreasing = TRUE)[1:50])
-mat_top <- mat_scaled[top_genes, ]
-
-# Column annotation
-col_anno <- HeatmapAnnotation(
-  compound = data$anno$compound,
-  time = data$anno$time,
-  col = list(
-    compound = c("none" = "steelblue", "sucrose" = "tomato"),
-    time = c("3 hour" = "lightgrey", "24 hour" = "darkgrey")
-  ),
-  annotation_legend_param = list(
-    compound = list(title = "Compound"),
-    time = list(title = "Time")
-  )
-)
-
-# Row annotation: LFC values
-lfc_data <- data$diff[top_genes, c("sucrose_3h_lfc", "sucrose_24h_lfc")]
-rownames(lfc_data) <- top_genes
-
-row_anno <- rowAnnotation(
-  "3h LFC" = anno_barplot(lfc_data[, 1], gp = gpar(fill = "tomato")),
-  "24h LFC" = anno_barplot(lfc_data[, 2], gp = gpar(fill = "steelblue")),
-  width = unit(4, "cm")
-)
-
-# Draw heatmap
-Heatmap(mat_top,
-  name = "Z-Score",
-  top_annotation = col_anno,
-  right_annotation = row_anno,
-  show_row_names = FALSE,
-  column_title = "Top 50 Variable Genes"
-)
-```
-
----
-
-## Cross-System Composition: `grid` Graphics
-
-`patchwork` only works with `ggplot`. For `ComplexHeatmap`, `base` graphics, or mixed systems → use **`grid`**:
-
-```{r, echo=TRUE, eval=FALSE}
-library(grid)
-
-# 1. Draw ComplexHeatmap and capture as grob
-ht <- Heatmap(mat_top, name = "Z-Score", top_annotation = col_anno)
-ht_grob <- grid.grabExpr(draw(ht))
-
-# 2. Create ggplot
-p_scatter <- ggplot(data$diff, aes(sucrose_3h_lfc, sucrose_24h_lfc)) +
-  geom_point(alpha = 0.5) + theme_minimal()
-
-# 3. Combine on grid canvas
-grid.newpage()
-pushViewport(viewport(layout = grid.layout(1, 2, widths = unit(c(1, 1.5), "null"))))
-
-# Left: ggplot
-pushViewport(viewport(layout.pos.col = 1))
-print(p_scatter, newpage = FALSE)
-popViewport()
-
-# Right: ComplexHeatmap
-pushViewport(viewport(layout.pos.col = 2))
-grid.draw(ht_grob)
-popViewport()
-
-popViewport()
-```
-
----
-
-## Interactive Exploration with `plotly`
-
-For exploration (not publication), `plotly` adds interactivity:
-
-```{r, echo=TRUE, eval=FALSE}
-library(plotly)
-
-p <- ggplot(data$diff, aes(sucrose_3h_lfc, sucrose_24h_lfc,
-                           text = paste("Gene:", Gene_ID),
-                           color = sucrose_24h_pval < 0.05)) +
-  geom_point(alpha = 0.5) + theme_minimal()
-
-ggplotly(p, tooltip = "text")
-
-# Customize
-ggplotly(p, tooltip = c("x", "y", "text")) %>%
-  layout(showlegend = FALSE, hovermode = "closest")
-```
-
-**Use cases**: Exploratory analysis, Shiny apps, HTML reports
-**Not for**: Journal submissions (static only)
-
----
-
-## Animated Visualizations with `gganimate`
-
-Show temporal dynamics or transitions:
-
-```{r, echo=TRUE, eval=FALSE}
-library(gganimate)
-
-# Animate expression changes over time
-plot_data <- data.frame(
-  expression = as.numeric(data$counts[top_genes[1], ]),
-  compound = data$anno$compound,
-  time = data$anno$time
-)
-
-p <- ggplot(plot_data, aes(x = compound, y = expression, fill = time)) +
-  geom_boxplot() +
-  theme_minimal() +
-  transition_states(time, transition_length = 2, state_length = 1) +
-  labs(title = "Time: {closest_state}")
-
-animate(p, nframes = 30, fps = 10, width = 600, height = 400)
-```
-
-**Export**: `anim_save("animation.gif")` or `animate(..., renderer = av_renderer())` for MP4
-
----
-
-## Course Summary: What We've Learned
-
-| Module | Topic | Key Skills |
-|--------|-------|------------|
-| **1** | Visualization Principles | Data-ink ratio, chart selection, perception |
-| **2** | Base R Graphics | `plot()`, `barplot()`, `hist()`, customization |
-| **3** | ggplot2 Fundamentals | Grammar of Graphics, geoms, facets, scales, themes |
-| **4a** | Themes & Statistical Annotations | Custom themes, `geom_smooth()`, `ggpubr` stats |
-| **4b** | Color Theory & Accessibility | Viridis, Okabe-Ito, CVD testing, grayscale check |
-| **5** | Publication Standards & Export | `gt` tables, `patchwork`, `cairo_pdf`, font embedding |
-| **6** | Multi-panel with patchwork | Layouts, design strings, guides, insets, mixed content |
-| **7** | Advanced Topics | ComplexHeatmap, grid, plotly, gganimate, reproducibility |
-
----
-
-## Resources for Continued Learning
-
-- **Books**: *R for Data Science* (Wickham), *ggplot2: Elegant Graphics* (Wickham)
-- **Cheat Sheets**: [ggplot2](../qmd/ggplot2_cheatsheet.qmd), [patchwork](../qmd/patchwork_cheatsheet.qmd), [Export](../qmd/export_cheatsheet.qmd)
-- **Rubric**: [Final Project Rubric](../qmd/final_project_rubric.qmd)
-- **Packages**: `ggplot2`, `patchwork`, `gt`, `ComplexHeatmap`, `plotly`, `gganimate`, `renv`
-- **Communities**: RStudio Community, Stack Overflow, #rstats on Twitter/Bluesky
-
----
-
-## Thank You!
-
-**Questions?**
-
-**Course materials**: https://github.com/DQBM-CCCZ/publication_ready_figs_R
-
-**Contact**: Deepak Tanwar
-
----
-
-## Session information
-
-::: {.callout-tip collapse="true"}
-```{r}
+# Restart R, then run from the extracted folder
+stopifnot(file.exists("assets/data/data.rds"))
+source("assets/toolkit/figure_template.R")
+file.exists("figures/panels.pdf")
 sessionInfo()
 ```
+
+[Download the toolkit](../assets/workshop.zip)
+
+::: {.notes}
+**1–2 min.** Demonstrate a restart rather than simply clearing objects. Existing outputs are overwritten. Check the regenerated file and its modification time; file existence alone is not proof.
+:::
+
+## What does a point represent?
+
+“Dots show expression.”
+
+::: {.fragment}
+“Circle area indicates the number of genes sharing a pair of reported sucrose-versus-control log2 fold changes.”
+:::
+
+::: {.notes}
+**1–2 min.** Ask why the original is misleading. One circle can represent many rows, and fold change is not absolute expression.
+:::
+
+## What does the diagonal establish?
+
+“The fitted line shows that the treatment works.”
+
+::: {.fragment}
+“The dashed line marks equal changes at 3 h and 24 h.”
+:::
+
+::: {.notes}
+**1–2 min.** Point out the two errors: the reference was not fitted, and a visual pattern is not evidence from a treatment-by-time test.
+:::
+
+## A caption a reader can check
+
+**A.** Circle area counts genes at each pair of reported changes. The diagonal marks equality.
+
+**B.** Histogram of the same 1,642 genes at 24 h, with bins 0.2 log2 units wide.
+
+Three samples per treatment and time. [Caption template](../assets/toolkit/legend.md)
+
+::: {.notes}
+**1–2 min.** Ask participants to add the biological contrast and a descriptive title. Require both experimental sample size and the number of features.
+:::
+
+## What edits would change the evidence?
+
+Cropping blank space, removing a lane, moving a label or moving a point?
+
+::: {.fragment}
+Preserve all data. Keep originals and disclose transformations. Moving a point changes the evidence.
+:::
+
+::: {.notes}
+**1–2 min.** Ask for an example of a defensible layout edit. Moving labels away from points can help if the association stays unambiguous.
+:::
+
+## Check the actual delivery file
+
+1. Open it at final print size.
+2. Match every tag to the caption.
+3. Verify units, fonts and clipping.
+4. Compare the regenerated result with the original.
+
+[One-page checklist](../assets/toolkit/checklist.pdf)
+
+::: {.notes}
+**1–2 min.** Let one learner inspect the PDF on another machine. Ask which failure would prevent submission. Missing data and ambiguous claims take priority over decoration.
+:::
+
+## Prepare the submission {.practice}
+
+[Your turn · 45 min]{.cue}
+
+10 min · choose one message.
+
+20 min · assemble and label two panels.
+
+10 min · export and caption.
+
+5 min · restart R and rebuild.
+
+[Open the activity](../exercises/exercise_block_7.qmd#core)
+
+::: {.notes}
+**45 min.** Begin at 15:50. At 16:20 move to export and at 16:30 to a fresh session. The four-panel version is not required. Give a two-minute warning. Ask early finishers to check their answer before attempting optional material.
+:::
+
+## Read your partner’s figure {.practice}
+
+[Your turn · 15 min]{.cue}
+
+3 min · silent reading.
+
+5 min · check the rubric.
+
+4 min · give one claim and one revision.
+
+3 min · implement the revision.
+
+[Open the activity](../qmd/workshop.qmd#review)
+
+::: {.notes}
+**15 min.** Begin at 16:35. Ask the author to listen before explaining. A misreading is useful evidence about design. Return to the group at 16:50. Give a two-minute warning. Ask early finishers to check their answer before attempting optional material.
+:::
+
+## Check your reasoning
+
+What would a colleague need to reproduce the plot?
+
+::: {.fragment}
+The input, transformations, package versions and explicit export settings.
+:::
+
+::: {.notes}
+**1–2 min.** Ask for a change that improved interpretation during peer review. Invite one unresolved question before directing learners to the toolkit.
+:::
+
+## Before you move on
+
+Keep the [toolkit and feedback link](../qmd/workshop.qmd) with your next manuscript.
+
+Finish at 17:00. The remaining methods are optional.
+
+[Schedule](../qmd/schedule.qmd) · [Advanced practice](../exercises/exercise_block_7.qmd#advanced)
+
+::: {.notes}
+**1 min.** Ask one person to restate the takeaway in their own words. Finish at 17:00. The remaining methods are optional. Stop here for the scheduled transition; the remaining slides are optional.
+:::
+
+## A four-panel alternative {.extra}
+
+[Advanced · early finishers only]{.cue}
+
+[Advanced worksheet](../exercises/exercise_block_7.qmd#advanced) · Add a variable-gene heatmap and a summary table only if they answer a new question.
+
+::: {.notes}
+**Optional · 3–5 min.** Explain why variance ranking comes before row standardization. Standardized rows otherwise have essentially equal variance.
+:::
+
+## ComplexHeatmap: preserve identity {.extra}
+
+[Advanced · early finishers only]{.cue}
+
+```r
+mat <- as.matrix(course$counts[, -1])
+rownames(mat) <- course$counts$Gene_ID
+keep <- head(order(apply(mat, 1, var), decreasing = TRUE), 30)
+z <- t(scale(t(mat[keep, ])))
+ComplexHeatmap::Heatmap(z, name = "Row z")
+```
+
+::: {.notes}
+**Optional · 3–5 min.** Check constant rows and column IDs before adding sample annotations. Show the optional Bioconductor setup only to interested participants.
+:::
+
+## Capture a grid graphic {.extra}
+
+[Advanced · early finishers only]{.cue}
+
+```r
+ht <- ComplexHeatmap::Heatmap(z)
+g <- grid::grid.grabExpr(ComplexHeatmap::draw(ht))
+wrap_elements(full = g) | comparison
+```
+
+::: {.notes}
+**Optional · 3–5 min.** Capture the drawn heatmap, not just the object. Compare the final device dimensions with the captured grob to avoid clipping.
+:::
+
+## Interactive inspection {.extra}
+
+[Advanced · early finishers only]{.cue}
+
+```r
+p <- paired + geom_point(aes(text = Gene_ID))
+plotly::ggplotly(p, tooltip = "text")
+```
+
+What information disappears in a screenshot?
+
+::: {.notes}
+**Optional · 3–5 min.** Point out that overlapping rows may not all be selectable. Provide the data table and a static version for readers without a browser.
+:::
+
+## Animation without invented trajectories {.extra}
+
+[Advanced · early finishers only]{.cue}
+
+```r
+volcano + gganimate::transition_manual(time)
+```
+
+Use discrete frames for the two observed times. Do not imply that intermediate states were measured.
+
+::: {.notes}
+**Optional · 3–5 min.** The optional package and renderer must be installed separately. Ask whether fixed facets make comparisons easier than remembering the prior frame.
+:::
+
+## Review generated code critically {.extra}
+
+[Advanced · early finishers only]{.cue}
+
+Use synthetic data. Verify function names in R help, then compare the row count, plotted values and file dimensions before and after the rewrite.
+
+::: {.notes}
+**Optional · 3–5 min.** Never upload unpublished data. Reject any rewrite that silently changes filters, units or test definitions. Return to the original reproducible script.
 :::

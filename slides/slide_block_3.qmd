@@ -1,301 +1,353 @@
 ---
-title: "Block 3: ggplot2 Fundamentals"
-author: "Deepak Tanwar"
-editor: visual
-format:
-  revealjs:
-    controls-layout: bottom-right
-    controls-tutorial: true
-    footer: "Publication ready figures with `R`"
-title-slide-attributes:
-  data-background-size: contain
-  data-background-opacity: "0.8"
-editor_options:
-  chunk_output_type: console
+pagetitle: "Build a figure in layers"
+footer: "Publication-ready figures in R · Block 3"
 ---
 
-## Learning Objectives
+```{r}
+#| include: false
+local({
+  old <- setwd('..')
+  on.exit(setwd(old))
+  source('assets/toolkit/examples.R', local = knitr::knit_global())
+})
+```
+
+## Build a figure in layers {.opening}
+
+[Block 3 · 40 min]{.cue}
+
+Map variables, choose marks and compare time points on fixed scales.
+
+Deepak Tanwar · CCCZ
+
+[Example setup](../assets/toolkit/examples.R) · [Workshop ZIP](../assets/workshop.zip)
 
 ::: {.notes}
-Map a variable inside aes(), then set a constant outside it. Ask participants to predict when a legend will appear before running the code.
+**1 min.** Open the script at the paired gene table. Ask the group to predict each change before executing it. Reserve 15 minutes for the worksheet. Use S for the speaker view. Stop at the core closing slide unless the group has finished early.
 :::
 
-Upon completing this block, you will be able to:
+## One row, two measurements
 
-- **Construct** plots using the Grammar of Graphics: data → aes → geom → scale → theme
-- **Apply** faceting to create small multiples for comparison
-- **Customize** plot appearance with built-in themes and `theme()`
-- **Save** plots in publication formats using `ggsave()`
-
----
-
-## Recap of Block 2
-
-::: {.incremental}
-
-- **Base R Graphics**: We learned `plot()`, `barplot()`, `hist()` for quick exploratory plots.
-
-:::
-
-::: {.incremental}
-
-- **Customization**: Titles, labels, legends, colors, line types in Base R.
-
-:::
-
-::: {.incremental}
-
-- **Limitations**: Hard to layer, facet, or apply consistent themes — motivation for `ggplot2`.
-:::
-
----
-
-## The Grammar of Graphics
-
-`ggplot2` builds plots from **independent components**:
-
-| Component | Function | Purpose |
-|-----------|----------|---------|
-| **Data** | `ggplot(data = df)` | Input data frame |
-| **Aesthetics** | `aes(x, y, color, fill...)` | Map variables to visual properties |
-| **Geometry** | `geom_point()`, `geom_line()` | Visual marks (points, lines, bars) |
-| **Statistics** | `stat_smooth()`, `stat_summary()` | Transformations (regression, bins) |
-| **Scales** | `scale_color_viridis_d()` | Map data values to visual values |
-| **Coordinates** | `coord_fixed()`, `coord_flip()` | Coordinate system |
-| **Facets** | `facet_wrap()`, `facet_grid()` | Small multiples |
-| **Theme** | `theme_minimal()`, `theme()` | Non-data appearance |
-
----
-
-## Building a Plot Layer by Layer
-
-```r
-ggplot(data = df, mapping = aes(x = var1, y = var2, color = group)) +
-  geom_point() +                    # Layer: geometry
-  geom_smooth(method = "lm") +      # Layer: statistic
-  scale_color_viridis_d() +         # Scale: aesthetic mapping
-  labs(title = "Title", x = "X", y = "Y") +  # Labels
-  theme_minimal()                   # Theme: appearance
+```{r}
+#| echo: true
+d <- course$diff
+head(d[c("Gene_ID", "sucrose_3h_lfc", "sucrose_24h_lfc")], 3)
 ```
 
-> **Key principle**: Each `+` adds a layer. Order matters for overlapping geoms.
+::: {.notes}
+**1–2 min.** Read the first gene horizontally. Each coordinate comes from the same row. Ask why independently sorting these columns would destroy the comparison.
+:::
 
----
+## 1 · Map the two coordinates
 
-## Essential Geoms
-
-| Geom | Use For | Example |
-|------|---------|---------|
-| `geom_point()` | Scatter plots | Two continuous variables |
-| `geom_line()` | Time series | Ordered x-axis |
-| `geom_col()` / `geom_bar()` | Bar charts | Categorical x, continuous y |
-| `geom_boxplot()` | Distribution by group | Continuous y, categorical x |
-| `geom_violin()` | Density + boxplot | Show full distribution |
-| `geom_histogram()` | Single variable distribution | Continuous x only |
-| `geom_density()` | Smoothed distribution | Continuous x only |
-| `geom_text()` / `geom_label()` | Annotations | Add labels to points |
-
----
-
-## Faceting: Small Multiples
-
+:::: {.columns}
+::: {.column width="44%"}
 ```r
-# Single variable — wrap into grid
-facet_wrap(~ category, ncol = 3)
-
-# Two variables — grid layout
-facet_grid(rows ~ cols)
-
-# Free scales per panel
-facet_wrap(~ category, scales = "free_y")
-
-# Custom labeller
-facet_wrap(~ category, labeller = label_both)
+p <- ggplot(d, aes(
+  sucrose_3h_lfc,
+  sucrose_24h_lfc
+))
+p + geom_blank()
 ```
 
-![](../assets/figs/08_facets.png){width="100%" fig-align="center"}
+A mapping assigns a variable to a visual property. No mark yet.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "1 \u00b7 Map the two coordinates. A mapping assigns a variable to a visual property. No mark yet."
+p <- ggplot(d, aes(
+  sucrose_3h_lfc,
+  sucrose_24h_lfc
+))
+p + geom_blank()
+```
+:::
+::::
 
----
+::: {.notes}
+**1–2 min.** Explain that geom_blank trains the scales without drawing observations. Ask which geometry will show pairs.
+:::
 
-## Themes: Complete & Custom
+## 2 · Draw one point per row
 
-### Built-in Complete Themes
-
+:::: {.columns}
+::: {.column width="44%"}
 ```r
-theme_minimal()       # Clean, light (recommended for publications)
-theme_bw()            # Black & white, classic
-theme_classic()       # Traditional R look (no grid)
-theme_light()         # Light variant of minimal
-theme_void()          # No axes (maps, custom)
+p + geom_point()
 ```
 
-### Fine-tuning with `theme()`
+Which information disappeared when points landed on top of each other?
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "2 \u00b7 Draw one point per row. Which information disappeared when points landed on top of each other?"
+p + geom_point()
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Have learners read one pair. If they suggest jitter, ask how moving points might alter a precise fold change.
+:::
+
+## 3 · Count identical coordinates
+
+:::: {.columns}
+::: {.column width="44%"}
+```r
+p + geom_count()
+```
+
+Area now carries information that a single point obscured.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "3 \u00b7 Count identical coordinates. Area now carries information that a single point obscured."
+p + geom_count()
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Ask what n means in this legend. It counts rows at the same coordinates. It is not biological sample size.
+:::
+
+## 4 · Add a reference, not a model
+
+:::: {.columns}
+::: {.column width="44%"}
+```r
+p + geom_count() +
+  geom_abline(slope = 1,
+              intercept = 0,
+              linetype = 2) +
+  coord_equal()
+```
+
+The equality line has slope one and passes through zero.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "4 \u00b7 Add a reference, not a model. The equality line has slope one and passes through zero."
+p + geom_count() +
+  geom_abline(slope = 1,
+              intercept = 0,
+              linetype = 2) +
+  coord_equal()
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Ask what coord_equal controls. It gives one unit the same physical length on both axes. It does not change the data.
+:::
+
+## 5 · Replace column names with meaning
+
+:::: {.columns}
+::: {.column width="44%"}
+```r
+p + geom_count() +
+  labs(x = "3 h log2 fold change",
+       y = "24 h log2 fold change",
+       size = "Genes") +
+  theme_classic()
+```
+
+Read the result aloud without looking at the code.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "5 \u00b7 Replace column names with meaning. Read the result aloud without looking at the code."
+p + geom_count() +
+  labs(x = "3 h log2 fold change",
+       y = "24 h log2 fold change",
+       size = "Genes") +
+  theme_classic()
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Point to each axis in turn. Ask which comparison is still missing in the title: sucrose versus control.
+:::
+
+## What belongs inside aes()?
+
+`geom_point(colour = "navy")` sets a constant.
+
+::: {.fragment}
+`geom_point(aes(colour = compound))` maps a column. That column must exist in the layer data.
+:::
+
+::: {.notes}
+**1–2 min.** Ask why the second example fails on d. Treatment is sample metadata, not a column of the gene contrast table.
+:::
+
+## A mapped variable produces a key
+
+:::: {.columns}
+::: {.column width="44%"}
+```r
+ggplot(samples, aes(
+  time, value, colour = compound
+)) + geom_point(size = 4)
+```
+
+Here `samples` contains one row per sample.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "A mapped variable produces a key. Here `samples` contains one row per sample."
+ggplot(samples, aes(
+  time, value, colour = compound
+)) + geom_point(size = 4)
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Look at the two treatment keys. Ask whether the distinction survives a monochrome print. Promise to revisit it in 4b.
+:::
+
+## Change the question, change the geometry
+
+:::: {.columns}
+::: {.column width="44%"}
+```r
+ggplot(d, aes(sucrose_24h_lfc)) +
+  geom_histogram(binwidth = 0.2,
+                 center = 0)
+```
+
+Use intervals of one variable instead of pairs of values.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Change the question, change the geometry. Use intervals of one variable instead of pairs of values."
+ggplot(d, aes(sucrose_24h_lfc)) +
+  geom_histogram(binwidth = 0.2,
+                 center = 0)
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Ask why geom_bar would produce a different result. A histogram bins continuous values; a bar chart can count distinct categories.
+:::
+
+## Prepare one column for time
 
 ```r
-theme(
-  plot.title = element_text(size = 14, face = "bold", hjust = 0.5),
-  axis.text = element_text(size = 10),
-  axis.title = element_text(size = 11),
-  legend.position = "bottom",
-  legend.title = element_blank(),
-  panel.grid.minor = element_blank(),
-  strip.text = element_text(face = "bold"),
-  axis.line = element_line(color = "black", linewidth = 0.5),
-  panel.grid.major = element_line(color = "grey90", linewidth = 0.3)
+profiles <- rbind(
+  data.frame(time = "3 h", lfc = d$sucrose_3h_lfc, p = d$sucrose_3h_pval),
+  data.frame(time = "24 h", lfc = d$sucrose_24h_lfc, p = d$sucrose_24h_pval)
 )
+profiles$time <- factor(profiles$time, levels = c("3 h", "24 h"))
 ```
 
-![](../assets/figs/09_themes.png){width="100%" fig-align="center"}
+Two rows per gene, one for each time point.
 
----
+::: {.notes}
+**1–2 min.** Ask how many rows to expect: 3,284. Add Gene_ID before stacking if the next step needs to identify a gene.
+:::
 
-## Scales: Control Aesthetic Mapping
+## Put the time points side by side
+
+:::: {.columns}
+::: {.column width="44%"}
+```r
+ggplot(profiles,
+       aes(lfc, -log10(p))) +
+  geom_point(alpha = 0.4) +
+  facet_wrap(~ time)
+```
+
+Use the same axes. Higher points have smaller reported p-values.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Put the time points side by side. Use the same axes. Higher points have smaller reported p-values."
+ggplot(profiles,
+       aes(lfc, -log10(p))) +
+  geom_point(alpha = 0.4) +
+  facet_wrap(~ time)
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Check p is positive before the transform. The table does not establish how multiplicity was handled. Do not present these panels as a formal comparison of effects.
+:::
+
+## Why did my points disappear?
+
+Setting a scale limit can discard observations before a statistic is calculated.
+
+::: {.fragment}
+Use `coord_cartesian()` to zoom without changing the fitted data. Disclose the zoom.
+:::
+
+::: {.notes}
+**1–2 min.** Ask for a prediction before comparing a fitted line with and without a scale limit. Skip the live comparison if running late.
+:::
+
+## Make a faceted volcano plot {.practice}
+
+[Your turn · 15 min]{.cue}
+
+Complete Exercise 1. Check the time order and shared axes. Explain any threshold without claiming an undocumented correction.
+
+[Open the activity](../exercises/exercise_block_3.qmd#core)
+
+::: {.notes}
+**15 min.** Begin by 14:42. If the plot is blank, check the plus signs and column names. Ask someone to describe the sign of the x coordinate. Give a two-minute warning. Ask early finishers to check their answer before attempting optional material.
+:::
+
+## Check your reasoning
+
+Does a higher point mean a larger effect?
+
+::: {.fragment}
+No. Read effect size horizontally and the transformed p-value vertically.
+:::
+
+::: {.notes}
+**1–2 min.** Ask for a point near zero with a small p-value. Precision and practical importance are different.
+:::
+
+## Before you move on
+
+A layer should answer a question that the previous view could not.
+
+Break at 15:00. Return at 15:30 for themes and inference.
+
+[Schedule](../qmd/schedule.qmd) · [Advanced practice](../exercises/exercise_block_3.qmd#advanced)
+
+::: {.notes}
+**1 min.** Ask one person to restate the takeaway in their own words. Break at 15:00. Return at 15:30 for themes and inference. Stop here for the scheduled transition; the remaining slides are optional.
+:::
+
+## Compare fixed and free scales {.extra}
+
+[Advanced · early finishers only]{.cue}
 
 ```r
-# Color (discrete) — CVD-safe
-scale_color_viridis_d(option = "D", end = 0.8)
-scale_color_brewer(palette = "Set2")
-
-# Color (continuous) — CVD-safe
-scale_color_viridis_c(option = "cividis")  # Cividis best for CVD
-
-# Fill
-scale_fill_viridis_d()
-scale_fill_brewer(palette = "Set1")
-
-# Axes
-scale_x_continuous(limits = c(0, 10), breaks = seq(0, 10, 2))
-scale_y_log10()  # Log transform
+volcano + facet_wrap(~ time, scales = "free_y")
 ```
 
----
+Which comparisons get harder? Revert to fixed axes before sharing.
 
-## Saving Plots for Publication
+::: {.notes}
+**Optional · 3–5 min.** Use the slide examples script to load volcano. A free scale can help local inspection but the same visual height may represent different values.
+:::
 
-### `ggsave()` — The Workhorse
+## Inspect genes interactively {.extra}
 
-```r
-ggsave(
-  "figure.pdf",                 # Extension determines format
-  plot = last_plot(),           # Or assign: p <- ggplot(...); ggsave("fig.pdf", p)
-  width = 180, height = 120,    # Dimensions in mm
-  units = "mm",                 # "mm", "cm", "in", "px"
-  dpi = 300,                    # For raster formats (PNG, TIFF)
-  device = cairo_pdf,           # Embeds fonts (Linux/macOS)
-  bg = "white"                  # Not transparent
-)
-```
+[Advanced · early finishers only]{.cue}
 
-### Format Decision
+Add `Gene_ID` to both profile tables. Map it to `text` in a point layer, then use `plotly::ggplotly(p, tooltip = "text")`.
 
-| Format | Type | Use When | Device |
-|--------|------|----------|--------|
-| **PDF** | Vector | Print journals | `cairo_pdf` |
-| **SVG** | Vector | Web, editing | `svg` |
-| **PNG** | Raster | Web, slides | `ragg::agg_png` |
-| **TIFF** | Raster | Print (if vector rejected) | `ragg::agg_tiff` |
-
-> **Rule**: Vector (PDF) preferred for publications. Raster only if required.
-
----
-
-## Customizing Stylistic Elements
-
-### Fonts (Critical for Publications)
-
-```r
-theme_pub <- function(base_size = 11, base_family = "Arial") {
-  theme_minimal(base_size, base_family) %+replace%
-    theme(
-      panel.grid.minor = element_blank(),
-      panel.grid.major = element_line(color = "grey90", linewidth = 0.3),
-      axis.line = element_line(color = "black", linewidth = 0.5),
-      axis.ticks = element_line(color = "black", linewidth = 0.5),
-      legend.key.size = unit(0.8, "lines"),
-      plot.margin = margin(10, 10, 10, 10)
-    )
-}
-
-# Use
-p + theme_pub(base_family = "Arial")
-```
-
-> **Safe fonts**: Arial, Helvetica, Times New Roman (universally available).
-
-### Line Weights & Panel Elements
-
-```r
-theme(
-  axis.line = element_line(linewidth = 0.8),
-  axis.ticks = element_line(linewidth = 0.5),
-  panel.grid.major = element_line(linewidth = 0.3),
-  panel.grid.minor = element_blank(),
-  panel.border = element_rect(linewidth = 0.5, fill = NA),
-  strip.background = element_rect(fill = "grey90", linewidth = 0.5)
-)
-```
-
----
-
-## Advanced only: Interactive Plots with `ggplotly`
-
-```r
-library(plotly)
-
-my_plot <- ggplot(mtcars, aes(wt, mpg, color = factor(cyl))) +
-  geom_point() +
-  theme_minimal()
-
-ggplotly(my_plot, tooltip = c("x", "y", "color"))
-```
-
-- Hover for values, zoom, pan
-- Great for exploration, **not for publications**
-- Use `tooltip` to control hover info
-
-```r
-ggplotly(my_plot, tooltip = c("text", "x", "y")) +
-  layout(showlegend = FALSE)
-```
-
----
-
-## Layer-by-Layer Live Build
-
-**Watch the plot evolve:**
-
-```r
-# 1. Data + Aesthetics
-ggplot(mtcars, aes(wt, mpg, color = factor(cyl)))
-
-# 2. + Geometry
-+ geom_point(size = 3, alpha = 0.7)
-
-# 3. + Scale
-+ scale_color_viridis_d(name = "Cylinders")
-
-# 4. + Labels
-+ labs(title = "Fuel Efficiency vs Weight",
-       x = "Weight (1000 lbs)", y = "MPG")
-
-# 5. + Theme
-+ theme_minimal(base_size = 12) +
-  theme(legend.position = "bottom")
-```
-
----
-
-## Let's Practice!
-
-Apply these concepts in **Exercise Block 3**.
-
----
-
-## Key Takeaways
-
-1. **Grammar of Graphics** = modular, composable plot building
-2. **Faceting** enables comparison across subsets
-3. **Themes** control all non-data appearance
-4. **`ggsave()` with `cairo_pdf`** = publication-ready vector output
-5. **Font embedding** requires `cairo_pdf` (not default `pdf()`)
-6. **Interactive plots** = exploration only; export static for papers
+::: {.notes}
+**Optional · 3–5 min.** Use a separate object for the interactive plot. Do not depend on hover to communicate the main claim in a static manuscript.
+:::

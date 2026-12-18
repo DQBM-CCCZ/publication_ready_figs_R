@@ -1,102 +1,188 @@
 ---
-title: "Block 2" 
-author: "Deepak Tanwar"
-editor: visual
-format:
-  revealjs: 
-    controls-layout: bottom-right
-    controls-tutorial: true
-    footer: "Publication ready figures with `R`"
-title-slide-attributes:
-  data-background-size: contain
-  data-background-opacity: "0.8"
-editor_options: 
-  chunk_output_type: console
+pagetitle: "From samples to a plot"
+footer: "Publication-ready figures in R · Block 2"
 ---
 
-## Recap of Block 1
+```{r}
+#| include: false
+local({
+  old <- setwd('..')
+  on.exit(setwd(old))
+  source('assets/toolkit/examples.R', local = knitr::knit_global())
+})
+```
+
+## From samples to a plot {.opening}
+
+[Block 2 · 20 min]{.cue}
+
+Inspect the design, align samples and map treatment to fill.
+
+Deepak Tanwar · CCCZ
+
+[Example setup](../assets/toolkit/examples.R) · [Workshop ZIP](../assets/workshop.zip)
 
 ::: {.notes}
-Build a plot without labels first. Ask the room which quantity and units are missing, then add them live. Move to faceting at 14:20.
+**1 min.** Have the course project open. Work from the project root for scripts; worksheet paths assume the exercises directory. Use S for the speaker view. Stop at the core closing slide unless the group has finished early.
 :::
 
--   **Data Types**: We learned about different data types (Numeric, Categorical, Time-series, etc.).
--   **Chart Types**: We explored various chart types and when to use them (Bar, Pie, Histogram, Boxplot, Scatter, etc.).
--   **Base R Plotting**: We used base R functions like `plot()`, `hist()`, and `boxplot()` to create basic visualizations.
--   **Data to Viz**: We were introduced to the [data-to-viz.com](https://www.data-to-viz.com/) resource.
+## Three tables, three different jobs
 
-------------------------------------------------------------------------
+```r
+course <- readRDS("assets/data/data.rds")
+names(course)
+```
 
-## Key Base R Plotting Functions
+- `counts`: genes × sample measurements
+- `anno`: one row per sample
+- `diff`: one row per gene with reported contrasts
 
-We used several functions to create plots:
-
--   `plot()`: For scatter plots and general purpose plotting.
--   `hist()`: For histograms to show data distribution.
--   `boxplot()`: For boxplots to see spread and outliers.
--   `barplot()`: For bar charts to compare categorical data.
-
-While powerful, base R plotting can be complex for custom and advanced plots.
-
-## Grammar of data visualization
-
-![](../assets/figs/02_steps.png){width="100%" fig-align="center"}
-
-## The Grammar of Graphics (`gg`)
-
-::::: columns
-::: {.column width="40%"}
-1.  `data` to be drawn from
-
-2.  `aesthetic` mappings from data to some visual marking
-
-3.  `geometric` objects on the plot
+::: {.notes}
+**1–2 min.** Ask which table contains treatment. It is anno. The label counts alone does not establish raw counts or the normalization procedure.
 :::
 
-::: {.column width="60%"}
-![](../assets/figs/03_gglayers.png){width="100%" fig-align="center"}
-:::
-:::::
+## Confirm the design before plotting
 
-## The Grammar of Graphics (`gg`)
+```{r}
+#| echo: true
+with(course$anno, table(compound, time))
+```
 
-::::: columns
-::: {.column width="40%"}
-4.  `scales` define the range of values
-
-5.  `coordinates` to organize location
-
-6.  `labels` describe the scale and markings
-
-7.  `facets` group into subplots
-
-8.  `themes` style the plot elements
+::: {.notes}
+**1–2 min.** Read one cell aloud. Ask for the total and the per-cell n. Both treatment labels should appear at both times.
 :::
 
-::: {.column width="60%"}
-![](../assets/figs/03_gglayers.png){width="100%" fig-align="center"}
+## Would the colors survive a row shuffle?
+
+`counts` has a gene identifier followed by the sample columns.
+
+::: {.fragment}
+```r
+identical(names(course$counts)[-1],
+          course$anno$Sample_ID)
+```
 :::
-:::::
 
-## Composition of data visualization: `Data`
+::: {.notes}
+**1–2 min.** Show that the supplied order matches. If it fails, first rule out duplicates, then match by ID. Never simply rename rows to force a match.
+:::
 
-![](../assets/figs/04_data.png){width="100%" fig-align="center"}
+## Start with a range check
 
-## Composition of data visualization: `Aesthetics`
+:::: {.columns}
+::: {.column width="44%"}
+```r
+d <- course$diff
+hist(d$sucrose_24h_lfc,
+     main = "24 h",
+     xlab = "log2 fold change")
+```
 
-![](../assets/figs/05_aes.png){width="100%" fig-align="center"}
+Base R gives a quick view of gaps and extremes.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Start with a range check. Base R gives a quick view of gaps and extremes."
+d <- course$diff
+hist(d$sucrose_24h_lfc,
+     main = "24 h",
+     xlab = "log2 fold change")
+```
+:::
+::::
 
-## Composition of data visualization: `Geometric shapes`
+::: {.notes}
+**1–2 min.** Ask for the minimum and maximum. Confirm with range: −1.4 to 1.3. Break choices affect the impression of gaps.
+:::
 
-![](../assets/figs/06_geom.png){width="100%" fig-align="center"}
+## Make the bins explicit
 
-## Composition of data visualization: `Scales, Coordinates, Labels`
+:::: {.columns}
+::: {.column width="44%"}
+```r
+ggplot(d, aes(sucrose_24h_lfc)) +
+  geom_histogram(
+    binwidth = 0.2, center = 0
+  )
+```
 
-![](../assets/figs/07_scale.png){width="100%" fig-align="center"}
+Fix the width and center to compare with the next plot.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Make the bins explicit. Fix the width and center to compare with the next plot."
+ggplot(d, aes(sucrose_24h_lfc)) +
+  geom_histogram(
+    binwidth = 0.2, center = 0
+  )
+```
+:::
+::::
 
-## Introducing `ggplot2`
+::: {.notes}
+**1–2 min.** Point out that the counts have not changed. Only the bin boundaries and drawing system changed.
+:::
 
--   **Grammar of Graphics**: `ggplot2` is based on the idea that you can build any plot from the same components: a **data** set, a **coordinate system**, and **geoms** (visual marks that represent data points).
--   **Layers**: You build plots by adding layers. For example, you can add a layer of points, then a layer of lines, then a layer of labels.
+## Reshape without losing identity
 
-# [`ggplot2` Flipbook](../assets/ggplot2/ggplot2.html)
+One row in the long table should represent one gene in one sample.
+
+::: {.fragment}
+Keep both identifiers. Join the annotation by sample ID, then check the number of rows.
+:::
+
+::: {.notes}
+**1–2 min.** Ask what a duplicated annotation would do. It would duplicate rows and inflate counts. Have participants inspect the worksheet merge.
+:::
+
+## Color by treatment {.practice}
+
+[Your turn · 8 min]{.cue}
+
+Use Exercise 1A. Map `compound` inside `aes()`. Keep sample labels legible and identify a control.
+
+[Open the activity](../exercises/exercise_block_2.qmd#core)
+
+::: {.notes}
+**8 min.** Show how a constant outside aes differs from a mapped fill. Stop before part B. Give a two-minute warning. Ask early finishers to check their answer before attempting optional material.
+:::
+
+## Check your reasoning
+
+Will matching row counts guarantee the right labels?
+
+::: {.fragment}
+No. Compare the identifiers and their order.
+:::
+
+::: {.notes}
+**1–2 min.** Invite a counterexample: reverse the annotation rows.
+:::
+
+## Before you move on
+
+Check the sample key before interpreting a group difference.
+
+At 14:20, build the plot in layers.
+
+[Schedule](../qmd/schedule.qmd) · [Advanced practice](../exercises/exercise_block_2.qmd#advanced)
+
+::: {.notes}
+**1 min.** Ask one person to restate the takeaway in their own words. At 14:20, build the plot in layers. Stop here for the scheduled transition; the remaining slides are optional.
+:::
+
+## A safer reorder {.extra}
+
+[Advanced · early finishers only]{.cue}
+
+```r
+ids <- names(course$counts)[-1]
+a <- course$anno
+stopifnot(!anyDuplicated(a$Sample_ID),
+          setequal(ids, a$Sample_ID))
+a <- a[match(ids, a$Sample_ID), ]
+```
+
+::: {.notes}
+**Optional · 3–5 min.** Reverse a first and confirm that matching restores the expected order. Discuss what happens to missing IDs.
+:::

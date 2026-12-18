@@ -1,271 +1,315 @@
 ---
-title: "Block 4a: Themes, Styling & Statistical Annotations"
-author: "Deepak Tanwar"
-editor: visual
-format:
-  revealjs:
-    controls-layout: bottom-right
-    controls-tutorial: true
-    footer: "Publication ready figures with `R`"
-title-slide-attributes:
-  data-background-size: contain
-  data-background-opacity: "0.8"
-editor_options:
-  chunk_output_type: console
+pagetitle: "What does the line mean?"
+footer: "Publication-ready figures in R · Block 4a"
 ---
 
-## Learning Objectives
+```{r}
+#| include: false
+local({
+  old <- setwd('..')
+  on.exit(setwd(old))
+  source('assets/toolkit/examples.R', local = knitr::knit_global())
+})
+```
+
+## What does the line mean? {.opening}
+
+[Block 4a · 35 min]{.cue}
+
+Distinguish equality from association, style a plot and explain the uncertainty.
+
+Deepak Tanwar · CCCZ
+
+[Example setup](../assets/toolkit/examples.R) · [Workshop ZIP](../assets/workshop.zip)
 
 ::: {.notes}
-Use the first two tasks for the 35-minute session. Ask whether the correlation implies causation. Leave the other examples for practice.
+**1 min.** Restart at 15:30. Draw a diagonal and ask whether it came from a test. Reserve 12 minutes for exercises 1 and 2. Use S for the speaker view. Stop at the core closing slide unless the group has finished early.
 :::
 
-Upon completing this block, you will be able to:
+## Locate the parts of the figure
 
-- **Create** reusable custom theme functions for consistent styling
-- **Add** statistical summaries: regression lines, confidence intervals
-- **Annotate** plots with correlation coefficients and p-values
-- **Compare** groups with statistical test annotations
+:::: {.columns}
+::: {.column width="44%"}
+```r
+comparison
+```
 
----
+Find the panel, tick labels, axis titles and size key. Which part describes the treatment contrast?
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Locate the parts of the figure. Find the panel, tick labels, axis titles and size key. Which part describes the treatment contrast?"
+comparison
+```
+:::
+::::
 
-## Recap of Block 3
-
-::: {.incremental}
-
-- **Grammar of Graphics**: Data → Aesthetics → Geom → Scale → Theme
+::: {.notes}
+**1–2 min.** Point out that the contrast itself needs a title or caption. Ask learners to find the minimum information required to read the figure independently.
 :::
 
-::: {.incremental}
+## A theme changes presentation
 
-- **Faceting**: `facet_wrap()`, `facet_grid()` for small multiples
+:::: {.columns}
+::: {.column width="44%"}
+```r
+counts + theme_gray()
+```
+
+Start with the same counts on a grid.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "A theme changes presentation. Start with the same counts on a grid."
+counts + theme_gray()
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Ask which lines guide judgment of equality and which compete with the marks. Do not remove useful reference lines simply for style.
 :::
 
-::: {.incremental}
+## Remove the background, keep the scale
 
-- **Saving**: `ggsave()` with `cairo_pdf` for vector output
+:::: {.columns}
+::: {.column width="44%"}
+```r
+counts + theme_classic()
+```
+
+The values and mappings have not changed.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Remove the background, keep the scale. The values and mappings have not changed."
+counts + theme_classic()
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Invite a preference and justification. A light grid can be better for extracting values. The next step gives us a reproducible choice.
 :::
 
----
+## Reuse a type hierarchy
 
-## Statistical Annotations & Summaries
-
-### Confidence Intervals
-
-A **confidence interval (CI)** quantifies uncertainty around an estimate.
-
-- **95% CI**: If you repeated sampling 100×, ~95 intervals contain the true value
-- Use when showing regression lines, means, or any statistical estimate
-
-### Adding Regression Lines with `geom_smooth()`
-
+:::: {.columns}
+::: {.column width="44%"}
 ```r
-ggplot(data, aes(x = var1, y = var2)) +
-  geom_point(alpha = 0.5) +
-  geom_smooth(method = "lm", se = TRUE) +  # se = confidence interval
-  labs(title = "Linear trend with 95% CI")
+counts + theme_publication(14) +
+  labs(title = "Sucrose vs control",
+       x = expression(log[2]~FC~"(3 h)"))
 ```
 
-**Methods**: `"lm"` (linear), `"glm"` (generalized linear), `"gam"` (generalized additive), `"loess"` (local regression)
+Change the base size once. Keep units in the axis title.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Reuse a type hierarchy. Change the base size once. Keep units in the axis title."
+counts + theme_publication(14) +
+  labs(title = "Sucrose vs control",
+       x = expression(log[2]~FC~"(3 h)"))
+```
+:::
+::::
 
----
+::: {.notes}
+**1–2 min.** Show the shared theme in the toolkit. Explain the difference between slide size and print size. Define FC as fold change and use a true subscript.
+:::
 
-## Example: LFC Correlation (3h vs 24h)
+## A reference line makes a prediction
 
+:::: {.columns}
+::: {.column width="44%"}
 ```r
-library(ggplot2)
-
-ggplot(data$diff, aes(x = sucrose_3h_lfc, y = sucrose_24h_lfc)) +
-  geom_point(alpha = 0.5) +
-  geom_smooth(method = "lm", color = "steelblue") +
-  labs(
-    title = "LFC Correlation: 3h vs. 24h",
-    x = "LFC at 3h",
-    y = "LFC at 24h"
-  ) +
-  theme_minimal()
+comparison
 ```
 
----
+If both estimates are equal, the point falls on the diagonal.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "A reference line makes a prediction. If both estimates are equal, the point falls on the diagonal."
+comparison
+```
+:::
+::::
 
-## The `ggpubr` Package
+::: {.notes}
+**1–2 min.** Ask participants to identify a point consistent with a sign reversal. Do not describe a reversal as statistically established.
+:::
 
-Simplifies publication-ready statistical annotations:
+## A fitted line estimates a trend
 
-- `stat_cor()` — correlation coefficients + p-values
-- `stat_compare_means()` — t-test, ANOVA, Wilcoxon p-values
-- `stat_regline_equation()` — regression equation on plot
-
+:::: {.columns}
+::: {.column width="44%"}
 ```r
-install.packages("ggpubr")  # or renv::install("ggpubr")
-library(ggpubr)
+paired + geom_point() +
+  geom_smooth(method = "lm",
+              formula = y ~ x)
 ```
 
----
+This fit uses all gene rows, not just the 32 distinct positions.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "A fitted line estimates a trend. This fit uses all gene rows, not just the 32 distinct positions."
+paired + geom_point() +
+  geom_smooth(method = "lm",
+              formula = y ~ x)
+```
+:::
+::::
 
-## Annotating Correlation with `stat_cor()`
+::: {.notes}
+**1–2 min.** Explain the default approximate 95% pointwise interval for the fitted mean. Gene dependence may invalidate textbook uncertainty estimates; treat this as a demonstration.
+:::
 
+## Label the statistic you calculated
+
+:::: {.columns}
+::: {.column width="44%"}
 ```r
-ggplot(data$diff, aes(x = sucrose_3h_lfc, y = sucrose_24h_lfc)) +
-  geom_point(alpha = 0.5) +
-  stat_cor(method = "pearson", label.x.npc = "left") +
-  labs(
-    title = "LFC Correlation: 3h vs. 24h",
-    x = "LFC at 3h", y = "LFC at 24h"
-  ) +
-  theme_minimal()
+paired + geom_point() +
+  ggpubr::stat_cor(
+    method = "pearson",
+    aes(label = after_stat(r.label))
+  )
 ```
 
-**Options**: `method = "pearson" | "spearman" | "kendall"`, `label.x.npc`, `label.y.npc` for positioning
+Report the method and inspect the shape of the data first.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Label the statistic you calculated. Report the method and inspect the shape of the data first."
+paired + geom_point() +
+  ggpubr::stat_cor(
+    method = "pearson",
+    aes(label = after_stat(r.label))
+  )
+```
+:::
+::::
 
----
+::: {.notes}
+**1–2 min.** Ask why a small p-value cannot rescue an inappropriate analysis. Correlation across genes is descriptive, not a test using independent plants.
+:::
 
-## Comparing Two Groups with `stat_compare_means()`
+## Which uncertainty do readers need?
 
-**Question**: Is expression different between "none" and "sucrose" at 24h?
+SD describes variation in observations. SE describes uncertainty in an estimate.
 
+::: {.fragment}
+A confidence interval also depends on a method and confidence level. Name both in the caption.
+:::
+
+::: {.notes}
+**1–2 min.** Ask which quantity shrinks when independent sample size grows with similar variation. The SE generally does, not the population spread.
+:::
+
+## Show small samples directly
+
+:::: {.columns}
+::: {.column width="44%"}
 ```r
-sig_gene <- data$diff[
-  data$diff$sucrose_24h_pval < 0.05 & abs(data$diff$sucrose_24h_lfc) > 1
-][1, "Gene_ID"]
-
-plot_data <- data.frame(
-  expression = as.numeric(data$counts[sig_gene, ]),
-  compound = data$anno$compound,
-  time = data$anno$time
-) %>% dplyr::filter(time == "24 hour")
-
-ggplot(plot_data, aes(x = compound, y = expression, fill = compound)) +
-  geom_boxplot() +
-  stat_compare_means(method = "t.test") +
-  labs(
-    title = paste("Expression of gene", sig_gene, "at 24h"),
-    x = "Compound", y = "Normalized Expression"
-  ) +
-  theme_minimal()
+by_group +
+  scale_colour_manual(
+    values = conditions
+  )
 ```
 
----
-
-## Comparing Multiple Groups
-
-**Question**: Expression across time points for sucrose treatment?
-
-```r
-sig_gene <- data$diff[
-  data$diff$sucrose_24h_pval < 0.05 & abs(data$diff$sucrose_24h_lfc) > 1
-][1, "Gene_ID"]
-
-plot_data <- data.frame(
-  expression = as.numeric(data$counts[sig_gene, ]),
-  compound = data$anno$compound,
-  time = data$anno$time
-)
-
-my_comparisons <- list(c("3 hour", "24 hour"))
-
-ggplot(plot_data, aes(x = time, y = expression, fill = time)) +
-  geom_boxplot() +
-  facet_wrap(~compound) +
-  stat_compare_means(comparisons = my_comparisons, method = "t.test") +
-  labs(
-    title = paste("Expression of gene", sig_gene, "across time"),
-    x = "Time", y = "Normalized Expression"
-  ) +
-  theme_minimal()
+One gene, two treatments, two times. Each group has three samples.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Show small samples directly. One gene, two treatments, two times. Each group has three samples."
+by_group +
+  scale_colour_manual(
+    values = conditions
+  )
 ```
+:::
+::::
 
----
+::: {.notes}
+**1–2 min.** Ask whether overlapping points prove fewer than three replicates. No. Discuss an appropriate display with a small horizontal offset and no vertical jitter.
+:::
 
-## Custom Themes: Reusable Styling
+## Before adding a significance star
 
-### Create a Course Theme Function
+Which observations are independent? Which comparisons were planned?
 
-```r
-theme_course <- function(base_size = 11, base_family = "Arial") {
-  theme_minimal(base_size, base_family) %+replace%
-    theme(
-      # Grid
-      panel.grid.minor = element_blank(),
-      panel.grid.major = element_line(color = "grey90", linewidth = 0.3),
-      # Axes
-      axis.line = element_line(color = "black", linewidth = 0.5),
-      axis.ticks = element_line(color = "black", linewidth = 0.5),
-      axis.text = element_text(size = base_size * 0.9),
-      axis.title = element_text(size = base_size),
-      # Legend
-      legend.position = "bottom",
-      legend.title = element_blank(),
-      legend.key.size = unit(0.8, "lines"),
-      # Facets
-      strip.text = element_text(face = "bold", size = base_size),
-      strip.background = element_rect(fill = "grey90", linewidth = 0.5),
-      # Margins
-      plot.margin = margin(10, 10, 10, 10),
-      plot.title = element_text(face = "bold", hjust = 0.5)
-    )
-}
+::: {.fragment}
+State the test, comparison family and correction. Do not label a `pval` field as adjusted without provenance.
+:::
 
-# Usage
-p + theme_course()
-```
+::: {.notes}
+**1–2 min.** Ask what a star hides: effect direction, magnitude and precision. Skip the package demonstration if design questions remain unresolved.
+:::
 
-### Apply Consistently Across All Plots
+## Annotate a scatter plot {.practice}
 
-```r
-# Set globally
-theme_set(theme_course())
+[Your turn · 12 min]{.cue}
 
-# Or apply per plot
-p1 + theme_course()
-p2 + theme_course()
-p3 + theme_course()
-```
+Complete Exercises 1–2. Label time, units and contrast. Explain the difference between the fitted line and equality.
 
----
+[Open the activity](../exercises/exercise_block_4a.qmd#core)
 
-## Font Handling for Publications
+::: {.notes}
+**12 min.** Allow six minutes to fit and six to annotate. Check that no one is fitting a model to the unique coordinates alone. Give a two-minute warning. Ask early finishers to check their answer before attempting optional material.
+:::
 
-### Problem: Fonts Not Embedding
+## Check your reasoning
 
-```r
-# ❌ Default pdf() — fonts often missing
-ggsave("fig.pdf", device = pdf)
+Can correlation be perfect without equality?
 
-# ✅ cairo_pdf — embeds fonts (Linux/macOS)
-ggsave("fig.pdf", device = cairo_pdf)
+::: {.fragment}
+Yes. If y = 2x and x varies, Pearson r is 1 but most pairs differ.
+:::
 
-# ✅ Windows explicit
-ggsave("fig.pdf", device = grDevices::cairo_pdf)
+::: {.notes}
+**1–2 min.** Draw two points on y = 2x and ask which are on y = x.
+:::
 
-# ✅ ragg — modern, cross-platform
-ggsave("fig.pdf", device = ragg::agg_pdf)
-```
+## Before you move on
 
-### Safe Font Families
+A label should explain a statistical choice, not substitute for it.
 
-| Font | Availability | Use For |
-|------|--------------|---------|
-| **Arial** | Universal | Body text, labels |
-| **Helvetica** | Universal | Alternative to Arial |
-| **Times New Roman** | Universal | Serif requirement |
-| **Courier** | Universal | Monospace/code |
+At 16:05, check whether readers can distinguish the groups.
 
-> **Avoid**: Calibri, Roboto, custom fonts — may not embed/render on publisher systems.
+[Schedule](../qmd/schedule.qmd) · [Advanced practice](../exercises/exercise_block_4a.qmd#advanced)
 
----
+::: {.notes}
+**1 min.** Ask one person to restate the takeaway in their own words. At 16:05, check whether readers can distinguish the groups. Stop here for the scheduled transition; the remaining slides are optional.
+:::
 
-## Let's Practice!
+## Compare two groups responsibly {.extra}
 
-Apply these concepts in **Exercise Block 4a**.
+[Advanced · early finishers only]{.cue}
 
----
+Use `ggpubr::stat_compare_means()` only after defining the independent unit, paired status and test. Compare a raw-point display with the annotated version.
 
-## Key Takeaways
+::: {.notes}
+**Optional · 3–5 min.** Use the boxplot worksheet. Ask why runs at different times should not be treated as pairs without a subject identifier.
+:::
 
-1. **`geom_smooth(method = "lm")`** adds regression line + CI
-2. **`ggpubr::stat_cor()`** adds correlation + p-value
-3. **`ggpubr::stat_compare_means()`** adds t-test/ANOVA p-values
-4. **Custom theme function** ensures consistency across figures
-5. **`cairo_pdf` or `ragg::agg_pdf`** required for font embedding
-6. **Safe fonts**: Arial, Helvetica, Times New Roman only
+## Multiple comparisons {.extra}
+
+[Advanced · early finishers only]{.cue}
+
+Write the family of hypotheses first. Compare `p.adjust(p, method = "BH")` on that entire family with adjustment after filtering.
+
+::: {.notes}
+**Optional · 3–5 min.** Use simulated raw p-values. Never adjust values already corrected or restrict to the smallest results first.
+:::
+
+## Build a reusable style {.extra}
+
+[Advanced · early finishers only]{.cue}
+
+Inspect [the theme function](../assets/toolkit/publication.R). Change one base size and compare the exported figure at 85 mm and 180 mm.
+
+::: {.notes}
+**Optional · 3–5 min.** Check axis titles, key text and mathematical symbols at actual size. Changing dimensions does not scale all text proportionally.
+:::

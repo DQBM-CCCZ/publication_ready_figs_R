@@ -1,218 +1,326 @@
 ---
-title: "Block 4b: Color Theory & Accessibility"
-author: "Deepak Tanwar"
-editor: visual
-format:
-  revealjs:
-    controls-layout: bottom-right
-    controls-tutorial: true
-    footer: "Publication ready figures with `R`"
-title-slide-attributes:
-  data-background-size: contain
-  data-background-opacity: "0.8"
-editor_options:
-  chunk_output_type: console
+pagetitle: "Can every reader see the difference?"
+footer: "Publication-ready figures in R · Block 4b"
 ---
 
-## Learning Objectives
+```{r}
+#| include: false
+local({
+  old <- setwd('..')
+  on.exit(setwd(old))
+  source('assets/toolkit/examples.R', local = knitr::knit_global())
+})
+```
+
+## Can every reader see the difference? {.opening}
+
+[Block 4b · 30 min]{.cue}
+
+Match the palette to the data, simulate color vision differences and check a grayscale copy.
+
+Deepak Tanwar · CCCZ
+
+[Example setup](../assets/toolkit/examples.R) · [Workshop ZIP](../assets/workshop.zip)
 
 ::: {.notes}
-Spend 30 minutes comparing palettes. Ask participants to identify groups without color and add a second cue before finishing at 17:00.
+**1 min.** Begin at 16:05. The makeover follows this block at 16:35. Print the same figure in grayscale if a projector is unavailable. Use S for the speaker view. Stop at the core closing slide unless the group has finished early.
 :::
 
-Upon completing this block, you will be able to:
+## What job does color do?
 
-- **Explain** how human color perception affects data visualization choices
-- **Select** perceptually uniform color palettes for continuous and categorical data
-- **Apply** colorblind-safe palettes to ensure accessibility
-- **Evaluate** color choices for print vs. screen display
+Treatment names, gene counts and signed changes need different scales.
 
----
-
-## Recap of Block 4a
-
-::: incremental
-
-- **Themes**: We learned to customize plot appearance using `theme()` and built-in themes.
+::: {.fragment}
+Use distinct hues for identity, ordered lightness for magnitude and two directions around a meaningful midpoint.
 :::
 
-::: incremental
-
-- **Statistical Annotations**: We added regression lines (`geom_smooth()`), correlation coefficients (`stat_cor()`), and group comparisons (`stat_compare_means()`).
+::: {.notes}
+**1–2 min.** Invite a classification for each example before revealing the rule. Zero log fold change is meaningful; the average is not automatically a neutral point.
 :::
 
-::: incremental
+## A category is not a rank
 
-- **Styling**: We fine-tuned fonts, line weights, and panel elements for publication standards.
-:::
-
----
-
-## Why Color Matters
-
-Color is not decoration — it encodes information. Poor color choices can:
-
-- **Mislead** readers (rainbow colormap creates false boundaries)
-- **Exclude** colorblind viewers (~8% of males, ~0.5% of females)
-- **Fail in print** (colors that work on screen may not separate in grayscale)
-
----
-
-## Human Color Perception
-
-![](../assets/figs/11_eye.png){width="100%" fig-align="center"}
-
-Our vision is **non-uniform**:
-
-- Most sensitive to **green** wavelengths
-- Less sensitive to **blue** and **red** extremes
-- Perceived brightness ≠ numeric intensity
-
----
-
-## The Rainbow Colormap Problem
-
-![](../assets/figs/14_rainbow.png){width="100%" fig-align="center"}
-
-::::: columns
-::: {.column width="50%"}
-![](../assets/figs/15_rainbow_s.png){width="100%" fig-align="center" .fragment data-fragment-index="1"}
-![](../assets/figs/12_grblhue.png){width="100%" fig-align="center" .fragment data-fragment-index="2"}
-:::
-::: {.column width="50%"}
-![](../assets/figs/13_chroma.jpg){width="100%" fig-align="center" .fragment data-fragment-index="3"}
-:::
-:::::
-
-**Issues:**
-- False perceptual boundaries (yellow/cyan transitions)
-- Not perceptually uniform — equal data steps ≠ equal perceived steps
-- **Never use for continuous data**
-
----
-
-## Perceptually Uniform Color Spaces
-
-::::: columns
-::: {.column width="50%"}
-### Non-uniform (Rainbow)
-![](../assets/figs/12_grblhue.png){width="100%" fig-align="center" .fragment data-fragment-index="1"}
-:::
-
-::: {.column width="50%"}
-### Uniform (Viridis)
-![](../assets/figs/16_proper_hue.png){width="100%" fig-align="center" .fragment data-fragment-index="2"}
-:::
-:::::
-
-**Perceptually uniform spaces** (CIELAB, CIELUV, CAM02-UCS) are built on human vision measurements — equal data steps = equal perceived steps.
-
-> **Rule**: Use **viridis**, **cividis**, **magma**, **plasma**, **inferno** for continuous data.
-
----
-
-## Colorblind-Safe Palettes
-
-![](../assets/figs/17_color_selection.png){width="100%" fig-align="center"}
-
-**~8% of males** have some form of color vision deficiency (CVD).
-
-### Test your palettes:
+:::: {.columns}
+::: {.column width="44%"}
 ```r
-colorspace::deutan(viridisLite::cividis(5))
+by_group +
+  scale_colour_manual(
+    values = conditions
+  )
 ```
 
-### Safe choices:
-| Type | Palette | CVD-safe? |
-|------|---------|-----------|
-| Sequential | `viridis`, `cividis`, `magma` | ✅ |
-| Diverging | `scale_color_fermenter(type = "div")` | Mostly ✅ |
-| Qualitative | `Okabe-Ito`, `colorbrewer::Set2` | ✅ |
+Position and symbol shape still carry information when hue is lost.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "A category is not a rank. Position and symbol shape still carry information when hue is lost."
+by_group +
+  scale_colour_manual(
+    values = conditions
+  )
+```
+:::
+::::
 
----
-
-## Spot the Difference
-
-::::: columns
-::: {.column width="50%"}
-![](../assets/figs/18_bad_space.png){width="100%" fig-align="center" .fragment data-fragment-index="1"}
-**Rainbow** — false boundaries, CVD issues
+::: {.notes}
+**1–2 min.** Point to the first gene and the two treatments. Ask a participant to identify a group without naming its color. Keep the same mapping across figures.
 :::
 
-::: {.column width="50%"}
-![](../assets/figs/19_good_space.png){width="100%" fig-align="center" .fragment data-fragment-index="2"}
-**Viridis** — uniform, CVD-safe
-:::
-:::::
+## Simulate reduced red sensitivity
 
----
-
-## Background & Contrast
-
-::::: columns
-::: {.column width="50%"}
-![](../assets/figs/20_bg_light.png){width="100%" fig-align="center" .fragment data-fragment-index="1"}
-**Light background** — print-friendly
-:::
-
-::: {.column width="50%"}
-![](../assets/figs/21_bg_dark.png){width="100%" fig-align="center" .fragment data-fragment-index="2"}
-**Dark background** — screen presentations
-:::
-:::::
-
-> **Publications**: Use light background (`theme_bw()`, `theme_minimal()`). Dark backgrounds waste ink and may not render in print.
-
----
-
-## Practical Color Guidelines
-
-### For Continuous Data
+:::: {.columns}
+::: {.column width="44%"}
 ```r
-# Sequential
-scale_color_viridis_c(option = "D")     # Default viridis
-scale_color_viridis_c(option = "cividis")     # Cividis (best for CVD)
-scale_color_viridis_c(option = "A")     # Magma
-
-# Diverging
-scale_color_fermenter(palette = "RdBu") # Red-Blue diverging
+pal <- colorspace::protan(conditions)
+by_group + scale_colour_manual(
+  values = setNames(pal, names(conditions))
+)
 ```
 
-### For Categorical Data
+Compare symbol shapes as well as hue.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Simulate reduced red sensitivity. Compare symbol shapes as well as hue."
+pal <- colorspace::protan(conditions)
+by_group + scale_colour_manual(
+  values = setNames(pal, names(conditions))
+)
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Use the identical locations in the previous view as a control. Compare symbol shapes as well as hue. A simulation flags design risks; it does not predict the experience of every reader.
+:::
+
+## Simulate reduced green sensitivity
+
+:::: {.columns}
+::: {.column width="44%"}
 ```r
-# Qualitative - CVD safe
-scale_color_viridis_d(option = "D")     # Viridis discrete
-scale_color_brewer(palette = "Set2")    # ColorBrewer Set2
-scale_color_manual(values = c("#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00")) # Okabe-Ito
+pal <- colorspace::deutan(conditions)
+by_group + scale_colour_manual(
+  values = setNames(pal, names(conditions))
+)
 ```
 
----
+Do both categories stay distinguishable?
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Simulate reduced green sensitivity. Do both categories stay distinguishable?"
+pal <- colorspace::deutan(conditions)
+by_group + scale_colour_manual(
+  values = setNames(pal, names(conditions))
+)
+```
+:::
+::::
 
-## Misuse of Color in Science
+::: {.notes}
+**1–2 min.** Use the identical locations in the previous view as a control. Do both categories stay distinguishable? A simulation flags design risks; it does not predict the experience of every reader.
+:::
 
-**Group Exercise:**
+## Simulate reduced blue sensitivity
 
-1. Search: *"the misuse of colour in science communication"*
-2. Open Figure 6 of the paper
-3. **Group 1**: Top half — **Group 2**: Bottom half
-4. Discuss:
-   - What color issues are present?
-   - How do they mislead?
-   - What would you change?
+:::: {.columns}
+::: {.column width="44%"}
+```r
+pal <- colorspace::tritan(conditions)
+by_group + scale_colour_manual(
+  values = setNames(pal, names(conditions))
+)
+```
 
----
+Check the legend against the actual marks.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Simulate reduced blue sensitivity. Check the legend against the actual marks."
+pal <- colorspace::tritan(conditions)
+by_group + scale_colour_manual(
+  values = setNames(pal, names(conditions))
+)
+```
+:::
+::::
 
-## Let's Practice!
+::: {.notes}
+**1–2 min.** Use the identical locations in the previous view as a control. Check the legend against the actual marks. A simulation flags design risks; it does not predict the experience of every reader.
+:::
 
-Apply these concepts in **Exercise Block 4b**.
+## Check monochrome output
 
----
+:::: {.columns}
+::: {.column width="44%"}
+```r
+pal <- colorspace::desaturate(conditions)
+by_group + scale_colour_manual(
+  values = setNames(pal, names(conditions))
+)
+```
 
-## Key Takeaways
+Do not rely on lightness alone.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "Check monochrome output. Do not rely on lightness alone."
+pal <- colorspace::desaturate(conditions)
+by_group + scale_colour_manual(
+  values = setNames(pal, names(conditions))
+)
+```
+:::
+::::
 
-1. **Color encodes data** — treat it with same rigor as statistics
-2. **Rainbow = bad** for continuous data (false boundaries, non-uniform)
-3. **Use perceptually uniform** palettes (viridis family)
-4. **Test for colorblind safety** — 8% of your audience
-5. **Light backgrounds** for publications
-6. **Grayscale check** — print preview before submission
+::: {.notes}
+**1–2 min.** Use the identical locations in the previous view as a control. Do not rely on lightness alone. A simulation flags design risks; it does not predict the experience of every reader.
+:::
+
+## A sequential scale shows magnitude
+
+:::: {.columns}
+::: {.column width="44%"}
+```r
+ggplot(d, aes(sucrose_24h_lfc)) +
+  geom_histogram(
+    aes(fill = after_stat(count)),
+    binwidth = 0.2, center = 0
+  ) + scale_fill_viridis_c()
+```
+
+These bars encode gene counts, not treatment groups.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "A sequential scale shows magnitude. These bars encode gene counts, not treatment groups."
+ggplot(d, aes(sucrose_24h_lfc)) +
+  geom_histogram(
+    aes(fill = after_stat(count)),
+    binwidth = 0.2, center = 0
+  ) + scale_fill_viridis_c()
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Ask whether fill adds anything beyond height. Here it is redundant; a single ink color may be better for the paper.
+:::
+
+## A diverging scale needs a center
+
+:::: {.columns}
+::: {.column width="44%"}
+```r
+ggplot(d, aes(sucrose_24h_lfc)) +
+  geom_histogram(
+    aes(fill = after_stat(x)),
+    binwidth = 0.2, center = 0
+  ) + scale_fill_gradient2(
+    midpoint = 0, name = "Change"
+  )
+```
+
+Zero means no reported change. The x coordinate preserves the sign in print.
+:::
+::: {.column width="54%"}
+```{r}
+#| fig-alt: "A diverging scale needs a center. Zero means no reported change. The x coordinate preserves the sign in print."
+ggplot(d, aes(sucrose_24h_lfc)) +
+  geom_histogram(
+    aes(fill = after_stat(x)),
+    binwidth = 0.2, center = 0
+  ) + scale_fill_gradient2(
+    midpoint = 0, name = "Change"
+  )
+```
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Ask what the pale central bar does on white. If it disappears, add an outline or use a simpler fill. The next exercise checks for false boundaries.
+:::
+
+## Look for invented boundaries
+
+:::: {.columns}
+::: {.column width="44%"}
+Where does color seem to change abruptly? Does the underlying quantity also jump?
+:::
+::: {.column width="54%"}
+![](../assets/figs/14_rainbow.png){height=395 fig-alt="Comparison of color transitions in a rainbow scale"}
+:::
+::::
+
+::: {.notes}
+**1–2 min.** Ask learners to order colors without the legend. Explain why hue has no universal numeric ordering. Compare with the heatmaps in Exercise 1.
+:::
+
+## Compare the same heatmap twice {.practice}
+
+[Your turn · 10 min]{.cue}
+
+Complete Exercise 1. Keep row order and values fixed. Identify a boundary visible in one palette but not the other.
+
+[Open the activity](../exercises/exercise_block_4b.qmd#core)
+
+::: {.notes}
+**10 min.** Start by 16:23. Ask whether a diverging scale might be preferable for signed z scores. Distinguish a teaching comparison from a publication recommendation. Give a two-minute warning. Ask early finishers to check their answer before attempting optional material.
+:::
+
+## Make over the draft {.practice}
+
+[Your turn · 20 min]{.cue}
+
+Replace points with counts, restore the units and draw an equality line. Swap grayscale previews with a partner.
+
+[Open the activity](../qmd/workshop.qmd#after)
+
+::: {.notes}
+**20 min.** Run 16:35–16:55. Give ten minutes for edits, five to inspect and five to compare. Do not require the palette extensions. Give a two-minute warning. Ask early finishers to check their answer before attempting optional material.
+:::
+
+## Check your reasoning
+
+If color disappears, what remains?
+
+::: {.fragment}
+Labels, shape, position and area can still carry the comparison.
+:::
+
+::: {.notes}
+**1–2 min.** Ask one participant to read a panel aloud in grayscale. If a group cannot be named, revise its encoding.
+:::
+
+## Before you move on
+
+Keep a second route to every important distinction.
+
+Finish at 17:00. Bring the panel back for export tomorrow.
+
+[Schedule](../qmd/schedule.qmd) · [Advanced practice](../exercises/exercise_block_4b.qmd#advanced)
+
+::: {.notes}
+**1 min.** Ask one person to restate the takeaway in their own words. Finish at 17:00. Bring the panel back for export tomorrow. Stop here for the scheduled transition; the remaining slides are optional.
+:::
+
+## Background and contrast {.extra}
+
+[Advanced · early finishers only]{.cue}
+
+Compare identical marks on a light and a dark background. Check thin strokes and labels at the back of the room.
+
+::: {.notes}
+**Optional · 3–5 min.** Open the last worksheet example. A color that stands out on a laptop may fade under projector glare.
+:::
+
+## Test an alternative palette {.extra}
+
+[Advanced · early finishers only]{.cue}
+
+Compare `scale_fill_viridis_c(option = "cividis")` with the default. Keep the numeric limits fixed.
+
+::: {.notes}
+**Optional · 3–5 min.** Check whether ranking survives conversion to grayscale. Do not call either palette universally accessible.
+:::
