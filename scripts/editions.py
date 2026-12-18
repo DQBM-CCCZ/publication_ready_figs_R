@@ -97,6 +97,15 @@ def assemble(render, store, out, tag, sha):
     if not legacy.exists():
         restore(LEGACY, legacy)
         (legacy / 'revision.txt').write_text(LEGACY)
+    # The December workshop moved to January. Both source commits have identical trees.
+    december = store / 'v2026.12'
+    january = store / 'v2027.01'
+    if december.exists():
+        validate(december)
+        if january.exists() or (december / 'revision.txt').read_text().strip() != '362340bf75ce4445f3b7db7b62f26486bc2f92f3':
+            raise ValueError('Unexpected snapshot during January migration')
+        december.rename(january)
+        (january / 'revision.txt').write_text('06c1dba9fbd5f9b829c6c08949ee0f4f9e95a1e8')
     dest = store / (tag or 'dev')
     if dest.exists() and tag:
         if (dest / 'revision.txt').read_text() != sha:
@@ -129,6 +138,19 @@ def assemble(render, store, out, tag, sha):
         status = 'development' if name == 'dev' else '' if name in ('Stable', stable) else 'archived'
         label = (stable or 'Stable') if name == 'Stable' else name
         decorate(folder, label, status, paths, out)
+    # Keep bookmarked pages (including slide fragments) and direct downloads working.
+    if january.exists():
+        alias = out / december.name
+        for page in pages(paths[january.name]):
+            stub = alias / page.relative_to(paths[january.name])
+            stub.parent.mkdir(parents=True, exist_ok=True)
+            target = os.path.relpath(page, stub.parent)
+            stub.write_text('<!doctype html><meta charset="utf-8"><title>January 2027</title>'
+                            f'<script>location.replace("{target}"+location.search+location.hash)</script>'
+                            f'<meta http-equiv="refresh" content="0;url={target}">'
+                            f'<a href="{target}">January 2027 edition</a>')
+        shutil.copytree(january / 'assets', alias / 'assets')
+        shutil.copytree(january / 'starters', alias / 'starters')
     rows = []
     for name in versions:
         ref = 'v1' if name == 'v2025.11' else name
